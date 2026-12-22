@@ -320,7 +320,7 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
   if(t==='stats')b.innerHTML=`<p>المتواجدون الآن: <b>${d.stats.online}</b> · الأعضاء: <b>${d.stats.members}</b> · الرسائل: <b>${d.stats.messages}</b> · بلاغات مفتوحة: <b>${d.stats.reports}</b></p>`;
   if(t==='rooms')b.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px"><input id="newRoom" placeholder="اسم غرفة جديدة"><button onclick="adminRoomAdd()">إضافة</button></div>`+
     `<table><tr><th>الغرفة</th><th>حاضرون</th><th></th></tr>`+d.rooms.map(r=>`<tr><td>${esc(r.name)} ${r.locked?'🔒':''}</td><td>${r.online}</td>
-    <td><button class="small" onclick="adminRoomLock('${r.id}',${!r.locked})">${r.locked?'فتح':'قفل'}</button>
+    <td><button class="small" onclick="adminRoomLock('${r.id}',${!r.locked})">${r.locked?'🔓 فتح الغرفة':'🔒 إغلاق الغرفة'}</button>
     <button class="small warn" onclick="if(confirm('حذف الغرفة؟'))socket.emit('admin-room',{action:'delete',room:{id:'${r.id}'}})">حذف</button></td></tr>`).join('')+'</table>';
   if(t==='users')b.innerHTML=`<h4>المتواجدون</h4><table><tr><th>الاسم</th><th>الصلاحية</th><th>إجراءات</th></tr>`+
     d.online.map(u=>`<tr><td>${esc(u.name)}</td><td>${u.roleAr}</td><td>
@@ -328,8 +328,10 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     <button class="small" onclick="socket.emit('admin-user',{action:'kick',targetId:'${u.id}'})">طرد</button>
     <button class="small warn" onclick="if(confirm('حظر؟'))socket.emit('admin-user',{action:'ban',targetId:'${u.id}'})">حظر</button></td></tr>`).join('')+
     `</table><h4>الأعضاء والصلاحيات</h4><table><tr><th>العضو</th><th>الصلاحية</th><th>تغيير</th></tr>`+
-    d.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td><select onchange="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:this.value})">
-    ${['member','moderator','admin','manager'].map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select></td></tr>`).join('')+
+    d.members.map(m=>`<tr><td>${esc(m.name)}${badge(m.role)}</td><td>${{member:'عضو',moderator:'مشرف',admin:'أدمن',manager:'مدير عام'}[m.role]||m.role}</td><td>
+    <button class="small" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'moderator'})">🛡️ تعيين مشرف</button>
+    <button class="small" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'admin'})">⭐ تعيين أدمن</button>
+    <button class="small warn" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'member'})">إرجاع عضو</button></td></tr>`).join('')+
     `</table><h4>المحظورون</h4>`+(d.bans.map(x=>`<p>${esc(x.name)} <button class="small" onclick="socket.emit('admin-user',{action:'unban',targetId:'${x.id}'})">فك الحظر</button></p>`).join('')||'<p>لا أحد</p>');
   if(t==='reports')b.innerHTML=d.reports.map(r=>`<div class="card"><b>بلاغ من ${esc(r.by)} عن ${esc(r.about)}</b> (${r.status})<br>${esc(r.text)}<br><small>${esc(r.reason)}</small><br>
     <button class="small" onclick="socket.emit('admin-report',{id:'${r.id}',status:'closed'})">إغلاق البلاغ</button></div>`).join('')||'<p>لا بلاغات</p>';
