@@ -45,6 +45,29 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px so
 #toast{position:fixed;bottom:18px;inset-inline-start:18px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:99}
 #announce{display:none;background:#fff3cd;color:#664d03;padding:10px 16px;text-align:center}
 video{width:100%;border-radius:12px;background:#000}
+
+/* تقريب الشكل من مواقع الدردشة العربية الكلاسيكية */
+body{background:linear-gradient(180deg,#dfe9ee,#f4f7f9)}
+header{padding:8px 14px}header h1{font-size:20px}
+main{max-width:1280px;margin:10px auto}
+.card{border-radius:10px;padding:12px;box-shadow:0 1px 4px #0001}
+.rooms{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.room{padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#eef4f7)}
+.room .ic{font-size:22px;background:var(--navy);color:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.room .occ{background:var(--teal);color:#fff;border-radius:20px;padding:2px 9px;font-size:12px}
+#chatWrap{gap:8px;align-items:stretch}
+#users{order:1;background:linear-gradient(180deg,#12314d,#0d2137);color:#fff;border:0}
+#users h3{font-size:15px;text-align:center;background:#ffffff1a;border-radius:8px;padding:6px}
+#users input{background:#ffffff14;color:#fff;border-color:#ffffff33}
+#users .user:hover{background:#ffffff1a}
+#users .user small{color:#bcd2df!important}
+#chatBox{order:2;padding:10px}
+#msgs{background:#fbfcfd;border:1px solid var(--border);border-radius:10px}
+.msg{padding:3px 8px;margin:1px 0;border-radius:6px;font-size:15px}
+.msg:nth-child(even){background:#eef4f7}
+#composer{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:6px}
+#entry{max-width:520px;margin:30px auto;text-align:center}
+#entry .tabs{justify-content:center}
 @media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:200px;overflow-y:auto}}
 </style>
 </head>
