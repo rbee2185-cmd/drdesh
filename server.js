@@ -41,6 +41,11 @@ async function initDb() {
   }
   if (!db.rooms.length) { db.rooms = DEFAULT_ROOMS.slice(); for (const r of db.rooms) persist('rooms', r); }
   if (!db.site_settings.length) { db.site_settings = [{ id: 'main', siteName: 'شات دردش', announcement: '', rules: 'احترم الجميع، ممنوع الإساءة أو نشر الروابط المزعجة.' }]; persist('site_settings', db.site_settings[0]); }
+  // استرجاع كلمة سر المدير: ضع MANAGER_RESET_PASSWORD في متغيرات Render ثم أعد النشر، واحذف المتغير بعد الدخول.
+  if (process.env.MANAGER_RESET_PASSWORD) {
+    const mgr = db.members.find(m => m.role === 'manager');
+    if (mgr) { mgr.salt = crypto.randomBytes(16).toString('hex'); mgr.passHash = hash(process.env.MANAGER_RESET_PASSWORD, mgr.salt); persist('members', mgr); console.log('Manager password reset via MANAGER_RESET_PASSWORD'); }
+  }
 }
 function persist(table, row) {
   if (!pool) return;
