@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","pg":"^8.12.0","socket.io":"^4.7.5"},"description":"شات دردش — موقع دردشة عربي (نسخة نشر Render)","engines":{"node":">=18"},"main":"server.js","name":"drdesh-chat","scripts":{"start":"node server.js"},"version":"1.0.0"}

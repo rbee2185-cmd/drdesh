@@ -1,0 +1,22 @@
+# Render Blueprint — شات دردش
+# ملاحظة: Postgres المجاني في Render ينتهي بعد 30 يومًا من إنشائه،
+# وبعدها يجب ترقيته أو نقل البيانات لقاعدة خارجية مجانية (مثل Neon/Supabase)
+# ووضع رابطها في متغير DATABASE_URL.
+services:
+  - type: web
+    name: drdesh
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: drdesh-db
+          property: connectionString
+databases:
+  - name: drdesh-db
+    plan: free

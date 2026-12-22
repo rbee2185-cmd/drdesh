@@ -1,0 +1,262 @@
+// شات دردش — خادم Node.js واحد (Express + Socket.IO) للنشر على Render
+// البيانات: Postgres عبر DATABASE_URL إن وُجد، وإلا ذاكرة مؤقتة (للتطوير فقط).
+const express = require('express');
+const http = require('http');
+const path = require('path');
+const crypto = require('crypto');
+const { Server } = require('socket.io');
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { maxHttpBufferSize: 8 * 1024 * 1024 });
+app.use(express.json({ limit: '8mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/health', (req, res) => res.json({ ok: true, up: process.uptime() }));
+
+const uid = () => crypto.randomUUID();
+const now = () => Date.now();
+const hash = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString('hex');
+const ROLES = { guest: 0, member: 1, moderator: 2, admin: 3, manager: 4 };
+const ROLE_AR = { guest: 'زائر', member: 'عضو', moderator: 'مشرف', admin: 'إداري', manager: 'مدير عام' };
+
+const DEFAULT_ROOMS = ['خيمة دردش الرئيسية','فلسطين','العراق','الأردن','السعودية','مصر','الجزائر','سوريا','ليبيا','عمان','المغرب','اليمن','الإمارات','لبنان','قطر','الكويت','تونس','البحرين','غرفة إسلامية']
+  .map((name, i) => ({ id: 'room-' + i, name, desc: i === 0 ? 'الغرفة العامة لكل الزوار' : 'غرفة ' + name, capacity: 1000, locked: false, voice: false }));
+
+// ---------- طبقة البيانات ----------
+const TABLES = ['members','rooms','messages','private_messages','gifts','reports','bans','admin_log','site_settings'];
+const db = { members: [], rooms: [], messages: [], private_messages: [], gifts: [], reports: [], bans: [], admin_log: [], site_settings: [] };
+let pool = null;
+async function initDb() {
+  if (process.env.DATABASE_URL) {
+    const { Pool } = require('pg');
+    pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) ? false : { rejectUnauthorized: false } });
+    for (const t of TABLES) {
+      await pool.query(`CREATE TABLE IF NOT EXISTS ${t} (id TEXT PRIMARY KEY, data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`);
+      const r = await pool.query(`SELECT data FROM ${t} ORDER BY created_at ASC`);
+      db[t] = r.rows.map(x => x.data);
+    }
+    console.log('Postgres connected via DATABASE_URL');
+  } else {
+    console.log('No DATABASE_URL: using in-memory storage (data resets on restart — dev only)');
+  }
+  if (!db.rooms.length) { db.rooms = DEFAULT_ROOMS.slice(); for (const r of db.rooms) persist('rooms', r); }
+  if (!db.site_settings.length) { db.site_settings = [{ id: 'main', siteName: 'شات دردش', announcement: '', rules: 'احترم الجميع، ممنوع الإساءة أو نشر الروابط المزعجة.' }]; persist('site_settings', db.site_settings[0]); }
+}
+function persist(table, row) {
+  if (!pool) return;
+  pool.query(`INSERT INTO ${table} (id, data) VALUES ($1,$2) ON CONFLICT (id) DO UPDATE SET data=$2`, [row.id, JSON.stringify(row)]).catch(e => console.error('persist', table, e.message));
+}
+function unpersist(table, id) { if (pool) pool.query(`DELETE FROM ${table} WHERE id=$1`, [id]).catch(() => {}); }
+function add(table, row) { db[table].push(row); persist(table, row); return row; }
+function save(table, row) { persist(table, row); }
+function remove(table, id) { db[table] = db[table].filter(r => r.id !== id); unpersist(table, id); }
+
+// ---------- الحضور ----------
+const online = new Map(); // socketId -> participant
+function participants() { return [...online.values()]; }
+function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, roomId: p.roomId, muted: !!p.muted }; }
+function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
+function roomsPayload() { const c = roomCounts(); return db.rooms.map(r => ({ ...r, online: c[r.id] || 0 })); }
+function broadcastRooms() { io.emit('rooms', roomsPayload()); }
+function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId).map(publicUser)); }
+function logAdmin(actor, action, target) { add('admin_log', { id: uid(), actor: actor.name, action, target: target || '', at: now() }); if (db.admin_log.length > 500) remove('admin_log', db.admin_log[0].id); }
+function isBanned(name, ip) { return db.bans.some(b => (b.name && b.name === name) || (b.ip && ip && b.ip === ip)); }
+function cleanName(n) { return String(n || '').trim().replace(/^[!#@]+/, '').slice(0, 24); }
+
+// ---------- الاتصال اللحظي ----------
+io.on('connection', (socket) => {
+  const ip = socket.handshake.headers['x-forwarded-for']?.split(',')[0]?.trim() || socket.handshake.address;
+  let me = null;
+  const fail = (msg) => socket.emit('error-msg', msg);
+  const needRole = (min) => me && ROLES[me.role] >= ROLES[min];
+
+  function enter(participant) {
+    me = participant; me.socketId = socket.id; me.ip = ip;
+    online.set(socket.id, me);
+    socket.emit('entered', { me: publicUser(me), rooms: roomsPayload(), settings: db.site_settings[0], managerExists: db.members.some(m => m.role === 'manager') });
+    broadcastRooms();
+  }
+  socket.on('hello', () => socket.emit('hello', { settings: db.site_settings[0], rooms: roomsPayload(), managerExists: db.members.some(m => m.role === 'manager') }));
+
+  socket.on('join-guest', ({ name, gender }) => {
+    name = cleanName(name); if (!name) return fail('اكتب اسمًا مستعارًا');
+    if (isBanned(name, ip)) return fail('هذا الاسم أو العنوان محظور من الإدارة');
+    if (participants().some(p => p.name === name)) return fail('الاسم مستخدم الآن، اختر اسمًا آخر');
+    enter({ id: uid(), name, gender: gender || '', role: 'guest', points: 100, roomId: null, status: '', avatar: '' });
+  });
+
+  socket.on('register', ({ name, password, gender }) => {
+    name = cleanName(name);
+    if (!name || !password || password.length < 6) return fail('الاسم وكلمة سر من 6 أحرف على الأقل');
+    if (db.members.some(m => m.name === name)) return fail('الاسم مسجل مسبقًا، سجّل دخولك');
+    if (isBanned(name, ip)) return fail('محظور من الإدارة');
+    const salt = crypto.randomBytes(16).toString('hex');
+    const m = add('members', { id: uid(), name, gender: gender || '', role: 'member', points: 100, salt, passHash: hash(password, salt), status: '', avatar: '', createdAt: now() });
+    enter({ id: m.id, name: m.name, gender: m.gender, role: m.role, points: m.points, roomId: null, status: '', avatar: '', memberId: m.id });
+  });
+
+  socket.on('login', ({ name, password }) => {
+    const m = db.members.find(x => x.name === cleanName(name));
+    if (!m || hash(String(password || ''), m.salt) !== m.passHash) return fail('الاسم أو كلمة السر غير صحيحة');
+    if (isBanned(m.name, ip)) return fail('محظور من الإدارة');
+    enter({ id: m.id, name: m.name, gender: m.gender, role: m.role, points: m.points, roomId: null, status: m.status || '', avatar: m.avatar || '', memberId: m.id });
+  });
+
+  // إنشاء أول مدير عام — يُغلق تلقائيًا بعد أول حساب
+  socket.on('setup-manager', ({ name, password }) => {
+    if (db.members.some(m => m.role === 'manager')) return fail('تم إنشاء المدير العام مسبقًا، سجّل دخولك كعضو');
+    name = cleanName(name);
+    if (!name || !password || password.length < 8) return fail('اسم المدير وكلمة سر من 8 أحرف على الأقل');
+    const salt = crypto.randomBytes(16).toString('hex');
+    const m = add('members', { id: uid(), name, gender: '', role: 'manager', points: 1000, salt, passHash: hash(password, salt), status: 'المدير العام', avatar: '', createdAt: now() });
+    logAdmin({ name }, 'إنشاء حساب المدير العام الأول', name);
+    enter({ id: m.id, name: m.name, gender: '', role: 'manager', points: m.points, roomId: null, status: m.status, avatar: '', memberId: m.id });
+  });
+
+  socket.on('join-room', (roomId) => {
+    if (!me) return;
+    const room = db.rooms.find(r => r.id === roomId); if (!room) return fail('الغرفة غير موجودة');
+    if (room.locked && !needRole('moderator')) return fail('هذه الغرفة مقفلة من الإدارة');
+    if (me.roomId) { socket.leave(me.roomId); const old = me.roomId; me.roomId = null; broadcastUsers(old); }
+    me.roomId = roomId; socket.join(roomId);
+    socket.emit('room-joined', { room, messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
+    io.to(roomId).emit('system', `${me.name} دخل الغرفة`);
+    broadcastUsers(roomId); broadcastRooms();
+  });
+
+  socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
+
+  socket.on('message', ({ text, color }) => {
+    if (!me?.roomId) return;
+    if (me.muted) return fail('أنت مكتوم من الإدارة');
+    text = String(text || '').trim().slice(0, 1000); if (!text) return;
+    const msg = add('messages', { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', at: now() });
+    if (db.messages.length > 5000) remove('messages', db.messages[0].id);
+    me.points += 1; syncPoints();
+    io.to(me.roomId).emit('message', msg);
+  });
+
+  function syncPoints() { socket.emit('points', me.points); if (me.memberId) { const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; save('members', m); } } }
+
+  // ---------- الخاص: نص/صورة/صوت/هدية ----------
+  function targetSocket(id) { return participants().find(p => p.id === id); }
+  function privateMsg(toId, payload) {
+    if (!me) return;
+    const to = targetSocket(toId); if (!to) return fail('الطرف الآخر غير متواجد الآن');
+    const row = add('private_messages', { id: uid(), fromId: me.id, from: me.name, toId, to: to.name, at: now(), ...payload });
+    if (db.private_messages.length > 5000) remove('private_messages', db.private_messages[0].id);
+    socket.emit('private', row);
+    io.to(to.socketId).emit('private', row);
+    io.to(to.socketId).emit('notify', `رسالة خاصة من ${me.name}`);
+  }
+  socket.on('private-text', ({ toId, text }) => { text = String(text || '').trim().slice(0, 1000); if (text) privateMsg(toId, { kind: 'text', text }); });
+  socket.on('private-image', ({ toId, dataUrl, caption }) => {
+    if (!/^data:image\/(png|jpe?g|gif|webp);base64,/.test(dataUrl || '') || dataUrl.length > 4 * 1024 * 1024) return fail('صورة غير صالحة أو كبيرة (الحد 3MB تقريبًا)');
+    privateMsg(toId, { kind: 'image', dataUrl, text: String(caption || '').slice(0, 200) });
+  });
+  socket.on('private-voice', ({ toId, dataUrl, duration }) => {
+    if (!/^data:audio\//.test(dataUrl || '') || dataUrl.length > 6 * 1024 * 1024) return fail('تسجيل غير صالح أو طويل');
+    privateMsg(toId, { kind: 'audio', dataUrl, duration: Math.min(120, Math.round(duration || 0)) });
+  });
+  socket.on('gift', ({ toId, gift, cost }) => {
+    cost = [5, 10, 25, 50].includes(cost) ? cost : 10;
+    if (!me || me.points < cost) return fail('نقاطك لا تكفي لهذه الهدية');
+    const to = targetSocket(toId); if (!to) return fail('الطرف الآخر غير متواجد');
+    me.points -= cost; to.points += Math.floor(cost / 2); syncPoints();
+    io.to(to.socketId).emit('points', to.points);
+    add('gifts', { id: uid(), from: me.name, to: to.name, gift: String(gift || '🎁').slice(0, 8), cost, at: now() });
+    if (me.roomId) io.to(me.roomId).emit('system', `${me.name} أهدى ${gift || '🎁'} إلى ${to.name}`);
+    privateMsg(toId, { kind: 'text', text: `أهديتك ${gift || '🎁'} (${cost} نقطة)` });
+  });
+  socket.on('private-history', (toId) => {
+    if (!me) return;
+    socket.emit('private-history', { toId, items: db.private_messages.filter(m => (m.fromId === me.id && m.toId === toId) || (m.fromId === toId && m.toId === me.id)).slice(-100) });
+  });
+
+  // ---------- مكالمات WebRTC (إشارة فقط، الصوت/الصورة بين المتصفحين) ----------
+  socket.on('call', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call', { ...d, fromId: me.id, from: me.name }); });
+  socket.on('call-answer', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call-answer', { ...d, fromId: me.id }); });
+  socket.on('call-ice', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call-ice', { ...d, fromId: me.id }); });
+  socket.on('call-end', (d) => { const to = targetSocket(d.toId); if (to && me) { io.to(to.socketId).emit('call-end', { fromId: me.id }); privateMsg(d.toId, { kind: 'text', text: `📞 مكالمة ${d.video ? 'مرئية' : 'صوتية'} · ${d.duration || '0:00'}` }); } });
+
+  socket.on('report', ({ messageId, reason }) => {
+    if (!me) return;
+    const m = db.messages.find(x => x.id === messageId);
+    add('reports', { id: uid(), by: me.name, about: m ? m.from : '', text: m ? m.text : '', reason: String(reason || '').slice(0, 200), status: 'open', at: now() });
+    socket.emit('notify', 'وصل بلاغك للإدارة، شكرًا');
+  });
+
+  socket.on('profile', ({ status, avatar, name }) => {
+    if (!me) return;
+    if (status !== undefined) me.status = String(status).slice(0, 60);
+    if (avatar && /^data:image\//.test(avatar) && avatar.length < 1024 * 1024) me.avatar = avatar;
+    if (name && cleanName(name) && !participants().some(p => p.id !== me.id && p.name === cleanName(name))) me.name = cleanName(name);
+    if (me.memberId) { const m = db.members.find(x => x.id === me.memberId); if (m) { m.status = me.status; m.avatar = me.avatar; m.name = me.name; save('members', m); } }
+    socket.emit('entered', { me: publicUser(me), rooms: roomsPayload(), settings: db.site_settings[0] });
+    if (me.roomId) broadcastUsers(me.roomId);
+  });
+
+  // ---------- لوحة الإدارة (صلاحيات تُفرض هنا في الخادم) ----------
+  socket.on('admin-data', () => {
+    if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
+    socket.emit('admin-data', {
+      stats: { online: participants().length, members: db.members.length, messages: db.messages.length, reports: db.reports.filter(r => r.status === 'open').length },
+      rooms: roomsPayload(),
+      online: participants().map(publicUser),
+      members: db.members.map(m => ({ id: m.id, name: m.name, role: m.role, points: m.points })),
+      reports: db.reports.slice(-50).reverse(),
+      bans: db.bans, log: db.admin_log.slice(-50).reverse(), settings: db.site_settings[0]
+    });
+  });
+  socket.on('admin-room', ({ action, room }) => {
+    if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
+    if (action === 'add' && room?.name) { add('rooms', { id: uid(), name: String(room.name).slice(0, 40), desc: String(room.desc || '').slice(0, 80), capacity: 1000, locked: false, voice: !!room.voice }); logAdmin(me, 'إضافة غرفة', room.name); }
+    if (action === 'edit') { const r = db.rooms.find(x => x.id === room.id); if (r) { r.name = String(room.name || r.name).slice(0, 40); r.desc = String(room.desc ?? r.desc).slice(0, 80); r.locked = !!room.locked; save('rooms', r); logAdmin(me, r.locked ? 'قفل غرفة' : 'تعديل غرفة', r.name); } }
+    if (action === 'delete') { const r = db.rooms.find(x => x.id === room.id); if (r) { remove('rooms', r.id); logAdmin(me, 'حذف غرفة', r.name); } }
+    broadcastRooms(); socket.emit('admin-refresh');
+  });
+  socket.on('admin-user', ({ action, targetId, role }) => {
+    if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
+    const to = targetSocket(targetId);
+    const member = db.members.find(m => m.id === targetId);
+    const targetName = to?.name || member?.name || '';
+    if (to && ROLES[to.role] >= ROLES[me.role] && me.role !== 'manager') return fail('لا يمكنك إجراء ذلك على من هو بصلاحيتك أو أعلى');
+    if (action === 'mute' && to) { to.muted = !to.muted; io.to(to.socketId).emit('notify', to.muted ? 'تم كتمك من الإدارة' : 'تم فك الكتم عنك'); logAdmin(me, to.muted ? 'كتم' : 'فك كتم', targetName); }
+    if (action === 'kick' && to) { io.to(to.socketId).emit('kicked', 'تم طردك من الغرفة من الإدارة'); const s = io.sockets.sockets.get(to.socketId); if (to.roomId) { s?.leave(to.roomId); const old = to.roomId; to.roomId = null; broadcastUsers(old); } logAdmin(me, 'طرد', targetName); }
+    if (action === 'ban') { if (!needRole('admin')) return fail('الحظر لصلاحية إداري فأعلى'); add('bans', { id: uid(), name: targetName, ip: to?.ip || '', by: me.name, at: now() }); if (to) { io.to(to.socketId).emit('kicked', 'تم حظرك من الموقع'); io.sockets.sockets.get(to.socketId)?.disconnect(true); } logAdmin(me, 'حظر', targetName); }
+    if (action === 'unban') { if (!needRole('admin')) return fail('صلاحية إداري فأعلى'); remove('bans', targetId); logAdmin(me, 'فك حظر', targetName); }
+    if (action === 'role') {
+      if (!needRole('admin') || !member || !['member','moderator','admin','manager'].includes(role)) return fail('غير مسموح');
+      if (role === 'manager' && me.role !== 'manager') return fail('ترقية مدير عام للمدير العام فقط');
+      member.role = role; save('members', member);
+      if (to) { to.role = role; io.to(to.socketId).emit('notify', `صارت صلاحيتك: ${ROLE_AR[role]}`); if (to.roomId) broadcastUsers(to.roomId); }
+      logAdmin(me, 'تغيير صلاحية إلى ' + ROLE_AR[role], targetName);
+    }
+    broadcastRooms(); socket.emit('admin-refresh');
+  });
+  socket.on('admin-report', ({ id, status }) => {
+    if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
+    const r = db.reports.find(x => x.id === id); if (r) { r.status = status === 'closed' ? 'closed' : 'open'; save('reports', r); logAdmin(me, 'مراجعة بلاغ', r.about); }
+    socket.emit('admin-refresh');
+  });
+  socket.on('admin-settings', (s) => {
+    if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
+    const cur = db.site_settings[0];
+    if (s.siteName) cur.siteName = String(s.siteName).slice(0, 40);
+    cur.announcement = String(s.announcement ?? cur.announcement).slice(0, 300);
+    cur.rules = String(s.rules ?? cur.rules).slice(0, 1000);
+    save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');
+    io.emit('settings', cur); socket.emit('admin-refresh');
+  });
+
+  socket.on('disconnect', () => {
+    if (me?.roomId) { const old = me.roomId; online.delete(socket.id); broadcastUsers(old); }
+    else online.delete(socket.id);
+    broadcastRooms();
+  });
+});
+
+initDb().then(() => {
+  const PORT = process.env.PORT || 3000;
+  server.listen(PORT, () => console.log(`شات دردش يعمل على المنفذ ${PORT}`));
+}).catch(e => { console.error('DB init failed', e); process.exit(1); });

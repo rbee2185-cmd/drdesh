@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شات دردش</title>
+<style>
+:root{--navy:#0d2137;--teal:#0e7c7b;--teal2:#12a5a3;--bg:#f2f6f8;--card:#fff;--text:#17303f;--muted:#6b8291;--gold:#d9a441;--border:#dce7ec}
+body.dark{--bg:#0b1a28;--card:#12293d;--text:#e8f2f6;--muted:#93aebc;--border:#1e3c54}
+*{box-sizing:border-box;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px}header .addr{opacity:.85;font-size:13px}
+header .sp{flex:1}button{cursor:pointer;border:0;border-radius:10px;padding:9px 16px;background:var(--teal);color:#fff;font-size:15px}
+button.ghost{background:transparent;border:1px solid #ffffff66}button.warn{background:#c0392b}button.small{padding:5px 10px;font-size:13px}
+input,select,textarea{padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-size:15px;width:100%}
+main{max-width:1100px;margin:18px auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{background:var(--bg);color:var(--text);border:1px solid var(--border)}
+.tabs button.on{background:var(--teal);color:#fff}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.room{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.room:hover{border-color:var(--teal2)}.room .ic{font-size:26px}.room b{display:block}.room small{color:var(--muted)}
+.room .occ{margin-inline-start:auto;color:var(--teal);font-weight:700;white-space:nowrap}
+#chatWrap{display:none;gap:12px}#users{width:250px;flex-shrink:0}#chatBox{flex:1;display:flex;flex-direction:column;min-height:65vh}
+#msgs{flex:1;overflow-y:auto;padding:8px;max-height:62vh}
+.msg{padding:5px 8px;border-radius:10px;margin:3px 0;line-height:1.7;word-break:break-word}
+.msg:nth-child(even){background:var(--bg)}.msg b{cursor:pointer}
+.sys{color:var(--muted);text-align:center;font-size:13px;padding:4px}
+.user{display:flex;align-items:center;gap:8px;padding:7px;border-radius:10px;cursor:pointer}.user:hover{background:var(--bg)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.role-manager{color:var(--gold)}.role-admin{color:#c0392b}.role-moderator{color:var(--teal)}.role-member{color:#2471a3}
+#composer{display:flex;gap:8px;align-items:center;margin-top:10px}#composer input[type=text]{flex:1}
+#composer input[type=color]{width:44px;padding:2px;height:42px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal .box{background:var(--card);border-radius:16px;padding:18px;width:min(560px,100%);max-height:90vh;overflow-y:auto}
+#pmMsgs{max-height:45vh;overflow-y:auto;padding:6px}.pm{margin:6px 0;padding:8px 12px;border-radius:14px;background:var(--bg);max-width:85%}
+.pm.me{margin-inline-start:auto;background:var(--teal);color:#fff}.pm img{max-width:100%;border-radius:10px;cursor:pointer}
+table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px solid var(--border);text-align:right;font-size:14px}
+#toast{position:fixed;bottom:18px;inset-inline-start:18px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:99}
+#announce{display:none;background:#fff3cd;color:#664d03;padding:10px 16px;text-align:center}
+video{width:100%;border-radius:12px;background:#000}
+@media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:270px;overflow-y:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="siteName">💬 شات دردش</h1><div class="addr">drdesh.onrender.com</div></div>
+  <div class="sp"></div>
+  <span id="meInfo"></span>
+  <button class="ghost" onclick="toggleDark()">🌙 ليلي</button>
+  <button class="ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛠️ الإدارة</button>
+  <button class="ghost" id="logoutBtn" style="display:none" onclick="location.reload()">خروج</button>
+</header>
+<div id="announce"></div>
+<main>
+  <section id="entry" class="card">
+    <div class="tabs">
+      <button id="tabGuest" class="on" onclick="entryTab('guest')">دخول زائر</button>
+      <button id="tabMember" onclick="entryTab('member')">دخول أعضاء</button>
+      <button id="tabRegister" onclick="entryTab('register')">حساب جديد</button>
+      <button id="tabManager" onclick="entryTab('manager')">دخول مدير</button>
+    </div>
+    <div style="display:grid;gap:10px;max-width:420px">
+      <input id="name" placeholder="الاسم المستعار">
+      <select id="gender"><option value="">النوع (اختياري)</option><option>ذكر</option><option>أنثى</option></select>
+      <input id="password" type="password" placeholder="كلمة السر" style="display:none">
+      <button id="enterBtn" onclick="enter()">دخول الشات</button>
+      <small id="entryHint" style="color:var(--muted)"></small>
+    </div>
+  </section>
+
+  <section id="lobby" style="display:none">
+    <div class="card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="roomSearch" placeholder="🔍 ابحث عن غرفة..." oninput="renderRooms()" style="flex:1;min-width:200px">
+      <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="openProfile()">👤 ملفي</button></div>
+    </div>
+    <div class="rooms" id="rooms"></div>
+  </section>
+
+  <section id="chatWrap">
+    <aside id="users" class="card">
+      <h3 style="margin-top:0">المتواجدون</h3>
+      <input id="userSearch" placeholder="ابحث عن مستخدم" oninput="renderUsers()">
+      <div id="userList"></div>
+    </aside>
+    <div id="chatBox" class="card">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="small" onclick="leaveRoom()">⬅ الغرف</button>
+        <h3 id="roomTitle" style="margin:0"></h3><div class="sp" style="flex:1"></div>
+        <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="document.getElementById('users').classList.toggle('open')">👥 المتواجدون</button>
+      </div>
+      <div id="msgs"></div>
+      <div id="composer">
+        <button class="small" onclick="toggleEmoji()">😀</button>
+        <input type="color" id="fontColor" value="#17303f" title="لون الخط">
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button onclick="sendMsg()">إرسال ➤</button>
+      </div>
+      <div id="emojiBar" style="display:none;padding-top:8px;font-size:22px"></div>
+    </div>
+  </section>
+</main>
+
+<!-- نافذة الخاص -->
+<div class="modal" id="pmModal"><div class="box">
+  <div style="display:flex;align-items:center;gap:8px"><h3 id="pmTitle" style="margin:0;flex:1"></h3>
+    <button class="small" onclick="startCall(false)">📞</button><button class="small" onclick="startCall(true)">🎥</button>
+    <button class="small warn" onclick="closeModal('pmModal')">✖</button></div>
+  <div id="pmMsgs"></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="small" onclick="document.getElementById('pmImg').click()">🖼️</button>
+    <input type="file" id="pmImg" accept="image/*" style="display:none" onchange="sendImage(this)">
+    <button class="small" id="recBtn" onclick="toggleRec()">🎙️</button>
+    <button class="small" onclick="sendGift()">🎁</button>
+    <input type="text" id="pmInput" placeholder="رسالة خاصة..." onkeydown="if(event.key==='Enter')sendPm()" style="flex:1">
+    <button onclick="sendPm()">إرسال</button>
+  </div>
+</div></div>
+
+<!-- نافذة المكالمة -->
+<div class="modal" id="callModal"><div class="box" style="text-align:center">
+  <h3 id="callTitle">مكالمة</h3>
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted style="width:130px;margin-top:8px"></video>
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+    <button id="acceptBtn" onclick="acceptCall()" style="display:none">✅ قبول</button>
+    <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="toggleMute()">🔇 كتم</button>
+    <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="toggleCam()">📷 كاميرا</button>
+    <button class="warn" onclick="endCall(true)">📴 إنهاء</button>
+  </div>
+</div></div>
+
+<!-- الملف الشخصي -->
+<div class="modal" id="profileModal"><div class="box">
+  <h3>ملفي الشخصي</h3>
+  <div style="display:grid;gap:10px">
+    <label>الاسم<input id="pName"></label>
+    <label>الحالة<input id="pStatus" placeholder="اكتب حالتك"></label>
+    <label>الصورة<input type="file" accept="image/*" onchange="setAvatar(this)"></label>
+    <div id="pInfo" style="color:var(--muted)"></div>
+    <div style="display:flex;gap:8px"><button onclick="saveProfile()">حفظ</button>
+    <button class="warn" onclick="closeModal('profileModal')">إغلاق</button></div>
+  </div>
+</div></div>
+
+<!-- لوحة الإدارة -->
+<div class="modal" id="adminModal"><div class="box" style="width:min(860px,100%)">
+  <div style="display:flex;align-items:center"><h3 style="flex:1;margin:0">🛠️ لوحة الإدارة</h3>
+  <button class="small warn" onclick="closeModal('adminModal')">✖</button></div>
+  <div class="tabs" style="margin-top:12px">
+    <button onclick="adminTab('stats')">إحصائيات</button><button onclick="adminTab('rooms')">الغرف</button>
+    <button onclick="adminTab('users')">المستخدمون</button><button onclick="adminTab('reports')">البلاغات</button>
+    <button onclick="adminTab('settings')">الإعدادات</button><button onclick="adminTab('log')">سجل الإجراءات</button>
+  </div>
+  <div id="adminBody"></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let me=null, rooms=[], users=[], mode='guest', pmTarget=null, adminData=null, avatarData='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)}
+function closeModal(id){$(id).style.display='none'}
+function openModal(id){$(id).style.display='flex'}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.drdeshDark=document.body.classList.contains('dark')?'1':''}
+if(localStorage.drdeshDark)document.body.classList.add('dark');
+socket.on('error-msg',toast); socket.on('notify',toast);
+socket.on('kicked',t=>{toast(t);$('chatWrap').style.display='none';$('lobby').style.display='block'});
+socket.on('settings',applySettings);
+function applySettings(s){if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات دردش');document.title=s.siteName||'شات دردش';
+  $('announce').style.display=s.announcement?'block':'none';$('announce').textContent=s.announcement||''}
+socket.on('hello',d=>{rooms=d.rooms;applySettings(d.settings);
+  $('entryHint').textContent=d.managerExists?'':'تنبيه للمالك: لم يُنشأ المدير العام بعد — افتح «دخول مدير» وأنشئ حسابك أولًا قبل مشاركة الموقع.'});
+socket.emit('hello');
+
+function entryTab(m){mode=m;['guest','member','register','manager'].forEach(x=>$('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',x===m));
+  $('password').style.display=m==='guest'?'none':'block';$('gender').style.display=(m==='guest'||m==='register')?'block':'none';
+  $('enterBtn').textContent=m==='manager'?'إنشاء المدير العام والدخول':m==='register'?'إنشاء حساب والدخول':'دخول الشات'}
+function enter(){const name=$('name').value.trim(),password=$('password').value,gender=$('gender').value;
+  if(mode==='guest')socket.emit('join-guest',{name,gender});
+  else if(mode==='register')socket.emit('register',{name,password,gender});
+  else if(mode==='manager')socket.emit('setup-manager',{name,password});
+  else socket.emit('login',{name,password})}
+socket.on('entered',d=>{me=d.me;rooms=d.rooms;applySettings(d.settings);
+  $('entry').style.display='none';$('lobby').style.display='block';$('logoutBtn').style.display='inline-block';
+  $('adminBtn').style.display=['moderator','admin','manager'].includes(me.role)?'inline-block':'none';
+  $('meInfo').textContent=`${me.name} (${me.roleAr}) · ⭐ ${me.points}`;renderRooms()});
+socket.on('points',p=>{if(me){me.points=p;$('meInfo').textContent=`${me.name} (${me.roleAr}) · ⭐ ${p}`}});
+socket.on('rooms',r=>{rooms=r;renderRooms()});
+function renderRooms(){const q=($('roomSearch')?.value||'').trim();
+  $('rooms').innerHTML=rooms.filter(r=>!q||r.name.includes(q)).map(r=>
+  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'🔒':'💬'}</div>
+   <div><b>${esc(r.name)}</b><small>${esc(r.desc||'')}</small></div>
+   <div class="occ">${r.online}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
+function joinRoom(id){socket.emit('join-room',id)}
+socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.display='flex';
+  $('roomTitle').textContent=d.room.name;$('msgs').innerHTML='';d.messages.forEach(addMsg);scrollMsgs()});
+function leaveRoom(){socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
+socket.on('users',u=>{users=u;renderUsers()});
+function renderUsers(){const q=($('userSearch')?.value||'').trim();
+  $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
+  `<div class="user" onclick="userMenu('${u.id}')"><div class="av">${u.avatar?`<img src="${u.avatar}">`:esc(u.name[0]||'؟')}</div>
+   <div><b class="role-${u.role}">${esc(u.name)}</b><br><small style="color:var(--muted)">${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
+function userMenu(id){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
+  const c=prompt(`${u.name} (${u.roleAr})\n1 = محادثة خاصة\n2 = إهداء\n3 = بلاغ عن آخر رسالة له\nاكتب الرقم:`);
+  if(c==='1')openPm(u);else if(c==='2'){pmTarget=u;sendGift()}else if(c==='3')reportUser(u)}
+function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
+  socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
+function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
+  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}')">${esc(m.from)}:</b> <span style="color:${esc(m.color||'inherit')}">${esc(m.text)}</span>`;
+  $('msgs').appendChild(d)}
+socket.on('message',m=>{addMsg(m);scrollMsgs()});
+socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
+function scrollMsgs(){$('msgs').scrollTop=$('msgs').scrollHeight}
+function sendMsg(){const t=$('msgInput').value.trim();if(!t)return;socket.emit('message',{text:t,color:$('fontColor').value});$('msgInput').value=''}
+const EMOJIS='😀😂😍😎😢😡👍👏🙏❤️🌹🎉☕⚽🇵🇸🇯🇴🇸🇦🇪🇬';
+$('emojiBar').innerHTML=[...EMOJIS].map(e=>`<span style="cursor:pointer" onclick="document.getElementById('msgInput').value+='${e}'">${e}</span>`).join(' ');
+function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='none'?'block':'none'}
+
+// ---------- الخاص ----------
+function openPm(u){pmTarget=u;$('pmTitle').textContent='خاص مع '+u.name;$('pmMsgs').innerHTML='';openModal('pmModal');socket.emit('private-history',u.id)}
+socket.on('private-history',d=>{if(pmTarget&&d.toId===pmTarget.id){$('pmMsgs').innerHTML='';d.items.forEach(addPm)}});
+function addPm(m){if(!pmTarget||(m.fromId!==pmTarget.id&&m.toId!==pmTarget.id))return;
+  const d=document.createElement('div');d.className='pm'+(m.fromId===me.id?' me':'');
+  if(m.kind==='image')d.innerHTML=`<img src="${m.dataUrl}" onclick="window.open(this.src)"><div>${esc(m.text||'')}</div>`;
+  else if(m.kind==='audio')d.innerHTML=`🎙️ <audio controls src="${m.dataUrl}"></audio> <small>${m.duration||''} ث</small>`;
+  else d.textContent=m.text;
+  $('pmMsgs').appendChild(d);$('pmMsgs').scrollTop=$('pmMsgs').scrollHeight}
+socket.on('private',addPm);
+function sendPm(){const t=$('pmInput').value.trim();if(!t||!pmTarget)return;socket.emit('private-text',{toId:pmTarget.id,text:t});$('pmInput').value=''}
+function sendImage(inp){const f=inp.files[0];if(!f||!pmTarget)return;
+  if(f.size>3*1024*1024)return toast('الصورة أكبر من 3MB');
+  const r=new FileReader();r.onload=()=>socket.emit('private-image',{toId:pmTarget.id,dataUrl:r.result,caption:prompt('تعليق على الصورة (اختياري):')||''});r.readAsDataURL(f);inp.value=''}
+let recorder=null,recChunks=[],recStart=0;
+async function toggleRec(){
+  if(recorder&&recorder.state==='recording'){recorder.stop();return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recorder=new MediaRecorder(stream);recChunks=[];recStart=Date.now();
+    recorder.ondataavailable=e=>recChunks.push(e.data);
+    recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());$('recBtn').textContent='🎙️';
+      const blob=new Blob(recChunks,{type:recorder.mimeType});const dur=Math.round((Date.now()-recStart)/1000);
+      if(dur<1||!pmTarget)return;const r=new FileReader();
+      r.onload=()=>socket.emit('private-voice',{toId:pmTarget.id,dataUrl:r.result,duration:dur});r.readAsDataURL(blob)};
+    recorder.start();$('recBtn').textContent='⏹️ إيقاف';
+    setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},120000);
+  }catch(e){toast('اسمح للمتصفح بالميكروفون أولًا')}}
+function sendGift(){if(!pmTarget)return;const g=prompt('اختر هدية: 🌹 (5) · 🎁 (10) · 💎 (25) · 👑 (50)\nاكتب الرمز:','🎁');if(!g)return;
+  const cost={'🌹':5,'🎁':10,'💎':25,'👑':50}[g.trim()]||10;
+  socket.emit('gift',{toId:pmTarget.id,gift:g.trim(),cost})}
+
+// ---------- المكالمات WebRTC ----------
+let pc=null,localStream=null,callPeer=null,callVideo=false,callStart=0,incomingOffer=null;
+const RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+async function getMedia(video){localStream=await navigator.mediaDevices.getUserMedia({audio:true,video});$('localVideo').srcObject=localStream;return localStream}
+function newPc(peerId){pc=new RTCPeerConnection(RTC);
+  pc.ontrack=e=>{$('remoteVideo').srcObject=e.streams[0]};
+  pc.onicecandidate=e=>{if(e.candidate)socket.emit('call-ice',{toId:peerId,candidate:e.candidate})};
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));return pc}
+async function startCall(video){if(!pmTarget)return;callPeer=pmTarget;callVideo=video;
+  try{await getMedia(video)}catch(e){return toast('اسمح بالميكروفون/الكاميرا أولًا')}
+  openModal('callModal');$('callTitle').textContent='اتصال بـ '+callPeer.name+'...';$('acceptBtn').style.display='none';
+  newPc(callPeer.id);const offer=await pc.createOffer();await pc.setLocalDescription(offer);callStart=Date.now();
+  socket.emit('call',{toId:callPeer.id,offer,video})}
+socket.on('call',async d=>{callPeer={id:d.fromId,name:d.from};callVideo=d.video;incomingOffer=d.offer;
+  $('callTitle').textContent=`مكالمة ${d.video?'مرئية':'صوتية'} واردة من ${d.from}`;$('acceptBtn').style.display='inline-block';openModal('callModal')});
+async function acceptCall(){try{await getMedia(callVideo)}catch(e){return toast('اسمح بالميكروفون/الكاميرا أولًا')}
+  $('acceptBtn').style.display='none';newPc(callPeer.id);
+  await pc.setRemoteDescription(incomingOffer);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+  callStart=Date.now();socket.emit('call-answer',{toId:callPeer.id,answer:ans})}
+socket.on('call-answer',async d=>{if(pc)await pc.setRemoteDescription(d.answer);$('callTitle').textContent='مكالمة مع '+callPeer.name});
+socket.on('call-ice',async d=>{if(pc&&d.candidate)try{await pc.addIceCandidate(d.candidate)}catch(e){}});
+socket.on('call-end',()=>{toast('انتهت المكالمة');cleanupCall()});
+function endCall(notify){if(notify&&callPeer){const s=Math.round((Date.now()-callStart)/1000);
+  socket.emit('call-end',{toId:callPeer.id,video:callVideo,duration:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')})}cleanupCall()}
+function cleanupCall(){pc?.close();pc=null;localStream?.getTracks().forEach(t=>t.stop());localStream=null;closeModal('callModal')}
+function toggleMute(){localStream?.getAudioTracks().forEach(t=>t.enabled=!t.enabled)}
+function toggleCam(){localStream?.getVideoTracks().forEach(t=>t.enabled=!t.enabled)}
+
+// ---------- الملف الشخصي ----------
+function openProfile(){$('pName').value=me.name;$('pStatus').value=me.status||'';
+  $('pInfo').textContent=`الصلاحية: ${me.roleAr} · النقاط: ⭐ ${me.points}`;openModal('profileModal')}
+function setAvatar(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>avatarData=r.result;r.readAsDataURL(f)}
+function saveProfile(){socket.emit('profile',{name:$('pName').value,status:$('pStatus').value,avatar:avatarData});closeModal('profileModal');toast('تم الحفظ')}
+
+// ---------- لوحة الإدارة ----------
+function openAdmin(){openModal('adminModal');socket.emit('admin-data')}
+socket.on('admin-refresh',()=>socket.emit('admin-data'));
+socket.on('admin-data',d=>{adminData=d;adminTab(window._at||'stats')});
+function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=adminData;
+  if(t==='stats')b.innerHTML=`<p>المتواجدون الآن: <b>${d.stats.online}</b> · الأعضاء: <b>${d.stats.members}</b> · الرسائل: <b>${d.stats.messages}</b> · بلاغات مفتوحة: <b>${d.stats.reports}</b></p>`;
+  if(t==='rooms')b.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px"><input id="newRoom" placeholder="اسم غرفة جديدة"><button onclick="adminRoomAdd()">إضافة</button></div>`+
+    `<table><tr><th>الغرفة</th><th>حاضرون</th><th></th></tr>`+d.rooms.map(r=>`<tr><td>${esc(r.name)} ${r.locked?'🔒':''}</td><td>${r.online}</td>
+    <td><button class="small" onclick="adminRoomLock('${r.id}',${!r.locked})">${r.locked?'فتح':'قفل'}</button>
+    <button class="small warn" onclick="if(confirm('حذف الغرفة؟'))socket.emit('admin-room',{action:'delete',room:{id:'${r.id}'}})">حذف</button></td></tr>`).join('')+'</table>';
+  if(t==='users')b.innerHTML=`<h4>المتواجدون</h4><table><tr><th>الاسم</th><th>الصلاحية</th><th>إجراءات</th></tr>`+
+    d.online.map(u=>`<tr><td>${esc(u.name)}</td><td>${u.roleAr}</td><td>
+    <button class="small" onclick="socket.emit('admin-user',{action:'mute',targetId:'${u.id}'})">${u.muted?'فك كتم':'كتم'}</button>
+    <button class="small" onclick="socket.emit('admin-user',{action:'kick',targetId:'${u.id}'})">طرد</button>
+    <button class="small warn" onclick="if(confirm('حظر؟'))socket.emit('admin-user',{action:'ban',targetId:'${u.id}'})">حظر</button></td></tr>`).join('')+
+    `</table><h4>الأعضاء والصلاحيات</h4><table><tr><th>العضو</th><th>الصلاحية</th><th>تغيير</th></tr>`+
+    d.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td><select onchange="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:this.value})">
+    ${['member','moderator','admin','manager'].map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select></td></tr>`).join('')+
+    `</table><h4>المحظورون</h4>`+(d.bans.map(x=>`<p>${esc(x.name)} <button class="small" onclick="socket.emit('admin-user',{action:'unban',targetId:'${x.id}'})">فك الحظر</button></p>`).join('')||'<p>لا أحد</p>');
+  if(t==='reports')b.innerHTML=d.reports.map(r=>`<div class="card"><b>بلاغ من ${esc(r.by)} عن ${esc(r.about)}</b> (${r.status})<br>${esc(r.text)}<br><small>${esc(r.reason)}</small><br>
+    <button class="small" onclick="socket.emit('admin-report',{id:'${r.id}',status:'closed'})">إغلاق البلاغ</button></div>`).join('')||'<p>لا بلاغات</p>';
+  if(t==='settings')b.innerHTML=`<div style="display:grid;gap:10px">
+    <label>اسم الموقع<input id="sName" value="${esc(d.settings.siteName)}"></label>
+    <label>إعلان عام<input id="sAnn" value="${esc(d.settings.announcement||'')}"></label>
+    <label>القوانين<textarea id="sRules" rows="4">${esc(d.settings.rules||'')}</textarea></label>
+    <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value})">حفظ الإعدادات</button></div>`;
+  if(t==='log')b.innerHTML='<table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+
+    d.log.map(l=>`<tr><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${new Date(l.at).toLocaleString('ar')}</td></tr>`).join('')+'</table>'}
+function adminRoomAdd(){const n=$('newRoom').value.trim();if(n)socket.emit('admin-room',{action:'add',room:{name:n}})}
+function adminRoomLock(id,locked){const r=adminData.rooms.find(x=>x.id===id);socket.emit('admin-room',{action:'edit',room:{id,name:r.name,desc:r.desc,locked}})}
+function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='none'?'block':'none'}
+</script>
+</body>
+</html>
