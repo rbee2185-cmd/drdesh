@@ -220,7 +220,7 @@ io.on('connection', (socket) => {
     if (action === 'delete') { const r = db.rooms.find(x => x.id === room.id); if (r) { remove('rooms', r.id); logAdmin(me, 'حذف غرفة', r.name); } }
     broadcastRooms(); socket.emit('admin-refresh');
   });
-  socket.on('admin-user', ({ action, targetId, role }) => {
+  socket.on('admin-user', ({ action, targetId, role, amount }) => {
     if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
     const to = targetSocket(targetId);
     const member = db.members.find(m => m.id === targetId);
@@ -236,6 +236,15 @@ io.on('connection', (socket) => {
       member.role = role; save('members', member);
       if (to) { to.role = role; io.to(to.socketId).emit('notify', `صارت صلاحيتك: ${ROLE_AR[role]}`); if (to.roomId) broadcastUsers(to.roomId); }
       logAdmin(me, 'تغيير صلاحية إلى ' + ROLE_AR[role], targetName);
+    }
+    if (action === 'coins') {
+      if (!needRole('admin') || !member) return fail('شحن العملات لصلاحية إداري فأعلى وللأعضاء المسجلين');
+      const amt = Math.max(-100000, Math.min(100000, parseInt(amount) || 0));
+      if (!amt) return fail('اكتب مبلغ عملات صحيح');
+      member.points = Math.max(0, (member.points || 0) + amt); save('members', member);
+      const onlineMember = participants().find(x => x.memberId === member.id);
+      if (onlineMember) { onlineMember.points = member.points; io.to(onlineMember.socketId).emit('points', member.points); io.to(onlineMember.socketId).emit('notify', amt > 0 ? `وصلك ${amt} 🪙 عملة من الإدارة` : `خصمت الإدارة ${-amt} 🪙 من رصيدك`); }
+      logAdmin(me, (amt > 0 ? 'شحن ' : 'خصم ') + Math.abs(amt) + ' عملة', targetName);
     }
     broadcastRooms(); socket.emit('admin-refresh');
   });
