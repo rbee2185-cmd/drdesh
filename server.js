@@ -9,6 +9,8 @@ const { Server } = require('socket.io');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 8 * 1024 * 1024 });
+app.disable('x-powered-by');
+app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(self), microphone=(self)','Strict-Transport-Security':'max-age=31536000; includeSubDomains'});next()});
 app.use(express.json({ limit: '8mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (req, res) => res.json({ ok: true, up: process.uptime() }));
@@ -66,7 +68,10 @@ function broadcastRooms() { io.emit('rooms', roomsPayload()); }
 function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId).map(publicUser)); }
 function logAdmin(actor, action, target) { add('admin_log', { id: uid(), actor: actor.name, action, target: target || '', at: now() }); if (db.admin_log.length > 500) remove('admin_log', db.admin_log[0].id); }
 function isBanned(name, ip) { return db.bans.some(b => (b.name && b.name === name) || (b.ip && ip && b.ip === ip)); }
-function cleanName(n) { return String(n || '').trim().replace(/^[!#@]+/, '').slice(0, 24); }
+const rateBuckets = new Map();
+function rateOk(key, max, windowMs) { const t = Date.now(); const arr = (rateBuckets.get(key) || []).filter(x => t - x < windowMs); arr.push(t); rateBuckets.set(key, arr); return arr.length <= max; }
+const RESERVED = /^(admin|administrator|manager|super|mod|moderator|owner|system|root|support|المدير|الادارة|الإدارة|المشرف|المالك)$/i;
+function cleanName(n) { const v = String(n || '').trim().replace(/^[!#@👑⭐🛡️]+/u, '').replace(/[\u200B-\u200F\uFEFF]/g, '').slice(0, 24); return RESERVED.test(v) ? '' : v; }
 
 // ---------- الاتصال اللحظي ----------
 io.on('connection', (socket) => {
@@ -90,7 +95,7 @@ io.on('connection', (socket) => {
     enter({ id: uid(), name, gender: gender || '', role: 'guest', points: 100, roomId: null, status: '', avatar: '' });
   });
 
-  socket.on('register', ({ name, password, gender }) => {
+  socket.on('register', ({ name, password, gender }) => { if (!rateOk('reg:'+ip, 5, 10*60*1000)) return fail('محاولات كثيرة، استنى شوي');
     name = cleanName(name);
     if (!name || !password || password.length < 6) return fail('الاسم وكلمة سر من 6 أحرف على الأقل');
     if (db.members.some(m => m.name === name)) return fail('الاسم مسجل مسبقًا، سجّل دخولك');
@@ -100,9 +105,9 @@ io.on('connection', (socket) => {
     enter({ id: m.id, name: m.name, gender: m.gender, role: m.role, points: m.points, roomId: null, status: '', avatar: '', memberId: m.id });
   });
 
-  socket.on('login', ({ name, password }) => {
+  socket.on('login', ({ name, password }) => { if (!rateOk('login:'+ip, 10, 10*60*1000)) return fail('محاولات دخول كثيرة، استنى 10 دقائق');
     const m = db.members.find(x => x.name === cleanName(name));
-    if (!m || hash(String(password || ''), m.salt) !== m.passHash) return fail('الاسم أو كلمة السر غير صحيحة');
+    if (!m || !crypto.timingSafeEqual(Buffer.from(hash(String(password || ''), m.salt)), Buffer.from(m.passHash))) return fail('الاسم أو كلمة السر غير صحيحة');
     if (isBanned(m.name, ip)) return fail('محظور من الإدارة');
     enter({ id: m.id, name: m.name, gender: m.gender, role: m.role, points: m.points, roomId: null, status: m.status || '', avatar: m.avatar || '', memberId: m.id });
   });
@@ -132,7 +137,7 @@ io.on('connection', (socket) => {
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
   socket.on('message', ({ text, color }) => {
-    if (!me?.roomId) return;
+    if (!me?.roomId) return; if (!rateOk('msg:'+me.id, 20, 10*1000)) return fail('على مهلك، رسائل كثيرة بسرعة');
     if (me.muted) return fail('أنت مكتوم من الإدارة');
     text = String(text || '').trim().slice(0, 1000); if (!text) return;
     const msg = add('messages', { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', at: now() });
@@ -154,7 +159,7 @@ io.on('connection', (socket) => {
     io.to(to.socketId).emit('private', row);
     io.to(to.socketId).emit('notify', `رسالة خاصة من ${me.name}`);
   }
-  socket.on('private-text', ({ toId, text }) => { text = String(text || '').trim().slice(0, 1000); if (text) privateMsg(toId, { kind: 'text', text }); });
+  socket.on('private-text', ({ toId, text }) => { if (me && !rateOk('pm:'+me.id, 20, 10*1000)) return fail('على مهلك'); text = String(text || '').trim().slice(0, 1000); if (text) privateMsg(toId, { kind: 'text', text }); });
   socket.on('private-image', ({ toId, dataUrl, caption }) => {
     if (!/^data:image\/(png|jpe?g|gif|webp);base64,/.test(dataUrl || '') || dataUrl.length > 4 * 1024 * 1024) return fail('صورة غير صالحة أو كبيرة (الحد 3MB تقريبًا)');
     privateMsg(toId, { kind: 'image', dataUrl, text: String(caption || '').slice(0, 200) });
