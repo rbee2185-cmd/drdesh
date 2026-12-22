@@ -68,6 +68,19 @@ main{max-width:1280px;margin:10px auto}
 #composer{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:6px}
 #entry{max-width:520px;margin:30px auto;text-align:center}
 #entry .tabs{justify-content:center}
+
+/* مرحلة ثانية: أقرب لشكل الدردشات العربية */
+header{background:linear-gradient(180deg,#16425f,#0d2137);border-bottom:3px solid var(--gold)}
+.rooms{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.room{border-inline-start:4px solid var(--teal)}
+.room:hover{background:#e6f0f4}
+#users{width:190px}
+#msgs{font-size:15px}
+.msg b{font-size:14px}
+.msg .tm{color:var(--muted);font-size:11px;margin-inline-start:6px}
+#composer button{border-radius:8px}
+#entry{border-top:5px solid var(--gold)}
+#entry:before{content:'💬 شات دردش';display:block;font-size:30px;font-weight:800;color:var(--navy);margin-bottom:14px}
 @media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:200px;overflow-y:auto}}
 </style>
 </head>
@@ -244,9 +257,10 @@ socket.on('entered',d=>{me=d.me;rooms=d.rooms;applySettings(d.settings);
   $('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${me.points}`;renderRooms()});
 socket.on('points',p=>{if(me){me.points=p;$('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${p}`}});
 socket.on('rooms',r=>{rooms=r;renderRooms()});
+const FLAGS={'فلسطين':'🇵🇸','العراق':'🇮🇶','الأردن':'🇯🇴','السعودية':'🇸🇦','مصر':'🇪🇬','الجزائر':'🇩🇿','سوريا':'🇸🇾','ليبيا':'🇱🇾','عمان':'🇴🇲','المغرب':'🇲🇦','اليمن':'🇾🇪','الإمارات':'🇦🇪','لبنان':'🇱🇧','قطر':'🇶🇦','الكويت':'🇰🇼','تونس':'🇹🇳','البحرين':'🇧🇭'};
 function renderRooms(){const q=($('roomSearch')?.value||'').trim();
   $('rooms').innerHTML=rooms.filter(r=>!q||r.name.includes(q)).map(r=>
-  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'🔒':'💬'}</div>
+  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'🔒':(FLAGS[r.name]||'💬')}</div>
    <div><b>${esc(r.name)}</b><small>${esc(r.desc||'')}</small></div>
    <div class="occ">${r.online}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
 function joinRoom(id){socket.emit('join-room',id)}
@@ -270,7 +284,7 @@ function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emi
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
 function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
-  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}')">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')}">${esc(m.text)}</span>`;
+  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}')">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')}">${esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
 socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
