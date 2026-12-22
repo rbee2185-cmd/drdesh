@@ -263,6 +263,14 @@ io.on('connection', (socket) => {
     io.emit('settings', cur); socket.emit('admin-refresh');
   });
 
+  // ---------- البث المباشر في الغرف ----------
+  socket.on('live-start', () => { if (!me?.roomId) return; me.live = true; io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, live: true }); io.to(me.roomId).emit('system', `🔴 ${me.name} بدأ بثًا مباشرًا في الغرفة`); });
+  socket.on('live-stop', () => { if (!me?.roomId) return; me.live = false; io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, live: false }); });
+  socket.on('live-watch', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-watch', { fromId: me.id, from: me.name }); });
+  socket.on('live-offer', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-offer', { offer: d.offer, fromId: me.id, from: me.name }); });
+  socket.on('live-answer', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-answer', { answer: d.answer, fromId: me.id }); });
+  socket.on('live-ice', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-ice', { candidate: d.candidate, fromId: me.id }); });
+
   socket.on('disconnect', () => {
     if (me?.roomId) { const old = me.roomId; online.delete(socket.id); broadcastUsers(old); }
     else online.delete(socket.id);

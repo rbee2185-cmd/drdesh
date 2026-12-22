@@ -116,8 +116,16 @@ main{max-width:1280px;margin:10px auto}
       <div style="display:flex;align-items:center;gap:10px">
         <button class="small" onclick="leaveRoom()">⬅ الغرف</button>
         <h3 id="roomTitle" style="margin:0"></h3><div class="sp" style="flex:1"></div>
+        <button class="small warn" id="liveBtn" onclick="startLive()">🔴 بث مباشر</button>
         <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="document.getElementById('users').classList.toggle('open')">👥 المتواجدون</button>
       </div>
+      <div id="liveBar" style="display:none;background:#111;color:#fff;border-radius:10px;padding:8px;margin:8px 0;text-align:center">
+        <div id="liveTitle" style="font-weight:700;margin-bottom:6px"></div>
+        <video id="liveVideo" autoplay playsinline style="max-height:320px"></video>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+          <button class="small" id="liveWatchBtn" onclick="watchLive()" style="display:none">▶️ مشاهدة البث</button>
+          <button class="small warn" id="liveStopBtn" onclick="stopLive()" style="display:none">⏹️ إيقاف البث</button>
+        </div></div>
       <div id="msgs"></div>
       <div id="composer">
         <button class="small" onclick="toggleEmoji()">😀</button>
@@ -328,6 +336,31 @@ function endCall(notify){if(notify&&callPeer){const s=Math.round((Date.now()-cal
 function cleanupCall(){pc?.close();pc=null;localStream?.getTracks().forEach(t=>t.stop());localStream=null;closeModal('callModal')}
 function toggleMute(){localStream?.getAudioTracks().forEach(t=>t.enabled=!t.enabled)}
 function toggleCam(){localStream?.getVideoTracks().forEach(t=>t.enabled=!t.enabled)}
+
+
+// ---------- البث المباشر ----------
+let liveStream=null,livePeers={},liveHost=null,watchPc=null;
+async function startLive(){try{liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}catch(e){return toast('اسمح بالكاميرا والميكروفون أولًا')}
+  $('liveBar').style.display='block';$('liveTitle').textContent='🔴 أنت تبث مباشرة الآن';$('liveVideo').srcObject=liveStream;$('liveVideo').muted=true;
+  $('liveStopBtn').style.display='inline-block';$('liveWatchBtn').style.display='none';$('liveBtn').style.display='none';socket.emit('live-start')}
+function stopLive(){socket.emit('live-stop');liveStream?.getTracks().forEach(t=>t.stop());liveStream=null;
+  Object.values(livePeers).forEach(pc=>pc.close());livePeers={};watchPc?.close();watchPc=null;
+  $('liveBar').style.display='none';$('liveBtn').style.display='inline-block';$('liveStopBtn').style.display='none'}
+socket.on('live-state',d=>{if(d.fromId===me.id)return;
+  if(d.live){liveHost=d;$('liveBar').style.display='block';$('liveTitle').textContent='🔴 بث مباشر من '+d.from;$('liveWatchBtn').style.display='inline-block';$('liveVideo').srcObject=null}
+  else if(liveHost&&liveHost.fromId===d.fromId){liveHost=null;watchPc?.close();watchPc=null;$('liveBar').style.display='none';toast('انتهى البث المباشر')}});
+function watchLive(){if(!liveHost)return;$('liveWatchBtn').style.display='none';socket.emit('live-watch',{toId:liveHost.fromId})}
+socket.on('live-watch',async d=>{if(!liveStream)return;const pc=new RTCPeerConnection(RTC);livePeers[d.fromId]=pc;
+  liveStream.getTracks().forEach(t=>pc.addTrack(t,liveStream));
+  pc.onicecandidate=e=>{if(e.candidate)socket.emit('live-ice',{toId:d.fromId,candidate:e.candidate})};
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);socket.emit('live-offer',{toId:d.fromId,offer})});
+socket.on('live-offer',async d=>{watchPc=new RTCPeerConnection(RTC);
+  watchPc.ontrack=e=>{$('liveVideo').srcObject=e.streams[0];$('liveVideo').muted=false};
+  watchPc.onicecandidate=e=>{if(e.candidate)socket.emit('live-ice',{toId:d.fromId,candidate:e.candidate})};
+  await watchPc.setRemoteDescription(d.offer);const ans=await watchPc.createAnswer();await watchPc.setLocalDescription(ans);
+  socket.emit('live-answer',{toId:d.fromId,answer:ans})});
+socket.on('live-answer',async d=>{const pc=livePeers[d.fromId];if(pc)await pc.setRemoteDescription(d.answer)});
+socket.on('live-ice',async d=>{try{await (livePeers[d.fromId]||watchPc)?.addIceCandidate(d.candidate)}catch(e){}});
 
 // ---------- الملف الشخصي ----------
 function openProfile(){$('pName').value=me.name;$('pStatus').value=me.status||'';
