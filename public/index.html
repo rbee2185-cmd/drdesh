@@ -102,6 +102,23 @@ video{width:100%;border-radius:12px;background:#000}
   </section>
 </main>
 
+<!-- قائمة المستخدم -->
+<div class="modal" id="userModal"><div class="box" style="text-align:center">
+  <h3 id="userTitle"></h3>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0">
+    <button onclick="userAction('pm')" style="font-size:17px;padding:12px 18px">💬 محادثة خاصة</button>
+    <button onclick="userAction('gift')" style="font-size:17px;padding:12px 18px">🎁 إهداء</button>
+    <button class="warn" onclick="userAction('report')" style="font-size:17px;padding:12px 18px">🚩 بلاغ</button>
+  </div>
+  <div id="giftBar" style="display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0">
+    <button class="small" onclick="pickGift('🌹',5)" style="font-size:20px">🌹<br><small>5 ⭐</small></button>
+    <button class="small" onclick="pickGift('🎁',10)" style="font-size:20px">🎁<br><small>10 ⭐</small></button>
+    <button class="small" onclick="pickGift('💎',25)" style="font-size:20px">💎<br><small>25 ⭐</small></button>
+    <button class="small" onclick="pickGift('👑',50)" style="font-size:20px">👑<br><small>50 ⭐</small></button>
+  </div>
+  <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="closeModal('userModal')">إغلاق</button>
+</div></div>
+
 <!-- نافذة الخاص -->
 <div class="modal" id="pmModal"><div class="box">
   <div style="display:flex;align-items:center;gap:8px"><h3 id="pmTitle" style="margin:0;flex:1"></h3>
@@ -205,9 +222,14 @@ function renderUsers(){const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
   `<div class="user" onclick="userMenu('${u.id}')"><div class="av">${u.avatar?`<img src="${u.avatar}">`:esc(u.name[0]||'؟')}</div>
    <div><b class="role-${u.role}">${esc(u.name)}</b><br><small style="color:var(--muted)">${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
+let menuUser=null;
 function userMenu(id){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
-  const c=prompt(`${u.name} (${u.roleAr})\n1 = محادثة خاصة\n2 = إهداء\n3 = بلاغ عن آخر رسالة له\nاكتب الرقم:`);
-  if(c==='1')openPm(u);else if(c==='2'){pmTarget=u;sendGift()}else if(c==='3')reportUser(u)}
+  menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';openModal('userModal')}
+function userAction(a){if(!menuUser)return;
+  if(a==='pm'){closeModal('userModal');openPm(menuUser)}
+  else if(a==='gift'){pmTarget=menuUser;$('giftBar').style.display='flex'}
+  else if(a==='report'){closeModal('userModal');reportUser(menuUser)}}
+function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emit('gift',{toId:pmTarget.id,gift:g,cost})}
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
 function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
@@ -248,9 +270,7 @@ async function toggleRec(){
     recorder.start();$('recBtn').textContent='⏹️ إيقاف';
     setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},120000);
   }catch(e){toast('اسمح للمتصفح بالميكروفون أولًا')}}
-function sendGift(){if(!pmTarget)return;const g=prompt('اختر هدية: 🌹 (5) · 🎁 (10) · 💎 (25) · 👑 (50)\nاكتب الرمز:','🎁');if(!g)return;
-  const cost={'🌹':5,'🎁':10,'💎':25,'👑':50}[g.trim()]||10;
-  socket.emit('gift',{toId:pmTarget.id,gift:g.trim(),cost})}
+function sendGift(){if(!pmTarget)return;menuUser=pmTarget;$('userTitle').textContent='إهداء '+pmTarget.name;$('giftBar').style.display='flex';openModal('userModal')}
 
 // ---------- المكالمات WebRTC ----------
 let pc=null,localStream=null,callPeer=null,callVideo=false,callStart=0,incomingOffer=null;
