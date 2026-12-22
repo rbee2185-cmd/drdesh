@@ -21,13 +21,13 @@ main{max-width:1100px;margin:18px auto;padding:0 14px}
 .room{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;gap:10px;align-items:center;cursor:pointer}
 .room:hover{border-color:var(--teal2)}.room .ic{font-size:26px}.room b{display:block}.room small{color:var(--muted)}
 .room .occ{margin-inline-start:auto;color:var(--teal);font-weight:700;white-space:nowrap}
-#chatWrap{display:none;gap:12px}#users{width:250px;flex-shrink:0}#chatBox{flex:1;display:flex;flex-direction:column;min-height:65vh}
+#chatWrap{display:none;gap:12px}#users{width:175px;flex-shrink:0;padding:10px}#chatBox{flex:1;display:flex;flex-direction:column;min-height:65vh}
 #msgs{flex:1;overflow-y:auto;padding:8px;max-height:62vh}
 .msg{padding:5px 8px;border-radius:10px;margin:3px 0;line-height:1.7;word-break:break-word}
 .msg:nth-child(even){background:var(--bg)}.msg b{cursor:pointer}
 .sys{color:var(--muted);text-align:center;font-size:13px;padding:4px}
-.user{display:flex;align-items:center;gap:8px;padding:7px;border-radius:10px;cursor:pointer}.user:hover{background:var(--bg)}
-.av{width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0}
+.user{display:flex;align-items:center;gap:6px;padding:4px 5px;font-size:13px;border-radius:10px;cursor:pointer}.user:hover{background:var(--bg)}
+.av{width:27px;height:27px;font-size:13px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex-shrink:0}
 .av img{width:100%;height:100%;object-fit:cover}
 .role-manager{color:#0a0a0a}.role-admin{color:#c0392b}.role-moderator{color:var(--teal)}.role-member{color:#8b5a2b}.role-guest{color:#8b5a2b}
 body.dark .role-manager{color:#f5f5f5}
@@ -41,7 +41,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px;border-bottom:1px so
 #toast{position:fixed;bottom:18px;inset-inline-start:18px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:99}
 #announce{display:none;background:#fff3cd;color:#664d03;padding:10px 16px;text-align:center}
 video{width:100%;border-radius:12px;background:#000}
-@media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:270px;overflow-y:auto}}
+@media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:200px;overflow-y:auto}}
 </style>
 </head>
 <body>
@@ -219,10 +219,11 @@ socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.
   $('roomTitle').textContent=d.room.name;$('msgs').innerHTML='';d.messages.forEach(addMsg);scrollMsgs()});
 function leaveRoom(){socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
 socket.on('users',u=>{users=u;renderUsers()});
+const badge=r=>r==='manager'?' 👑':r==='admin'?' ⭐':r==='moderator'?' 🛡️':'';
 function renderUsers(){const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
   `<div class="user" onclick="userMenu('${u.id}')"><div class="av">${u.avatar?`<img src="${u.avatar}">`:esc(u.name[0]||'؟')}</div>
-   <div><b class="role-${u.role}">${esc(u.name)}</b><br><small style="color:var(--muted)">${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
+   <div><b class="role-${u.role}">${esc(u.name)}${badge(u.role)}</b><br><small style="color:var(--muted)">${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
 let menuUser=null;
 function userMenu(id){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
   menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';openModal('userModal')}
@@ -234,7 +235,7 @@ function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emi
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
 function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
-  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}')">${esc(m.from)}:</b> <span style="color:${esc(m.color||'inherit')}">${esc(m.text)}</span>`;
+  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}')">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')}">${esc(m.text)}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
 socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
