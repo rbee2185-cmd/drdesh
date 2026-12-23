@@ -421,10 +421,10 @@ function sendGift(){if(!pmTarget)return;menuUser=pmTarget;$('userTitle').textCon
 
 // ---------- المكالمات WebRTC ----------
 let pc=null,localStream=null,callPeer=null,callVideo=false,callStart=0,incomingOffer=null;
-const RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'}]};
 async function getMedia(video){localStream=await navigator.mediaDevices.getUserMedia({audio:true,video});$('localVideo').srcObject=localStream;return localStream}
 function newPc(peerId){pc=new RTCPeerConnection(RTC);
-  pc.ontrack=e=>{$('remoteVideo').srcObject=e.streams[0]};
+  pc.ontrack=e=>{const v=$('remoteVideo');v.srcObject=e.streams[0];v.muted=false;v.volume=1;v.play().catch(()=>{})};
   pc.onicecandidate=e=>{if(e.candidate)socket.emit('call-ice',{toId:peerId,candidate:e.candidate})};
   localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));return pc}
 async function startCall(video){if(!pmTarget)return;callPeer=pmTarget;callVideo=video;
@@ -434,7 +434,7 @@ async function startCall(video){if(!pmTarget)return;callPeer=pmTarget;callVideo=
   socket.emit('call',{toId:callPeer.id,offer,video})}
 socket.on('call',async d=>{callPeer={id:d.fromId,name:d.from};callVideo=d.video;incomingOffer=d.offer;
   $('callTitle').textContent=`مكالمة ${d.video?'مرئية':'صوتية'} واردة من ${d.from}`;$('acceptBtn').style.display='inline-block';openModal('callModal')});
-async function acceptCall(){try{await getMedia(callVideo)}catch(e){return toast('اسمح بالميكروفون/الكاميرا أولًا')}
+async function acceptCall(){const v=$('remoteVideo');v.muted=false;v.play().catch(()=>{});try{await getMedia(callVideo)}catch(e){return toast('اسمح بالميكروفون/الكاميرا أولًا')}
   $('acceptBtn').style.display='none';newPc(callPeer.id);
   await pc.setRemoteDescription(incomingOffer);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
   callStart=Date.now();socket.emit('call-answer',{toId:callPeer.id,answer:ans})}
