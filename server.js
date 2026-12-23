@@ -13,7 +13,7 @@ app.disable('x-powered-by');
 app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(self), microphone=(self)','Strict-Transport-Security':'max-age=31536000; includeSubDomains'});next()});
 app.use(express.json({ limit: '8mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
-app.get('/health', (req, res) => res.json({ ok: true, up: process.uptime(), manager: (db.members.find(m => m.role === 'manager') || {}).name || null }));
+app.get('/health', (req, res) => res.json({ ok: true, up: process.uptime(), }));
 
 const uid = () => crypto.randomUUID();
 const now = () => Date.now();
