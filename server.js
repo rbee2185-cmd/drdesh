@@ -63,7 +63,7 @@ const online = new Map(); // socketId -> participant
 function participants() { return [...online.values()]; }
 function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, roomId: p.roomId, muted: !!p.muted }; }
 function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
-function roomsPayload() { const c = roomCounts(); return db.rooms.map(r => ({ ...r, online: c[r.id] || 0 })); }
+function roomsPayload() { const c = roomCounts(); return [...db.rooms].sort((a,b)=>(a.sort||0)-(b.sort||0)).map(r => ({ id:r.id, name:r.name, desc:r.desc, capacity:r.capacity, locked:!!r.locked, voice:!!r.voice, sort:r.sort||0, hasPassword:!!r.password, online: c[r.id] || 0 })); }
 function broadcastRooms() { io.emit('rooms', roomsPayload()); }
 function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId).map(publicUser)); }
 function logAdmin(actor, action, target) { add('admin_log', { id: uid(), actor: actor.name, action, target: target || '', at: now() }); if (db.admin_log.length > 500) remove('admin_log', db.admin_log[0].id); }
@@ -123,13 +123,14 @@ io.on('connection', (socket) => {
     enter({ id: m.id, name: m.name, gender: '', role: 'manager', points: m.points, roomId: null, status: m.status, avatar: '', memberId: m.id });
   });
 
-  socket.on('join-room', (roomId) => {
+  socket.on('join-room', (payload) => { const roomId = typeof payload === 'string' ? payload : payload?.roomId; const roomPass = typeof payload === 'object' ? payload?.password : '';
     if (!me) return;
     const room = db.rooms.find(r => r.id === roomId); if (!room) return fail('الغرفة غير موجودة');
     if (room.locked && !needRole('moderator')) return fail('هذه الغرفة مقفلة من الإدارة');
+    if (room.password && !needRole('moderator') && roomPass !== room.password) return socket.emit('room-password', { roomId });
     if (me.roomId) { socket.leave(me.roomId); const old = me.roomId; me.roomId = null; broadcastUsers(old); }
     me.roomId = roomId; socket.join(roomId);
-    socket.emit('room-joined', { room, messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
+    socket.emit('room-joined', { room: roomsPayload().find(r=>r.id===roomId), messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
     io.to(roomId).emit('system', `${me.name} دخل الغرفة`);
     broadcastUsers(roomId); broadcastRooms();
   });
@@ -222,6 +223,8 @@ io.on('connection', (socket) => {
     if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
     if (action === 'add' && room?.name) { add('rooms', { id: uid(), name: String(room.name).slice(0, 40), desc: String(room.desc || '').slice(0, 80), capacity: 1000, locked: false, voice: !!room.voice }); logAdmin(me, 'إضافة غرفة', room.name); }
     if (action === 'edit') { const r = db.rooms.find(x => x.id === room.id); if (r) { r.name = String(room.name || r.name).slice(0, 40); r.desc = String(room.desc ?? r.desc).slice(0, 80); r.locked = !!room.locked; save('rooms', r); logAdmin(me, r.locked ? 'قفل غرفة' : 'تعديل غرفة', r.name); } }
+    if (action === 'move') { const sorted=[...db.rooms].sort((a,b)=>(a.sort||0)-(b.sort||0)); sorted.forEach((r,i)=>r.sort=i*10); const i=sorted.findIndex(x=>x.id===room.id); const j=i+(room.dir||0); if(i>=0&&j>=0&&j<sorted.length){[sorted[i].sort,sorted[j].sort]=[sorted[j].sort,sorted[i].sort]; sorted.forEach(r=>save('rooms',r)); logAdmin(me,'ترتيب غرفة',sorted[i].name);} }
+    if (action === 'password') { const r=db.rooms.find(x=>x.id===room.id); if(r){ r.password=String(room.password||'').slice(0,40); save('rooms',r); logAdmin(me, r.password?'وضع كلمة سر لغرفة':'إزالة كلمة سر غرفة', r.name);} }
     if (action === 'delete') { const r = db.rooms.find(x => x.id === room.id); if (r) { remove('rooms', r.id); logAdmin(me, 'حذف غرفة', r.name); } }
     broadcastRooms(); socket.emit('admin-refresh');
   });

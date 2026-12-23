@@ -280,6 +280,7 @@ function renderRooms(){const q=($('roomSearch')?.value||'').trim();
    <div><b>${esc(r.name)}</b><small>${esc(r.desc||'')}</small></div>
    <div class="occ">${r.online}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
 function joinRoom(id){socket.emit('join-room',id)}
+socket.on('room-password',d=>{const pw=prompt('🔑 هذه الغرفة محمية بكلمة سر:');if(pw)socket.emit('join-room',{roomId:d.roomId,password:pw})});
 socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.display='flex';
   $('roomTitle').textContent=flagOf(d.room.name)+' '+d.room.name;$('msgs').innerHTML='';d.messages.forEach(addMsg);scrollMsgs()});
 function leaveRoom(){socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
@@ -407,7 +408,11 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
   if(t==='stats')b.innerHTML=`<p>المتواجدون الآن: <b>${d.stats.online}</b> · الأعضاء: <b>${d.stats.members}</b> · الرسائل: <b>${d.stats.messages}</b> · بلاغات مفتوحة: <b>${d.stats.reports}</b></p>`;
   if(t==='rooms')b.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px"><input id="newRoom" placeholder="اسم غرفة جديدة"><button onclick="adminRoomAdd()">إضافة</button></div>`+
     `<table><tr><th>الغرفة</th><th>حاضرون</th><th></th></tr>`+d.rooms.map(r=>`<tr><td>${esc(r.name)} ${r.locked?'🔒':''}</td><td>${r.online}</td>
-    <td><button class="small" onclick="adminRoomLock('${r.id}',${!r.locked})">${r.locked?'🔓 فتح الغرفة':'🔒 إغلاق الغرفة'}</button>
+    <td><button class="small" onclick="socket.emit('admin-room',{action:'move',room:{id:'${r.id}',dir:-1}})">⬆️</button>
+    <button class="small" onclick="socket.emit('admin-room',{action:'move',room:{id:'${r.id}',dir:1}})">⬇️</button>
+    <button class="small" onclick="adminRoomRename('${r.id}','${esc(r.name)}')">✏️ تغيير الاسم</button>
+    <button class="small" onclick="adminRoomPassword('${r.id}',${!!r.hasPassword})">${r.hasPassword?'🔑 تغيير/حذف كلمة السر':'🔑 وضع كلمة سر'}</button>
+    <button class="small" onclick="adminRoomLock('${r.id}',${!r.locked})">${r.locked?'🔓 فتح الغرفة':'🔒 إغلاق الغرفة'}</button>
     <button class="small warn" onclick="if(confirm('حذف الغرفة؟'))socket.emit('admin-room',{action:'delete',room:{id:'${r.id}'}})">حذف</button></td></tr>`).join('')+'</table>';
   if(t==='users')b.innerHTML=`<h4>المتواجدون</h4><table><tr><th>الاسم</th><th>الصلاحية</th><th>إجراءات</th></tr>`+
     d.online.map(u=>`<tr><td>${esc(u.name)}</td><td>${u.roleAr}</td><td>
@@ -433,6 +438,8 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
   if(t==='log')b.innerHTML='<table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+
     d.log.map(l=>`<tr><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${new Date(l.at).toLocaleString('ar')}</td></tr>`).join('')+'</table>'}
 function adminCoins(id){const a=prompt('كم عملة؟ اكتب رقم موجب للشحن أو سالب للخصم:','100');if(a)socket.emit('admin-user',{action:'coins',targetId:id,amount:parseInt(a)||0})}
+function adminRoomRename(id,old){const name=prompt('اسم الغرفة الجديد:',old);if(name)socket.emit('admin-room',{action:'edit',room:{id,name}})}
+function adminRoomPassword(id,has){const pw=prompt(has?'كلمة السر الجديدة (اتركها فارغة لحذفها):':'كلمة سر الغرفة:');if(pw!==null)socket.emit('admin-room',{action:'password',room:{id,password:pw}})}
 function adminRoomAdd(){const n=$('newRoom').value.trim();if(n)socket.emit('admin-room',{action:'add',room:{name:n}})}
 function adminRoomLock(id,locked){const r=adminData.rooms.find(x=>x.id===id);socket.emit('admin-room',{action:'edit',room:{id,name:r.name,desc:r.desc,locked}})}
 function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='none'?'block':'none'}
