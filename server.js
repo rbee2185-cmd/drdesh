@@ -71,7 +71,7 @@ const BOT_NAMES = ['أبو فهد','سارة','محمد','نور الهدى','خ
 const BOT_MSGS = ['هلا بالجميع 👋','مساء الخير 🌙','كيفكم اليوم؟','منورين الغرفة ✨','هلا والله','شو الأخبار؟','أهلًا وسهلًا بالجميع','يسعد مساكم 🌹'];
 let botsOn = true;
 function botParticipants() { if (!botsOn) return []; const rooms = db.rooms.filter(r => !r.locked); if (!rooms.length) return [];
-  return BOT_NAMES.map((name, i) => ({ id: 'bot-' + i, name, role: 'member', gender: i % 2 ? 'أنثى' : 'ذكر', status: '', avatar: '', points: 500, color: i % 5 === 0 ? 'vip' : i % 3 === 0 ? 'green' : '', roomId: rooms[i % Math.min(rooms.length, 6)].id, bot: true })); }
+  return [{ id:'bot-mod', name:'🤖 روبوت المشرف', role:'moderator', gender:'', status:'يراقب الغرفة', avatar:'', points:0, color:'', roomId: rooms[0].id, bot:true }, ...BOT_NAMES.map((name, i) => ({ id: 'bot-' + i, name, role: 'member', gender: i % 2 ? 'أنثى' : 'ذكر', status: '', avatar: '', points: 500, color: i % 5 === 0 ? 'vip' : i % 3 === 0 ? 'green' : '', roomId: rooms[i % Math.min(rooms.length, 6)].id, bot: true }))]; }
 setInterval(() => { if (!botsOn) return; const bots = botParticipants(); if (!bots.length) return;
   const bot = bots[Math.floor(Math.random() * bots.length)];
   const row = add('messages', { id: uid(), roomId: bot.roomId, fromId: bot.id, from: bot.name, role: bot.role, text: BOT_MSGS[Math.floor(Math.random() * BOT_MSGS.length)], color: '', at: now() });
@@ -192,7 +192,7 @@ io.on('connection', (socket) => {
   socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
-  const BAD_WORDS = ['كلب','حمار','غبي','حقير','وسخ','قذر','لعنة','اخرس','انقلع','تفو'];
+  const BAD_WORDS = ['كس','طيز','زب','شرموط','قحبة','منيوك','خول','عرص','كلب','حمار','غبي','حقير','وسخ','قذر','لعنة','اخرس','انقلع','تفو'];
   socket.on('message', ({ text, color }) => {
     if (!me?.roomId) return; if (!rateOk('msg:'+me.id, 20, 10*1000)) return fail('على مهلك، رسائل كثيرة بسرعة');
     if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
