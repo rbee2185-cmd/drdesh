@@ -38,6 +38,12 @@ async function initDb() {
       db[t] = r.rows.map(x => x.data);
     }
     console.log('Postgres connected via DATABASE_URL');
+    if (process.env.MIGRATE_FROM_URL && !db.members.length) {
+      try { const old = new Pool({ connectionString: process.env.MIGRATE_FROM_URL, ssl: { rejectUnauthorized: false } });
+        for (const t of TABLES) { const r = await old.query(`SELECT data FROM ${t} ORDER BY created_at ASC`).catch(() => ({ rows: [] }));
+          if (r.rows.length) { db[t] = r.rows.map(x => x.data); for (const row of db[t]) await pool.query(`INSERT INTO ${t} (id,data) VALUES ($1,$2) ON CONFLICT (id) DO UPDATE SET data=$2`, [row.id, JSON.stringify(row)]); } }
+        await old.end(); console.log('Migration from old database complete'); } catch (e) { console.error('migration failed', e.message); }
+    }
   } else {
     console.log('No DATABASE_URL: using in-memory storage (data resets on restart — dev only)');
   }
