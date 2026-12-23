@@ -186,6 +186,9 @@ io.on('connection', (socket) => {
     if (me.roomId) io.to(me.roomId).emit('system', `${me.name} أهدى ${gift || '🎁'} إلى ${to.name}`);
     privateMsg(toId, { kind: 'text', text: `أهديتك ${gift || '🎁'} (${cost} نقطة)` });
   });
+  socket.on('pm-list', () => { if (!me) return; const map = new Map();
+    for (const m of db.private_messages) { if (m.fromId === me.id) map.set(m.toId, { id: m.toId, name: m.to, last: m.text || m.kind, at: m.at }); else if (m.toId === me.id) map.set(m.fromId, { id: m.fromId, name: m.from, last: m.text || m.kind, at: m.at }); }
+    socket.emit('pm-list', [...map.values()].sort((a,b)=>b.at-a.at)); });
   socket.on('private-history', (toId) => {
     if (!me) return;
     socket.emit('private-history', { toId, items: db.private_messages.filter(m => (m.fromId === me.id && m.toId === toId) || (m.fromId === toId && m.toId === me.id)).slice(-100) });

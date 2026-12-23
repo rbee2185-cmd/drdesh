@@ -154,6 +154,7 @@ header{background:linear-gradient(180deg,#16425f,#0d2137);border-bottom:3px soli
   <section id="lobby" style="display:none">
     <div class="card">
       <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="roomSearch" placeholder="🔍 ابحث عن غرفة..." oninput="renderRooms()" style="flex:1;min-width:200px">
+      <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="openPmList()">💬 المحادثات الخاصة</button>
       <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="openProfile()">👤 ملفي</button></div>
     </div>
     <div class="rooms" id="rooms"></div>
@@ -244,6 +245,8 @@ header{background:linear-gradient(180deg,#16425f,#0d2137);border-bottom:3px soli
 </div></div>
 
 <!-- الملف الشخصي -->
+<div class="modal" id="pmListModal"><div class="box"><h3>💬 المحادثات الخاصة</h3><div id="pmListBody" style="display:grid;gap:8px"></div>
+  <div style="margin-top:10px"><button class="warn" onclick="closeModal('pmListModal')">إغلاق</button></div></div></div>
 <div class="modal" id="profileModal"><div class="box">
   <h3>ملفي الشخصي</h3>
   <div style="display:grid;gap:10px">
@@ -442,6 +445,8 @@ socket.on('live-answer',async d=>{const pc=livePeers[d.fromId];if(pc)await pc.se
 socket.on('live-ice',async d=>{try{await (livePeers[d.fromId]||watchPc)?.addIceCandidate(d.candidate)}catch(e){}});
 
 // ---------- الملف الشخصي ----------
+function openPmList(){socket.emit('pm-list');openModal('pmListModal')}
+socket.on('pm-list',list=>{$('pmListBody').innerHTML=list.length?list.map(c=>`<button class="ghost" style="color:var(--text);border-color:var(--border);text-align:start" onclick="closeModal('pmListModal');openPm({id:'${c.id}',name:'${esc(c.name)}'})"><b>${esc(c.name)}</b><br><small>${esc(String(c.last||'').slice(0,60))}</small></button>`).join(''):'<p>ما عندك محادثات خاصة بعد. اكبس على اسم أي شخص واختار محادثة خاصة.</p>'});
 function openProfile(){avatarData='';const av=me.avatar;$('pAvatar').style.display=av?'inline-block':'none';if(av)$('pAvatar').src=av;$('pAvatar').src=av||DEFAULT_AVATAR;$('pAvatar').style.display='inline-block';$('pAvatarEmpty').style.display='none';$('pName').value=me.name;$('pStatus').value=me.status||'';
   $('pInfo').textContent=`الصلاحية: ${me.roleAr} · النقاط: 🪙 ${me.points}`;openModal('profileModal')}
 function setAvatar(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sz=Math.min(img.width,img.height);c.width=c.height=256;const x=c.getContext('2d');x.drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,256,256);avatarData=c.toDataURL('image/jpeg',0.85);$('pAvatar').src=avatarData;$('pAvatar').style.display='inline-block';$('pAvatarEmpty').style.display='none';toast('اضغط حفظ عشان تثبت الصورة')};img.src=URL.createObjectURL(f)}
