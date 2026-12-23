@@ -232,7 +232,7 @@ input,select,textarea{border-color:#b9d2e8}
         <input type="color" id="fontColor" value="#17303f" title="لون الخط">
         <button class="small" onclick="toggleEmoji()">😀</button>
       </div>
-      <div id="emojiBar" style="display:none;padding-top:8px;font-size:22px"></div>
+      <div id="emojiBar" style="display:none;padding-top:8px;font-size:34px;line-height:1.5"></div>
     </div>
   </section>
 </main>
@@ -435,8 +435,8 @@ socket.on('admin-notice',t=>{const d=document.createElement('div');d.className='
 socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
 function scrollMsgs(){$('msgs').scrollTop=$('msgs').scrollHeight}
 function sendMsg(){const t=$('msgInput').value.trim();if(!t)return;socket.emit('message',{text:t,color:$('fontColor').value});$('msgInput').value=''}
-const EMOJIS='😀😂😍😎😢😡👍👏🙏❤️🌹🎉☕⚽🇵🇸🇯🇴🇸🇦🇪🇬';
-$('emojiBar').innerHTML=[...EMOJIS].map(e=>`<span style="cursor:pointer" onclick="document.getElementById('msgInput').value+='${e}'">${e}</span>`).join(' ');
+const EMOJIS='😀😁😂🤣😊😍😘😎🤩😜🤪😴🥱😢😭😡🤬🥳🤔🤫🤭🙄😬🥺😱🤯🥰😇🤠🥸😈👻💀👽🤖🎃😺😻🙀👍👎👏🙏💪🤝✌️🤟👌👊✊🖐️❤️🧡💛💚💙💜🖤💔💖💘🌹🌺🌸🌻🎉🎊🎁🏆⚽🏀🎮🎵🎧☕🍵🍰🍓🍎🔥⭐🌙☀️🌈⚡💎👑🚀✈️🚗🏠📱💻📷';
+$('emojiBar').innerHTML=[...EMOJIS].map(e=>`<span class="emojiPick" style="cursor:pointer;display:inline-block;animation:giftPop 0.9s ease infinite alternate" onclick="document.getElementById('msgInput').value+='${e}'">${e}</span>`).join(' ');
 function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='none'?'block':'none'}
 
 // ---------- الخاص ----------
