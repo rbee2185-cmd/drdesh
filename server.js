@@ -158,6 +158,10 @@ io.on('connection', (socket) => {
     me.points -= prices[c]; me.color = c === 'none' ? '' : c;
     const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; save('members', m); }
     socket.emit('points', me.points); socket.emit('notify', 'تم تغيير لون اسمك ✅'); if (me.roomId) broadcastUsers(me.roomId); });
+  socket.on('logout', () => { if (me?.token) sessions.delete(me.token); });
+  socket.on('rocket', (text) => { if (!me || me.role !== 'manager') return fail('الرسالة الصاروخية للمدير العام فقط');
+    text = String(text || '').slice(0, 300); if (!text) return;
+    io.emit('rocket', { from: me.name, text }); log('rocket', text); });
   socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
