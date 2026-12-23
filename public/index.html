@@ -250,6 +250,11 @@ input,select,textarea{border-color:#b9d2e8}
     <button class="small" onclick="adminAct('unmute')">🔊 فك الكتم</button>
     <button class="small" onclick="adminAct('kick')">🚪 طرد</button>
     <button class="small warn" onclick="adminAct('ban')">⛔ حجب</button></div>
+  <div id="colorBar" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">
+    <button class="small" style="background:#1a9e1a" onclick="pickColor('green')">أخضر<br><small>100 🪙</small></button>
+    <button class="small" style="background:#1e88e5" onclick="pickColor('vip')">VIP أزرق<br><small>500 🪙</small></button>
+    <button class="small" style="background:#e91e9c" onclick="pickColor('pink')">وردي<br><small>1000 🪙</small></button>
+  </div>
   <div id="giftBar" style="display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0">
     <button class="small" onclick="pickGift('🌹',5)" style="font-size:20px">🌹<br><small>5 🪙</small></button>
     <button class="small" onclick="pickGift('🎁',10)" style="font-size:20px">🎁<br><small>10 🪙</small></button>
@@ -397,19 +402,20 @@ function renderUsers(){const q=($('userSearch')?.value||'').trim();
 let menuUser=null;
 document.addEventListener('click',e=>{const m=$('userModal');if(m.style.display!=='none'&&!e.target.closest('#userModal .box')&&!e.target.closest('.user')&&!e.target.closest('.msg b'))closeModal('userModal')});
 function userMenu(id,ev){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
-  menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';$('adminBar').style.display=['moderator','admin','manager'].includes(me.role)?'block':'none';openModal('userModal');
+  menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';$('colorBar').style.display='none';$('adminBar').style.display=['moderator','admin','manager'].includes(me.role)?'block':'none';openModal('userModal');
   const box=document.querySelector('#userModal .box');const x=ev?ev.clientX:innerWidth/2,y=ev?ev.clientY:innerHeight/2;
   box.style.left=Math.max(8,Math.min(x-240,innerWidth-245))+'px';box.style.top=Math.max(8,Math.min(y,innerHeight-360))+'px'}
 function userAction(a){if(!menuUser)return;
   if(a==='pm'){closeModal('userModal');openPm(menuUser)}
   else if(a==='gift'){pmTarget=menuUser;$('giftBar').style.display='flex'}
-  else if(a==='color'){const c=prompt('اختر لون: green أخضر 100، vip أزرق 500، pink وردي 1000','green');if(c)socket.emit('gift-color',{toId:menuUser.id,color:c.trim()});closeModal('userModal')}
+  else if(a==='color'){$('colorBar').style.display='flex'}
   else if(a==='report'){closeModal('userModal');reportUser(menuUser)}}
 function adminAct(a){if(!menuUser)return;let minutes=0;
   if(a==='mute'){const v=prompt('مدة الكتم بالدقائق (0 = لحد ما تفكه بنفسك):','10');if(v===null)return;minutes=parseInt(v)||0}
   if(a==='ban'){const v=prompt('مدة الحجب بالدقائق (0 = حجب دائم):','60');if(v===null)return;minutes=parseInt(v)||0}
   if(a==='kick'&&!confirm('طرد '+menuUser.name+' من الغرفة؟'))return;
   socket.emit('admin-user',{action:a,targetId:menuUser.id,minutes});closeModal('userModal');toast('تم تنفيذ الإجراء')}
+function pickColor(c){if(!menuUser)return;socket.emit('gift-color',{toId:menuUser.id,color:c});closeModal('userModal')}
 function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emit('gift',{toId:pmTarget.id,gift:g,cost})}
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
