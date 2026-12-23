@@ -66,6 +66,7 @@ function remove(table, id) { db[table] = db[table].filter(r => r.id !== id); unp
 
 // ---------- الحضور ----------
 const online = new Map(); // socketId -> participant
+const sessions = new Map(); // token -> participant snapshot
 function participants() { return [...online.values()]; }
 function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, color: p.color || '', roomId: p.roomId, muted: !!p.muted }; }
 function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId && !p.hidden) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
@@ -89,10 +90,19 @@ io.on('connection', (socket) => {
 
   function enter(participant) {
     me = participant; me.socketId = socket.id; me.ip = ip;
+    if (!me.token) me.token = crypto.randomBytes(24).toString('hex');
+    sessions.set(me.token, me);
     online.set(socket.id, me);
-    socket.emit('entered', { me: publicUser(me), rooms: roomsPayload(), settings: db.site_settings[0], managerExists: db.members.some(m => m.role === 'manager') });
+    socket.emit('entered', { me: publicUser(me), token: me.token, rooms: roomsPayload(), settings: db.site_settings[0], managerExists: db.members.some(m => m.role === 'manager') });
     broadcastRooms();
   }
+  socket.on('resume', (token) => { const saved = sessions.get(String(token || ''));
+    if (!saved) return socket.emit('resume-failed');
+    const roomId = saved.roomId; enter(saved);
+    if (roomId) { const room = db.rooms.find(r => r.id === roomId); if (room) { socket.join(roomId); me.roomId = roomId;
+      socket.emit('room-joined', { room: { id: room.id, name: room.name, voice: !!room.voice }, messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
+      broadcastUsers(roomId); } }
+    broadcastRooms(); });
   socket.on('hello', () => socket.emit('hello', { settings: db.site_settings[0], rooms: roomsPayload(), managerExists: db.members.some(m => m.role === 'manager') }));
 
   socket.on('join-guest', ({ name, gender }) => {
