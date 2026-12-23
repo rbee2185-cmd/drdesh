@@ -260,7 +260,7 @@ button.small{border-radius:999px}
         <button class="small" onclick="openPmList()">💬 المحادثات الخاصة <span id="pmBadge" style="display:none;background:#d40000;color:#fff;border-radius:50%;padding:1px 7px;font-weight:900"></span></button>
         <button class="small" id="micBtn" onclick="toggleMic()">🎙️ اطلع مايك</button>
         <button class="small warn" id="liveBtn" onclick="startLive()">🔴 بث مباشر</button>
-        <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="document.getElementById('users').classList.toggle('open')">👥 المتواجدون</button>
+        <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="toggleUsers()">👥 المتواجدون</button>
       </div>
       <div id="liveBar" style="display:none;background:#111;color:#fff;border-radius:10px;padding:8px;margin:8px 0;text-align:center">
         <div id="liveTitle" style="font-weight:700;margin-bottom:6px"></div>
@@ -400,6 +400,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)}
 function closeModal(id){$(id).style.display='none'}
 function openModal(id){$(id).style.display='flex'}
+function toggleUsers(){const u=$('users');u.style.display=u.style.display==='none'?'block':'none'}
 function toggleDark(){document.body.classList.toggle('dark');localStorage.drdeshDark=document.body.classList.contains('dark')?'1':''}
 if(localStorage.drdeshDark)document.body.classList.add('dark');
 socket.on('error-msg',toast); socket.on('notify',toast);
