@@ -82,7 +82,7 @@ function roomCounts() { const c = {}; for (const p of participants()) if (p.room
 function roomsPayload() { const c = roomCounts(); return [...db.rooms].sort((a,b)=>(a.sort||0)-(b.sort||0)).map(r => ({ id:r.id, name:r.name, desc:r.desc, capacity:r.capacity, locked:!!r.locked, voice:!!r.voice, sort:r.sort||0, hasPassword:!!r.password, online: c[r.id] || 0 })); }
 function broadcastRooms() { io.emit('rooms', roomsPayload()); }
 const ROLE_ORDER = { manager: 0, admin: 1, moderator: 2, member: 3, guest: 4 };
-function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId && !p.hidden).sort((a,b)=>(ROLE_ORDER[a.role]-ROLE_ORDER[b.role]) || a.name.localeCompare(b.name,'ar')).map(publicUser)); }
+function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId && !p.hidden).sort((a,b)=>(ROLE_ORDER[a.role]-ROLE_ORDER[b.role]) || (({pink:0,green:1,vip:2}[a.color]??3)-({pink:0,green:1,vip:2}[b.color]??3)) || a.name.localeCompare(b.name,'ar')).map(publicUser)); }
 function logAdmin(actor, action, target) { add('admin_log', { id: uid(), actor: actor.name, action, target: target || '', at: now() }); if (db.admin_log.length > 500) remove('admin_log', db.admin_log[0].id); }
 function isBanned(name, ip) { return db.bans.some(b => (!b.until || b.until > Date.now()) && ((b.name && b.name === name) || (b.ip && ip && b.ip === ip))); }
 const rateBuckets = new Map();
