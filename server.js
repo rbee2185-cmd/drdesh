@@ -230,8 +230,8 @@ io.on('connection', (socket) => {
     socket.emit('admin-data', {
       stats: { online: participants().length, members: db.members.length, messages: db.messages.length, reports: db.reports.filter(r => r.status === 'open').length },
       rooms: roomsPayload(),
-      online: participants().map(publicUser),
-      members: db.members.map(m => ({ id: m.id, name: m.name, role: m.role, points: m.points })),
+      online: participants().map(p => ({ ...publicUser(p), ip: me.role === 'manager' ? (p.ip || '') : '' })),
+      members: db.members.map(m => ({ id: m.id, name: m.name, role: m.role, points: m.points, color: m.color || '' })),
       reports: db.reports.slice(-50).reverse(),
       bans: db.bans, log: db.admin_log.slice(-50).reverse(), settings: db.site_settings[0]
     });
@@ -263,6 +263,10 @@ io.on('connection', (socket) => {
       if (to) { to.role = role; io.to(to.socketId).emit('notify', `صارت صلاحيتك: ${ROLE_AR[role]}`); if (to.roomId) broadcastUsers(to.roomId); }
       logAdmin(me, 'تغيير صلاحية إلى ' + ROLE_AR[role], targetName);
     }
+    if (action === 'color') { const member = db.members.find(x => x.id === targetId); if (!member) return fail('عضو غير موجود');
+      member.color = ['green','vip','pink',''].includes(role) ? role : ''; save('members', member);
+      const on = participants().find(x => x.id === targetId); if (on) { on.color = member.color; if (on.roomId) broadcastUsers(on.roomId); }
+      log('color', member.name); refreshAdmin(); return; }
     if (action === 'coins') {
       if (!needRole('admin') || !member) return fail('شحن العملات لصلاحية إداري فأعلى وللأعضاء المسجلين');
       const amt = Math.max(-100000, Math.min(100000, parseInt(amount) || 0));
@@ -285,6 +289,7 @@ io.on('connection', (socket) => {
     if (s.siteName) cur.siteName = String(s.siteName).slice(0, 40);
     cur.announcement = String(s.announcement ?? cur.announcement).slice(0, 300);
     cur.rules = String(s.rules ?? cur.rules).slice(0, 1000);
+    if (s.styleColor !== undefined) cur.styleColor = /^#[0-9a-fA-F]{6}$/.test(s.styleColor) ? s.styleColor : '';
     if (s.radioUrl !== undefined) cur.radioUrl = /^https:\/\//.test(s.radioUrl) ? String(s.radioUrl).slice(0,300) : '';
     save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');
     io.emit('settings', cur); socket.emit('admin-refresh');
