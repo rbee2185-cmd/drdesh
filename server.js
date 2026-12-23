@@ -67,7 +67,7 @@ function roomsPayload() { const c = roomCounts(); return [...db.rooms].sort((a,b
 function broadcastRooms() { io.emit('rooms', roomsPayload()); }
 function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId).map(publicUser)); }
 function logAdmin(actor, action, target) { add('admin_log', { id: uid(), actor: actor.name, action, target: target || '', at: now() }); if (db.admin_log.length > 500) remove('admin_log', db.admin_log[0].id); }
-function isBanned(name, ip) { return db.bans.some(b => (b.name && b.name === name) || (b.ip && ip && b.ip === ip)); }
+function isBanned(name, ip) { return db.bans.some(b => (!b.until || b.until > Date.now()) && ((b.name && b.name === name) || (b.ip && ip && b.ip === ip))); }
 const rateBuckets = new Map();
 function rateOk(key, max, windowMs) { const t = Date.now(); const arr = (rateBuckets.get(key) || []).filter(x => t - x < windowMs); arr.push(t); rateBuckets.set(key, arr); return arr.length <= max; }
 const RESERVED = /^(admin|administrator|manager|super|mod|moderator|owner|system|root|support|المدير|الادارة|الإدارة|المشرف|المالك)$/i;
@@ -139,7 +139,7 @@ io.on('connection', (socket) => {
 
   socket.on('message', ({ text, color }) => {
     if (!me?.roomId) return; if (!rateOk('msg:'+me.id, 20, 10*1000)) return fail('على مهلك، رسائل كثيرة بسرعة');
-    if (me.muted) return fail('أنت مكتوم من الإدارة');
+    if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
     text = String(text || '').trim().slice(0, 1000); if (!text) return;
     const msg = add('messages', { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', at: now() });
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
@@ -228,15 +228,16 @@ io.on('connection', (socket) => {
     if (action === 'delete') { const r = db.rooms.find(x => x.id === room.id); if (r) { remove('rooms', r.id); logAdmin(me, 'حذف غرفة', r.name); } }
     broadcastRooms(); socket.emit('admin-refresh');
   });
-  socket.on('admin-user', ({ action, targetId, role, amount }) => {
+  socket.on('admin-user', ({ action, targetId, role, amount, minutes }) => {
     if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
     const to = targetSocket(targetId);
     const member = db.members.find(m => m.id === targetId);
     const targetName = to?.name || member?.name || '';
     if (to && ROLES[to.role] >= ROLES[me.role] && me.role !== 'manager') return fail('لا يمكنك إجراء ذلك على من هو بصلاحيتك أو أعلى');
-    if (action === 'mute' && to) { to.muted = !to.muted; io.to(to.socketId).emit('notify', to.muted ? 'تم كتمك من الإدارة' : 'تم فك الكتم عنك'); logAdmin(me, to.muted ? 'كتم' : 'فك كتم', targetName); }
+    if (action === 'mute' && to) { const mins=Math.max(0,Math.min(10080,parseInt(minutes)||0)); to.muted=true; to.mutedUntil=mins?Date.now()+mins*60000:0; io.to(to.socketId).emit('notify', mins?`تم كتمك من الإدارة لمدة ${mins} دقيقة`:'تم كتمك من الإدارة'); logAdmin(me,'كتم'+(mins?` ${mins} دقيقة`:''),targetName); }
+    if (action === 'unmute' && to) { to.muted=false; to.mutedUntil=0; io.to(to.socketId).emit('notify','تم فك الكتم عنك'); logAdmin(me,'فك كتم',targetName); }
     if (action === 'kick' && to) { io.to(to.socketId).emit('kicked', 'تم طردك من الغرفة من الإدارة'); const s = io.sockets.sockets.get(to.socketId); if (to.roomId) { s?.leave(to.roomId); const old = to.roomId; to.roomId = null; broadcastUsers(old); } logAdmin(me, 'طرد', targetName); }
-    if (action === 'ban') { if (!needRole('admin')) return fail('الحظر لصلاحية إداري فأعلى'); add('bans', { id: uid(), name: targetName, ip: to?.ip || '', by: me.name, at: now() }); if (to) { io.to(to.socketId).emit('kicked', 'تم حظرك من الموقع'); io.sockets.sockets.get(to.socketId)?.disconnect(true); } logAdmin(me, 'حظر', targetName); }
+    if (action === 'ban') { if (!needRole('admin')) return fail('الحظر لصلاحية إداري فأعلى'); const mins=Math.max(0,Math.min(525600,parseInt(minutes)||0)); add('bans', { id: uid(), name: targetName, ip: to?.ip || '', by: me.name, at: now(), until: mins?Date.now()+mins*60000:0 }); if (to) { io.to(to.socketId).emit('kicked', 'تم حظرك من الموقع'); io.sockets.sockets.get(to.socketId)?.disconnect(true); } logAdmin(me, 'حظر', targetName); }
     if (action === 'unban') { if (!needRole('admin')) return fail('صلاحية إداري فأعلى'); remove('bans', targetId); logAdmin(me, 'فك حظر', targetName); }
     if (action === 'role') {
       if (!needRole('admin') || !member || !['member','moderator','admin','manager'].includes(role)) return fail('غير مسموح');

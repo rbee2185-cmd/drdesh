@@ -169,6 +169,11 @@ header{background:linear-gradient(180deg,#16425f,#0d2137);border-bottom:3px soli
     <button onclick="userAction('gift')" style="font-size:17px;padding:12px 18px">🎁 إهداء</button>
     <button class="warn" onclick="userAction('report')" style="font-size:17px;padding:12px 18px">🚩 بلاغ</button>
   </div>
+  <div id="adminBar" style="display:none;gap:8px;flex-wrap:wrap;margin-top:10px;border-top:1px solid var(--border);padding-top:10px">
+    <button class="small" onclick="adminAct('mute')">🔇 كتم</button>
+    <button class="small" onclick="adminAct('unmute')">🔊 فك الكتم</button>
+    <button class="small" onclick="adminAct('kick')">🚪 طرد</button>
+    <button class="small warn" onclick="adminAct('ban')">⛔ حجب</button></div>
   <div id="giftBar" style="display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0">
     <button class="small" onclick="pickGift('🌹',5)" style="font-size:20px">🌹<br><small>5 🪙</small></button>
     <button class="small" onclick="pickGift('🎁',10)" style="font-size:20px">🎁<br><small>10 🪙</small></button>
@@ -292,11 +297,16 @@ function renderUsers(){const q=($('userSearch')?.value||'').trim();
    <div><b class="role-${u.role}">${esc(u.name)}${badge(u.role)}</b><br><small style="color:var(--muted)">${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
 let menuUser=null;
 function userMenu(id){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
-  menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';openModal('userModal')}
+  menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';$('adminBar').style.display=['moderator','admin','manager'].includes(me.role)?'flex':'none';openModal('userModal')}
 function userAction(a){if(!menuUser)return;
   if(a==='pm'){closeModal('userModal');openPm(menuUser)}
   else if(a==='gift'){pmTarget=menuUser;$('giftBar').style.display='flex'}
   else if(a==='report'){closeModal('userModal');reportUser(menuUser)}}
+function adminAct(a){if(!menuUser)return;let minutes=0;
+  if(a==='mute'){const v=prompt('مدة الكتم بالدقائق (0 = لحد ما تفكه بنفسك):','10');if(v===null)return;minutes=parseInt(v)||0}
+  if(a==='ban'){const v=prompt('مدة الحجب بالدقائق (0 = حجب دائم):','60');if(v===null)return;minutes=parseInt(v)||0}
+  if(a==='kick'&&!confirm('طرد '+menuUser.name+' من الغرفة؟'))return;
+  socket.emit('admin-user',{action:a,targetId:menuUser.id,minutes});closeModal('userModal');toast('تم تنفيذ الإجراء')}
 function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emit('gift',{toId:pmTarget.id,gift:g,cost})}
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
