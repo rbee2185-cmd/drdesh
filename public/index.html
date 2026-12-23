@@ -311,7 +311,7 @@ input,select,textarea{border-color:#b9d2e8}
   <h3>ملفي الشخصي</h3>
   <div style="display:grid;gap:10px">
     <label>الاسم<input id="pName"></label>
-    <label>الحالة<input id="pStatus" placeholder="اكتب حالتك"></label>
+    <label>نبذة عني<textarea id="pStatus" rows="3" placeholder="اكتب نبذة عنك تظهر تحت اسمك"></textarea></label>
     <div style="text-align:center"><img id="pAvatar" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:none">
     <div id="pAvatarEmpty" style="font-size:60px">👤</div></div>
     <label>📷 تغيير الصورة الشخصية<input type="file" accept="image/*" onchange="setAvatar(this)"></label>
