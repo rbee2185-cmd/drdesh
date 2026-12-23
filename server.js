@@ -148,7 +148,7 @@ io.on('connection', (socket) => {
     if (me.roomId) { socket.leave(me.roomId); const old = me.roomId; me.roomId = null; broadcastUsers(old); }
     me.roomId = roomId; socket.join(roomId);
     socket.emit('room-joined', { room: roomsPayload().find(r=>r.id===roomId), messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
-    if (!me.hidden) io.to(roomId).emit('system', `${me.name} دخل الغرفة`);
+    if (!me.hidden && me._announcedRoom !== roomId) { io.to(roomId).emit('system', `${me.name} دخل الغرفة`); me._announcedRoom = roomId; }
     broadcastUsers(roomId); broadcastRooms();
   });
 
