@@ -176,7 +176,10 @@ io.on('connection', (socket) => {
     me.points -= prices[c]; me.color = c === 'none' ? '' : c;
     const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; save('members', m); }
     socket.emit('points', me.points); socket.emit('notify', 'تم تغيير لون اسمك ✅'); if (me.roomId) broadcastUsers(me.roomId); });
-  socket.on('logout', () => { if (me?.token) sessions.delete(me.token); });
+  socket.on('logout', () => { if (me) { for (const m of [...db.messages]) if (m.fromId === me.id) remove('messages', m.id);
+      for (const m of [...db.private_messages]) if (m.fromId === me.id || m.toId === me.id) remove('private_messages', m.id);
+      io.emit('user-left-clean', me.id); }
+    if (me?.token) sessions.delete(me.token); });
   socket.on('voice-join', () => { if (!me?.roomId) return; me.onMic = true;
     io.to(me.roomId).emit('voice-users', participants().filter(p => p.roomId === me.roomId && p.onMic).map(p => ({ id: p.id, name: p.name })));
     socket.to(me.roomId).emit('voice-peer', { id: me.id, name: me.name }); });
