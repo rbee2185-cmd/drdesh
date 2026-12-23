@@ -136,7 +136,7 @@ input,select,textarea{border-color:#b9d2e8}
 
 #userModal{background:transparent;align-items:flex-start;justify-content:flex-start}
 #userModal .box{position:fixed;width:175px;padding:4px;border:1px solid #b9d2e8;box-shadow:0 8px 28px rgba(0,0,0,.25)}
-#userModal .box button{display:block;width:100%;text-align:start;margin:0;padding:5px 8px;font-size:14px;line-height:1.3;background:#fff;color:#1b2a3a;border:1px solid #e3edf5}
+#userModal .box button{display:block;width:100%;text-align:start;margin:0;padding:4px 7px;font-size:14px;line-height:1.25;background:#fff;color:#1b2a3a;border:1px solid #e3edf5}
 #userModal .box button:hover{background:#eef6fd}
 @media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:200px;overflow-y:auto}}
 </style>
@@ -376,6 +376,7 @@ function renderUsers(){const q=($('userSearch')?.value||'').trim();
   `<div class="user" onclick="userMenu('${u.id}',event)"><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
    <div><b class="role-${u.role} ${u.role==='member'&&u.color?'name-'+u.color:''}" >${esc(u.name)}${badge(u.role)}<span class="gender" title="${esc(u.gender||'')}">${u.gender==='ذكر'?'👨':u.gender==='أنثى'?'👩':''}</span></b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
 let menuUser=null;
+document.addEventListener('click',e=>{const m=$('userModal');if(m.style.display!=='none'&&!e.target.closest('#userModal .box')&&!e.target.closest('.user')&&!e.target.closest('.msg b'))closeModal('userModal')});
 function userMenu(id,ev){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
   menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';$('adminBar').style.display=['moderator','admin','manager'].includes(me.role)?'block':'none';openModal('userModal');
   const box=document.querySelector('#userModal .box');const x=ev?ev.clientX:innerWidth/2,y=ev?ev.clientY:innerHeight/2;
