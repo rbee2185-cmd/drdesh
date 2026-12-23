@@ -68,10 +68,10 @@ function remove(table, id) { db[table] = db[table].filter(r => r.id !== id); unp
 const online = new Map(); // socketId -> participant
 function participants() { return [...online.values()]; }
 function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, roomId: p.roomId, muted: !!p.muted }; }
-function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
+function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId && !p.hidden) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
 function roomsPayload() { const c = roomCounts(); return [...db.rooms].sort((a,b)=>(a.sort||0)-(b.sort||0)).map(r => ({ id:r.id, name:r.name, desc:r.desc, capacity:r.capacity, locked:!!r.locked, voice:!!r.voice, sort:r.sort||0, hasPassword:!!r.password, online: c[r.id] || 0 })); }
 function broadcastRooms() { io.emit('rooms', roomsPayload()); }
-function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId).map(publicUser)); }
+function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId && !p.hidden).map(publicUser)); }
 function logAdmin(actor, action, target) { add('admin_log', { id: uid(), actor: actor.name, action, target: target || '', at: now() }); if (db.admin_log.length > 500) remove('admin_log', db.admin_log[0].id); }
 function isBanned(name, ip) { return db.bans.some(b => (!b.until || b.until > Date.now()) && ((b.name && b.name === name) || (b.ip && ip && b.ip === ip))); }
 const rateBuckets = new Map();
@@ -137,10 +137,11 @@ io.on('connection', (socket) => {
     if (me.roomId) { socket.leave(me.roomId); const old = me.roomId; me.roomId = null; broadcastUsers(old); }
     me.roomId = roomId; socket.join(roomId);
     socket.emit('room-joined', { room: roomsPayload().find(r=>r.id===roomId), messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
-    io.to(roomId).emit('system', `${me.name} دخل الغرفة`);
+    if (!me.hidden) io.to(roomId).emit('system', `${me.name} دخل الغرفة`);
     broadcastUsers(roomId); broadcastRooms();
   });
 
+  socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
   socket.on('message', ({ text, color }) => {

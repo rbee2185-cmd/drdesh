@@ -73,7 +73,7 @@ main{max-width:1280px;margin:10px auto}
 #users .user small{color:#bcd2df!important}
 #chatBox{order:2;padding:10px}
 #msgs{background:#fbfcfd;border:1px solid var(--border);border-radius:10px}
-.msg{padding:3px 8px;margin:1px 0;border-radius:6px;font-size:15px}
+.msg{padding:5px 10px;margin:2px 0;border-radius:6px;font-size:18px;line-height:1.7}
 .msg:nth-child(even){background:#eef4f7}
 #composer{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:6px}
 #entry{max-width:520px;margin:30px auto;text-align:center}
@@ -85,8 +85,8 @@ header{background:linear-gradient(180deg,#16425f,#0d2137);border-bottom:3px soli
 .room{border-inline-start:4px solid var(--teal)}
 .room:hover{background:#e6f0f4}
 #users{width:190px}
-#msgs{font-size:15px}
-.msg b{font-size:14px}
+#msgs{font-size:18px;line-height:1.7}
+.msg b{font-size:17px}
 .msg .tm{color:var(--muted);font-size:11px;margin-inline-start:6px}
 #composer button{border-radius:8px}
 #entry{border-top:5px solid var(--gold)}
@@ -139,6 +139,7 @@ header{background:linear-gradient(180deg,#16425f,#0d2137);border-bottom:3px soli
       <div style="display:flex;align-items:center;gap:10px">
         <button class="small" onclick="leaveRoom()">⬅ الغرف</button>
         <h3 id="roomTitle" style="margin:0"></h3><div class="sp" style="flex:1"></div>
+        <button class="small" id="hiddenBtn" style="display:none" onclick="socket.emit('toggle-hidden')">🕵️ دخول مخفي</button>
         <button class="small warn" id="liveBtn" onclick="startLive()">🔴 بث مباشر</button>
         <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="document.getElementById('users').classList.toggle('open')">👥 المتواجدون</button>
       </div>
@@ -273,7 +274,7 @@ function enter(){const name=$('name').value.trim(),password=$('password').value,
 socket.on('entered',d=>{me=d.me;rooms=d.rooms;applySettings(d.settings);
   $('entry').style.display='none';$('lobby').style.display='block';$('logoutBtn').style.display='inline-block';
   $('adminBtn').style.display=['moderator','admin','manager'].includes(me.role)?'inline-block':'none';
-  $('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${me.points}`;renderRooms()});
+  $('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${me.points}`;renderRooms();$('hiddenBtn').style.display=me.role==='manager'?'inline-block':'none'});
 socket.on('points',p=>{if(me){me.points=p;$('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${p}`}});
 socket.on('rooms',r=>{rooms=r;renderRooms()});
 const FLAGS={'فلسطين':'🇵🇸','العراق':'🇮🇶','الأردن':'🇯🇴','السعودية':'🇸🇦','مصر':'🇪🇬','الجزائر':'🇩🇿','سوريا':'🇸🇾','ليبيا':'🇱🇾','عمان':'🇴🇲','المغرب':'🇲🇦','اليمن':'🇾🇪','الإمارات':'🇦🇪','لبنان':'🇱🇧','قطر':'🇶🇦','الكويت':'🇰🇼','تونس':'🇹🇳','البحرين':'🇧🇭'};
