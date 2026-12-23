@@ -161,6 +161,15 @@ io.on('connection', (socket) => {
     broadcastUsers(roomId); broadcastRooms();
   });
 
+  socket.on('gift-color', ({ toId, color }) => { if (!me || !me.memberId) return fail('للأعضاء المسجلين فقط');
+    const prices = { green: 100, vip: 500, pink: 1000 }; if (!(color in prices)) return fail('لون غير معروف');
+    if (me.points < prices[color]) return fail(`عملاتك لا تكفي، هاد اللون بده ${prices[color]} 🪙`);
+    const member = db.members.find(x => x.id === toId); if (!member) return fail('هاد المستخدم مش عضو مسجل');
+    me.points -= prices[color]; syncPoints();
+    member.color = color; save('members', member);
+    const on = participants().find(x => x.id === toId);
+    if (on) { on.color = color; io.to(on.socketId).emit('notify', `🎨 ${me.name} لوّن اسمك`); if (on.roomId) broadcastUsers(on.roomId); }
+    socket.emit('notify', 'تم تلوين اسم ' + member.name + ' ✅'); });
   socket.on('buy-color', (c) => { if (!me || !me.memberId) return fail('لون الاسم للأعضاء المسجلين فقط');
     const prices = { green: 100, vip: 500, pink: 1000, none: 0 }; if (!(c in prices)) return fail('لون غير معروف');
     if (me.points < prices[c]) return fail(`عملاتك لا تكفي، هاد اللون بده ${prices[c]} 🪙`);

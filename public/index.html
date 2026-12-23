@@ -242,7 +242,8 @@ input,select,textarea{border-color:#b9d2e8}
   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0">
     <button onclick="userAction('pm')" style="font-size:17px;padding:12px 18px">💬 محادثة خاصة</button>
     <button onclick="userAction('gift')" style="font-size:17px;padding:12px 18px">🎁 إهداء</button>
-    <button class="warn" onclick="userAction('report')" style="font-size:17px;padding:12px 18px">🚩 بلاغ</button>
+    <button class="warn" onclick="userAction('color')">🎨 تلوين اسمه بالعملات</button>
+    <button onclick="userAction('report')" style="font-size:17px;padding:12px 18px">🚩 بلاغ</button>
   </div>
   <div id="adminBar" style="display:none;gap:8px;flex-wrap:wrap;margin-top:10px;border-top:1px solid var(--border);padding-top:10px">
     <button class="small" onclick="adminAct('mute')">🔇 كتم</button>
@@ -402,6 +403,7 @@ function userMenu(id,ev){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)re
 function userAction(a){if(!menuUser)return;
   if(a==='pm'){closeModal('userModal');openPm(menuUser)}
   else if(a==='gift'){pmTarget=menuUser;$('giftBar').style.display='flex'}
+  else if(a==='color'){const c=prompt('اختر لون: green أخضر 100، vip أزرق 500، pink وردي 1000','green');if(c)socket.emit('gift-color',{toId:menuUser.id,color:c.trim()});closeModal('userModal')}
   else if(a==='report'){closeModal('userModal');reportUser(menuUser)}}
 function adminAct(a){if(!menuUser)return;let minutes=0;
   if(a==='mute'){const v=prompt('مدة الكتم بالدقائق (0 = لحد ما تفكه بنفسك):','10');if(v===null)return;minutes=parseInt(v)||0}
