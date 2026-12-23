@@ -526,6 +526,7 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     <button class="small" onclick="adminCoins('${m.id}')">مبلغ ثاني</button></td><td>
     <button class="small" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'moderator'})">🛡️ تعيين مشرف</button>
     <button class="small" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'admin'})">⭐ تعيين أدمن</button>
+    <button class="small warn" onclick="if(confirm('تعيين مدير عام؟ بيصير عنده كل الصلاحيات'))socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'manager'})">👑 تعيين مدير عام</button>
     <button class="small warn" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'member'})">إرجاع عضو</button><br>
     <button class="small" style="background:#1a9e1a" onclick="socket.emit('admin-user',{action:'color',targetId:'${m.id}',role:'green'})">لون أخضر</button>
     <button class="small" style="background:#1e88e5" onclick="socket.emit('admin-user',{action:'color',targetId:'${m.id}',role:'vip'})">VIP أزرق</button>
