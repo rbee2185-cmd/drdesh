@@ -314,6 +314,7 @@ function addMsg(m){const d=document.createElement('div');d.className='msg';d.dat
   d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}')">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')}">${esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
+socket.on('admin-notice',t=>{const d=document.createElement('div');d.className='msg';d.style.cssText='background:#fde8e8;color:#b00020;font-weight:800;text-align:center;border:1px solid #f3b3b3';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
 socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
 function scrollMsgs(){$('msgs').scrollTop=$('msgs').scrollHeight}
 function sendMsg(){const t=$('msgInput').value.trim();if(!t)return;socket.emit('message',{text:t,color:$('fontColor').value});$('msgInput').value=''}
