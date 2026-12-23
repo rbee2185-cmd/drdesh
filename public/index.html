@@ -311,7 +311,7 @@ input,select,textarea{border-color:#b9d2e8}
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io({ reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, timeout: 20000 });
+const socket = io({ transports:['websocket','polling'], reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, timeout: 20000 });
 let lastRoom=null;
 socket.on('connect',()=>{const t=sessionStorage.getItem('drdeshToken');if(me&&t)socket.emit('resume',t);else if(me&&lastRoom)socket.emit('join-room',lastRoom)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!socket.connected)socket.connect()});
