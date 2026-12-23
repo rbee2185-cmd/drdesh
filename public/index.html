@@ -616,7 +616,7 @@ function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
 let deferredInstall=null;
 const ib=document.createElement('button');ib.textContent='📱 تحميل التطبيق';
-ib.style.cssText='position:fixed;bottom:16px;inset-inline-start:16px;z-index:99;background:#f28c28;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-weight:800;cursor:pointer;font-size:16px';
+ib.style.cssText='position:fixed;top:64px;inset-inline-start:10px;z-index:99;background:#f28c28;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-weight:800;cursor:pointer;font-size:16px';
 ib.onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else{alert('من قائمة المتصفح ⋮ اختر: تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية')}};
 document.body.appendChild(ib);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
