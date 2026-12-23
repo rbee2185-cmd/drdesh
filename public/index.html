@@ -196,7 +196,6 @@ input,select,textarea{border-color:#b9d2e8}
   <section id="lobby" style="display:none">
     <div class="card">
       <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="roomSearch" placeholder="🔍 ابحث عن غرفة..." oninput="renderRooms()" style="flex:1;min-width:200px">
-      <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="openPmList()">💬 المحادثات الخاصة</button>
       <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="openProfile()">👤 ملفي</button></div>
     </div>
     <div class="rooms" id="rooms"></div>
@@ -213,6 +212,7 @@ input,select,textarea{border-color:#b9d2e8}
         <button class="small" onclick="leaveRoom()">⬅ الغرف</button>
         <h3 id="roomTitle" style="margin:0"></h3><div class="sp" style="flex:1"></div>
         <button class="small" id="hiddenBtn" style="display:none" onclick="socket.emit('toggle-hidden')">🕵️ دخول مخفي</button>
+        <button class="small" onclick="openPmList()">💬 المحادثات الخاصة</button>
         <button class="small" id="micBtn" onclick="toggleMic()">🎙️ اطلع مايك</button>
         <button class="small warn" id="liveBtn" onclick="startLive()">🔴 بث مباشر</button>
         <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="document.getElementById('users').classList.toggle('open')">👥 المتواجدون</button>
