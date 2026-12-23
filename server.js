@@ -361,6 +361,9 @@ io.on('connection', (socket) => {
   socket.on('live-ice', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-ice', { candidate: d.candidate, fromId: me.id }); });
 
   socket.on('disconnect', () => {
+    if (me) { for (const m of [...db.messages]) if (m.fromId === me.id) remove('messages', m.id);
+      for (const m of [...db.private_messages]) if (m.fromId === me.id || m.toId === me.id) remove('private_messages', m.id);
+      io.emit('user-left-clean', me.id); }
     if (me?.roomId) { const old = me.roomId; online.delete(socket.id); broadcastUsers(old); }
     else online.delete(socket.id);
     broadcastRooms();
