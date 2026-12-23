@@ -213,6 +213,7 @@ input,select,textarea{border-color:#b9d2e8}
         <button class="small" onclick="leaveRoom()">⬅ الغرف</button>
         <h3 id="roomTitle" style="margin:0"></h3><div class="sp" style="flex:1"></div>
         <button class="small" id="hiddenBtn" style="display:none" onclick="socket.emit('toggle-hidden')">🕵️ دخول مخفي</button>
+        <button class="small" id="micBtn" onclick="toggleMic()">🎙️ اطلع مايك</button>
         <button class="small warn" id="liveBtn" onclick="startLive()">🔴 بث مباشر</button>
         <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="document.getElementById('users').classList.toggle('open')">👥 المتواجدون</button>
       </div>
@@ -482,6 +483,19 @@ function toggleCam(){localStream?.getVideoTracks().forEach(t=>t.enabled=!t.enabl
 
 // ---------- البث المباشر ----------
 let liveStream=null,livePeers={},liveHost=null,watchPc=null;
+let micStream=null,micPeers={};
+async function toggleMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;Object.values(micPeers).forEach(p=>p.close());micPeers={};socket.emit('voice-leave');$('micBtn').textContent='🎙️ اطلع مايك';return}
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('اسمح بالميكروفون أولًا')}
+  $('micBtn').textContent='🔇 انزل عن المايك';socket.emit('voice-join')}
+function micPc(id){const pc=new RTCPeerConnection(RTC);micPeers[id]=pc;
+  micStream.getTracks().forEach(t=>pc.addTrack(t,micStream));
+  pc.ontrack=e=>{const a=document.createElement('audio');a.autoplay=true;a.srcObject=e.streams[0];document.body.appendChild(a)};
+  pc.onicecandidate=e=>{if(e.candidate)socket.emit('voice-ice',{toId:id,candidate:e.candidate})};return pc}
+socket.on('voice-peer',async d=>{if(!micStream)return;const pc=micPc(d.id);const o=await pc.createOffer();await pc.setLocalDescription(o);socket.emit('voice-offer',{toId:d.id,sdp:o})});
+socket.on('voice-offer',async d=>{if(!micStream)return;const pc=micPc(d.fromId);await pc.setRemoteDescription(d.sdp);const a=await pc.createAnswer();await pc.setLocalDescription(a);socket.emit('voice-answer',{toId:d.fromId,sdp:a})});
+socket.on('voice-answer',async d=>{const pc=micPeers[d.fromId];if(pc)await pc.setRemoteDescription(d.sdp)});
+socket.on('voice-ice',async d=>{const pc=micPeers[d.fromId];if(pc&&d.candidate)try{await pc.addIceCandidate(d.candidate)}catch(e){}});
+socket.on('voice-users',list=>{toast(list.length?'🎙️ على المايك: '+list.map(u=>u.name).join('، '):'ما حدا على المايك')});
 async function startLive(){try{liveStream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}catch(e){return toast('اسمح بالكاميرا والميكروفون أولًا')}
   $('liveBar').style.display='block';$('liveTitle').textContent='🔴 أنت تبث مباشرة الآن';$('liveVideo').srcObject=liveStream;$('liveVideo').muted=true;
   $('liveStopBtn').style.display='inline-block';$('liveWatchBtn').style.display='none';$('liveBtn').style.display='none';socket.emit('live-start')}

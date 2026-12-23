@@ -168,6 +168,12 @@ io.on('connection', (socket) => {
     const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; save('members', m); }
     socket.emit('points', me.points); socket.emit('notify', 'تم تغيير لون اسمك ✅'); if (me.roomId) broadcastUsers(me.roomId); });
   socket.on('logout', () => { if (me?.token) sessions.delete(me.token); });
+  socket.on('voice-join', () => { if (!me?.roomId) return; me.onMic = true;
+    io.to(me.roomId).emit('voice-users', participants().filter(p => p.roomId === me.roomId && p.onMic).map(p => ({ id: p.id, name: p.name })));
+    socket.to(me.roomId).emit('voice-peer', { id: me.id, name: me.name }); });
+  socket.on('voice-leave', () => { if (!me) return; me.onMic = false;
+    if (me.roomId) io.to(me.roomId).emit('voice-users', participants().filter(p => p.roomId === me.roomId && p.onMic).map(p => ({ id: p.id, name: p.name }))); });
+  for (const ev of ['voice-offer','voice-answer','voice-ice']) socket.on(ev, (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit(ev, { ...d, fromId: me.id }); });
   socket.on('toggle-bots', () => { if (!me || me.role !== 'manager') return fail('للمدير العام فقط'); botsOn = !botsOn;
     socket.emit('notify', botsOn ? '🤖 تم تشغيل المستخدمين الوهميين' : '🤖 تم إيقاف المستخدمين الوهميين');
     for (const r of db.rooms) broadcastUsers(r.id); broadcastRooms(); });
