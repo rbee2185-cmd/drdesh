@@ -308,7 +308,7 @@ io.on('connection', (socket) => {
     if (action === 'rename') { if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
       const member = db.members.find(x => x.id === targetId); if (!member) return fail('عضو غير موجود');
       if (member.role === 'manager' && me.role !== 'manager') return fail('تغيير اسم المدير العام للمدير العام فقط');
-      const newName = cleanName(role); if (!newName) return fail('اسم غير صالح');
+      const newName = String(role || '').trim().replace(/[<>]/g,'').slice(0,24); if (!newName) return fail('اسم غير صالح');
       if (db.members.some(x => x.name === newName && x.id !== member.id)) return fail('الاسم مستخدم');
       const old = member.name; member.name = newName; save('members', member);
       const on = participants().find(x => x.id === targetId);
