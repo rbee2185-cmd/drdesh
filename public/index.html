@@ -269,6 +269,13 @@ input,select,textarea{border-color:#b9d2e8}
 </div></div>
 
 <!-- نافذة الخاص -->
+<div class="modal" id="colorModal"><div class="box" style="text-align:center"><h3>🎨 اختر لون الاسم</h3>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0">
+    <button style="background:#1a9e1a;font-size:18px;padding:14px 20px" onclick="pickColor('green')">أخضر<br><small>100 🪙</small></button>
+    <button style="background:#1e88e5;font-size:18px;padding:14px 20px" onclick="pickColor('vip')">VIP أزرق<br><small>500 🪙</small></button>
+    <button style="background:#e91e9c;font-size:18px;padding:14px 20px" onclick="pickColor('pink')">وردي<br><small>1000 🪙</small></button>
+  </div>
+  <button class="ghost" style="color:var(--text)" onclick="closeModal('colorModal')">إلغاء</button></div></div>
 <div class="modal" id="pmModal"><div class="box">
   <div style="display:flex;align-items:center;gap:8px"><h3 id="pmTitle" style="margin:0;flex:1"></h3>
     <button class="small" onclick="startCall(false)">📞</button><button class="small" onclick="startCall(true)">🎥</button>
@@ -408,14 +415,14 @@ function userMenu(id,ev){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)re
 function userAction(a){if(!menuUser)return;
   if(a==='pm'){closeModal('userModal');openPm(menuUser)}
   else if(a==='gift'){pmTarget=menuUser;$('giftBar').style.display='flex'}
-  else if(a==='color'){$('colorBar').style.display='flex';document.querySelector('#userModal .box').style.width='260px'}
+  else if(a==='color'){closeModal('userModal');openModal('colorModal')}
   else if(a==='report'){closeModal('userModal');reportUser(menuUser)}}
 function adminAct(a){if(!menuUser)return;let minutes=0;
   if(a==='mute'){const v=prompt('مدة الكتم بالدقائق (0 = لحد ما تفكه بنفسك):','10');if(v===null)return;minutes=parseInt(v)||0}
   if(a==='ban'){const v=prompt('مدة الحجب بالدقائق (0 = حجب دائم):','60');if(v===null)return;minutes=parseInt(v)||0}
   if(a==='kick'&&!confirm('طرد '+menuUser.name+' من الغرفة؟'))return;
   socket.emit('admin-user',{action:a,targetId:menuUser.id,minutes});closeModal('userModal');toast('تم تنفيذ الإجراء')}
-function pickColor(c){if(!menuUser)return;socket.emit('gift-color',{toId:menuUser.id,color:c});closeModal('userModal')}
+function pickColor(c){if(!menuUser)return;socket.emit('gift-color',{toId:menuUser.id,color:c});closeModal('colorModal')}
 function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emit('gift',{toId:pmTarget.id,gift:g,cost})}
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
