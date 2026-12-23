@@ -225,10 +225,10 @@ input,select,textarea{border-color:#b9d2e8}
         </div></div>
       <div id="msgs"></div>
       <div id="composer">
-        <button class="small" onclick="toggleEmoji()">😀</button>
-        <input type="color" id="fontColor" value="#17303f" title="لون الخط">
-        <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
         <button onclick="sendMsg()">إرسال ➤</button>
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <input type="color" id="fontColor" value="#17303f" title="لون الخط">
+        <button class="small" onclick="toggleEmoji()">😀</button>
       </div>
       <div id="emojiBar" style="display:none;padding-top:8px;font-size:22px"></div>
     </div>
