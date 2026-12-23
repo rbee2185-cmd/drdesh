@@ -138,6 +138,7 @@ input,select,textarea{border-color:#b9d2e8}
 #userModal .box{position:fixed;width:175px;padding:4px;border:1px solid #b9d2e8;box-shadow:0 8px 28px rgba(0,0,0,.25)}
 #userModal .box button{display:block;width:100%;text-align:start;margin:0;padding:4px 7px;font-size:14px;line-height:1.25;background:#fff;color:#1b2a3a;border:1px solid #e3edf5}
 #userModal .box button:hover{background:#eef6fd}
+@keyframes giftPop{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.25) rotate(6deg)}}
 @media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:200px;overflow-y:auto}}
 </style>
 </head>
@@ -240,6 +241,10 @@ input,select,textarea{border-color:#b9d2e8}
     <button class="small" onclick="pickGift('🎁',10)" style="font-size:20px">🎁<br><small>10 🪙</small></button>
     <button class="small" onclick="pickGift('💎',25)" style="font-size:20px">💎<br><small>25 🪙</small></button>
     <button class="small" onclick="pickGift('👑',50)" style="font-size:20px">👑<br><small>50 🪙</small></button>
+    <button class="small" onclick="pickGift('🏆',100)" style="font-size:20px">🏆<br><small>100 🪙</small></button>
+    <button class="small" onclick="pickGift('🚗',250)" style="font-size:20px">🚗<br><small>250 🪙</small></button>
+    <button class="small" onclick="pickGift('🏰',500)" style="font-size:20px">🏰<br><small>500 🪙</small></button>
+    <button class="small" onclick="pickGift('💍',1000)" style="font-size:20px">💍<br><small>1000 🪙</small></button>
   </div>
   <button class="ghost" style="color:var(--text);border-color:var(--border)" onclick="closeModal('userModal')">إغلاق</button>
 </div></div>
@@ -489,6 +494,10 @@ socket.on('live-ice',async d=>{try{await (livePeers[d.fromId]||watchPc)?.addIceC
 
 // ---------- الملف الشخصي ----------
 function doLogout(){socket.emit('logout');sessionStorage.removeItem('drdeshToken');setTimeout(()=>location.reload(),200)}
+socket.on('luxury-gift',d=>{const el=document.createElement('div');
+  el.innerHTML='<div style="font-size:90px;animation:giftPop 1s ease infinite alternate">'+esc(d.gift)+'</div><div>'+esc(d.from)+' أهدى '+esc(d.to)+'</div><div style="font-size:18px">'+d.cost+' 🪙</div>';
+  el.style.cssText='position:fixed;top:50%;right:50%;transform:translate(50%,-50%);background:linear-gradient(135deg,#7b2d8b,#f28c28);color:#fff;font-size:24px;font-weight:900;padding:28px 40px;border-radius:22px;z-index:9999;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.45)';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),5000)});
 socket.on('rocket',d=>{const el=document.createElement('div');
   el.innerHTML='<div style="font-size:18px;opacity:.95">🚀 '+esc(d.from)+'</div><div>'+esc(d.text)+'</div><button style="margin-top:12px;background:#fff;color:#d40000" onclick="this.parentElement.remove()">✖ إلغاء</button>';
   el.style.cssText='position:fixed;top:50%;right:50%;transform:translate(50%,-50%);background:linear-gradient(90deg,#d40000,#f28c28);color:#fff;font-size:24px;font-weight:900;padding:24px 32px;border-radius:18px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center;max-width:92vw';

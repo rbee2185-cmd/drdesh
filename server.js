@@ -210,13 +210,14 @@ io.on('connection', (socket) => {
     privateMsg(toId, { kind: 'audio', dataUrl, duration: Math.min(120, Math.round(duration || 0)) });
   });
   socket.on('gift', ({ toId, gift, cost }) => {
-    cost = [5, 10, 25, 50].includes(cost) ? cost : 10;
+    cost = [5,10,25,50,100,250,500,1000].includes(cost) ? cost : 10;
     if (!me || me.points < cost) return fail('نقاطك لا تكفي لهذه الهدية');
     const to = targetSocket(toId); if (!to) return fail('الطرف الآخر غير متواجد');
     me.points -= cost; to.points += Math.floor(cost / 2); syncPoints();
     io.to(to.socketId).emit('points', to.points);
     add('gifts', { id: uid(), from: me.name, to: to.name, gift: String(gift || '🎁').slice(0, 8), cost, at: now() });
     if (me.roomId) io.to(me.roomId).emit('system', `${me.name} أهدى ${gift || '🎁'} إلى ${to.name}`);
+    if (cost >= 100) io.emit('luxury-gift', { from: me.name, to: to.name, gift: String(gift || '🎁').slice(0, 8), cost });
     privateMsg(toId, { kind: 'text', text: `أهديتك ${gift || '🎁'} (${cost} نقطة)` });
   });
   socket.on('pm-list', () => { if (!me) return; const map = new Map();
