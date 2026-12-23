@@ -1,0 +1,1 @@
+self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&!e.request.url.includes('/socket.io/'))e.respondWith(fetch(e.request).catch(()=>caches.match('/')))});self.addEventListener('install',e=>{e.waitUntil(caches.open('drdesh-v1').then(c=>c.addAll(['/','/icon.svg'])));self.skipWaiting()});
