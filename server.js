@@ -106,7 +106,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('login', ({ name, password }) => { if (!rateOk('login:'+ip, 10, 10*60*1000)) return fail('محاولات دخول كثيرة، استنى 10 دقائق');
-    const m = db.members.find(x => x.name === cleanName(name));
+    const raw = String(name || '').trim().slice(0, 24); const m = db.members.find(x => x.name === raw) || db.members.find(x => x.name === cleanName(name));
     if (!m || !crypto.timingSafeEqual(Buffer.from(hash(String(password || ''), m.salt)), Buffer.from(m.passHash))) return fail('الاسم أو كلمة السر غير صحيحة');
     if (isBanned(m.name, ip)) return fail('محظور من الإدارة');
     enter({ id: m.id, name: m.name, gender: m.gender, role: m.role, points: m.points, roomId: null, status: m.status || '', avatar: m.avatar || '', memberId: m.id });
