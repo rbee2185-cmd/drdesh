@@ -140,6 +140,18 @@ input,select,textarea{border-color:#b9d2e8}
 #userModal .box button:hover{background:#eef6fd}
 @keyframes giftPop{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.25) rotate(6deg)}}
 @media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:200px;overflow-y:auto}}
+
+@media(max-width:760px){
+  body{font-size:16px}
+  header{flex-wrap:wrap;gap:6px;padding:8px}
+  #radioBar{flex-wrap:wrap}
+  .room-card,.room{width:100%}
+  #msgs{font-size:17px}
+  .msg{font-size:17px;padding:6px 8px}
+  input,select,textarea{font-size:16px}
+  button{min-height:40px}
+  #chatBox{min-height:60vh}
+}
 </style>
 </head>
 <body>
