@@ -63,7 +63,7 @@ main{max-width:1280px;margin:10px auto}
 .card{border-radius:10px;padding:12px;box-shadow:0 1px 4px #0001}
 .rooms{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .room{padding:10px;border-radius:10px;background:linear-gradient(180deg,#fff,#eef4f7)}
-.room .ic{font-size:30px;background:var(--navy);color:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.room .ic{font-size:24px;background:transparent;color:#fff;width:44px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .room .occ{background:var(--teal);color:#fff;border-radius:20px;padding:2px 9px;font-size:12px}
 #chatWrap{gap:8px;align-items:stretch}
 #users{order:1;background:linear-gradient(180deg,#12314d,#0d2137);color:#fff;border:0}
@@ -268,10 +268,12 @@ socket.on('entered',d=>{me=d.me;rooms=d.rooms;applySettings(d.settings);
 socket.on('points',p=>{if(me){me.points=p;$('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${p}`}});
 socket.on('rooms',r=>{rooms=r;renderRooms()});
 const FLAGS={'فلسطين':'🇵🇸','العراق':'🇮🇶','الأردن':'🇯🇴','السعودية':'🇸🇦','مصر':'🇪🇬','الجزائر':'🇩🇿','سوريا':'🇸🇾','ليبيا':'🇱🇾','عمان':'🇴🇲','المغرب':'🇲🇦','اليمن':'🇾🇪','الإمارات':'🇦🇪','لبنان':'🇱🇧','قطر':'🇶🇦','الكويت':'🇰🇼','تونس':'🇹🇳','البحرين':'🇧🇭'};
+const CODES={'فلسطين':'ps','العراق':'iq','الأردن':'jo','السعودية':'sa','مصر':'eg','الجزائر':'dz','سوريا':'sy','ليبيا':'ly','عمان':'om','المغرب':'ma','اليمن':'ye','الإمارات':'ae','لبنان':'lb','قطر':'qa','الكويت':'kw','تونس':'tn','البحرين':'bh'};
 function flagOf(name){const k=Object.keys(FLAGS).find(c=>name.includes(c));return k?FLAGS[k]:'💬'}
+function flagImg(name){const k=Object.keys(CODES).find(c=>name.includes(c));return k?`<img src="https://flagcdn.com/w80/${CODES[k]}.png" alt="" style="width:38px;height:27px;object-fit:cover;border-radius:4px;box-shadow:0 1px 3px #0003">`:'💬'}
 function renderRooms(){const q=($('roomSearch')?.value||'').trim();
   $('rooms').innerHTML=rooms.filter(r=>!q||r.name.includes(q)).map(r=>
-  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'🔒':flagOf(r.name)}</div>
+  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'🔒':flagImg(r.name)}</div>
    <div><b>${esc(r.name)}</b><small>${esc(r.desc||'')}</small></div>
    <div class="occ">${r.online}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
 function joinRoom(id){socket.emit('join-room',id)}
