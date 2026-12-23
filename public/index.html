@@ -313,7 +313,7 @@ input,select,textarea{border-color:#b9d2e8}
 <script>
 const socket = io({ reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, timeout: 20000 });
 let lastRoom=null;
-socket.on('connect',()=>{if(me&&lastRoom)socket.emit('join-room',lastRoom)});
+socket.on('connect',()=>{const t=sessionStorage.getItem('drdeshToken');if(me&&t)socket.emit('resume',t);else if(me&&lastRoom)socket.emit('join-room',lastRoom)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!socket.connected)socket.connect();else if(me&&lastRoom)socket.emit('join-room',lastRoom)}});
 setInterval(()=>{if(socket.connected)socket.emit('ping-keep')},20000);
 setInterval(()=>{fetch('/health').catch(()=>{})},4*60*1000);
@@ -349,7 +349,7 @@ function enter(){const name=$('name').value.trim(),password=$('password').value,
   else if(mode==='register')socket.emit('register',{name,password,gender});
   else if(mode==='manager')socket.emit('setup-manager',{name,password});
   else socket.emit('login',{name,password})}
-socket.on('entered',d=>{me=d.me;rooms=d.rooms;applySettings(d.settings);
+socket.on('entered',d=>{me=d.me;if(d.token)sessionStorage.setItem('drdeshToken',d.token);rooms=d.rooms;applySettings(d.settings);
   $('entry').style.display='none';$('lobby').style.display='block';$('logoutBtn').style.display='inline-block';
   $('adminBtn').style.display=['moderator','admin','manager'].includes(me.role)?'inline-block':'none';
   $('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${me.points}`;renderRooms();$('hiddenBtn').style.display=me.role==='manager'?'inline-block':'none'});
@@ -487,7 +487,7 @@ socket.on('live-answer',async d=>{const pc=livePeers[d.fromId];if(pc)await pc.se
 socket.on('live-ice',async d=>{try{await (livePeers[d.fromId]||watchPc)?.addIceCandidate(d.candidate)}catch(e){}});
 
 // ---------- الملف الشخصي ----------
-function doLogout(){socket.emit('logout');localStorage.removeItem('drdeshToken');setTimeout(()=>location.reload(),200)}
+function doLogout(){socket.emit('logout');sessionStorage.removeItem('drdeshToken');setTimeout(()=>location.reload(),200)}
 socket.on('rocket',d=>{const el=document.createElement('div');
   el.innerHTML='<div style="font-size:18px;opacity:.95">🚀 '+esc(d.from)+'</div><div>'+esc(d.text)+'</div><button style="margin-top:12px;background:#fff;color:#d40000" onclick="this.parentElement.remove()">✖ إلغاء</button>';
   el.style.cssText='position:fixed;top:50%;right:50%;transform:translate(50%,-50%);background:linear-gradient(90deg,#d40000,#f28c28);color:#fff;font-size:24px;font-weight:900;padding:24px 32px;border-radius:18px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center;max-width:92vw';
