@@ -91,6 +91,16 @@ header{background:linear-gradient(180deg,#16425f,#0d2137);border-bottom:3px soli
 #composer button{border-radius:8px}
 #entry{border-top:5px solid var(--gold)}
 #entry:before{content:'💬 شات دردش';display:block;font-size:30px;font-weight:800;color:var(--navy);margin-bottom:14px}
+
+/* قائمة متواجدين بيضاء وأسماء واضحة */
+#users{background:#fff!important;color:#111;border:1px solid var(--border)}
+#users h3{background:#eef4f7;color:#0d2137}
+#users input{background:#fff;color:#111;border-color:var(--border)}
+#users .user:hover{background:#eef4f7}
+#users .user b{color:#111;font-size:16px}
+#users .user small{color:#5b7180!important}
+#users .role-manager{color:#000!important}
+.gender{font-size:15px;margin-inline-start:4px}
 @media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:200px;overflow-y:auto}}
 </style>
 </head>
@@ -296,7 +306,7 @@ const badge=r=>r==='manager'?' 👑<span class="rank rank-super">SUPER</span>':r
 function renderUsers(){const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
   `<div class="user" onclick="userMenu('${u.id}')"><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
-   <div><b class="role-${u.role}">${esc(u.name)}${badge(u.role)}</b><br><small style="color:var(--muted)">${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
+   <div><b class="role-${u.role}">${esc(u.name)}${badge(u.role)}<span class="gender" title="${esc(u.gender||'')}">${u.gender==='ذكر'?'♂️':u.gender==='أنثى'?'♀️':''}</span></b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
 let menuUser=null;
 function userMenu(id){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
   menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';$('adminBar').style.display=['moderator','admin','manager'].includes(me.role)?'flex':'none';openModal('userModal')}
