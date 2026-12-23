@@ -549,7 +549,8 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     <button class="small" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'moderator'})">🛡️ تعيين مشرف</button>
     <button class="small" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'admin'})">⭐ تعيين أدمن</button>
     <button class="small warn" onclick="if(confirm('تعيين مدير عام؟ بيصير عنده كل الصلاحيات'))socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'manager'})">👑 تعيين مدير عام</button>
-    <button class="small warn" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'member'})">إرجاع عضو</button><br>
+    <button class="small warn" onclick="socket.emit('admin-user',{action:'role',targetId:'${m.id}',role:'member'})">إرجاع عضو</button>
+    <button class="small" onclick="adminRename('${m.id}','${esc(m.name)}')">✏️ تغيير الاسم</button><br>
     <button class="small" style="background:#1a9e1a" onclick="socket.emit('admin-user',{action:'color',targetId:'${m.id}',role:'green'})">لون أخضر</button>
     <button class="small" style="background:#1e88e5" onclick="socket.emit('admin-user',{action:'color',targetId:'${m.id}',role:'vip'})">VIP أزرق</button>
     <button class="small" style="background:#e91e9c" onclick="socket.emit('admin-user',{action:'color',targetId:'${m.id}',role:'pink'})">وردي</button>
@@ -568,6 +569,7 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value,radioUrl:document.getElementById('sRadio').value,styleColor:document.getElementById('sStyle').value})">حفظ الإعدادات</button></div>`;
   if(t==='log')b.innerHTML='<table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+
     d.log.map(l=>`<tr><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${new Date(l.at).toLocaleString('ar')}</td></tr>`).join('')+'</table>'}
+function adminRename(id,old){const n=prompt('الاسم الجديد:',old);if(n)socket.emit('admin-user',{action:'rename',targetId:id,role:n})}
 function adminCoins(id){const a=prompt('كم عملة؟ اكتب رقم موجب للشحن أو سالب للخصم:','100');if(a)socket.emit('admin-user',{action:'coins',targetId:id,amount:parseInt(a)||0})}
 function adminRoomRename(id,old){const name=prompt('اسم الغرفة الجديد:',old);if(name)socket.emit('admin-room',{action:'edit',room:{id,name}})}
 function adminRoomPassword(id,has){const pw=prompt(has?'كلمة السر الجديدة (اتركها فارغة لحذفها):':'كلمة سر الغرفة:');if(pw!==null)socket.emit('admin-room',{action:'password',room:{id,password:pw}})}

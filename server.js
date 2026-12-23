@@ -305,6 +305,15 @@ io.on('connection', (socket) => {
       if (to) { to.role = role; io.to(to.socketId).emit('notify', `صارت صلاحيتك: ${ROLE_AR[role]}`); if (to.roomId) broadcastUsers(to.roomId); }
       logAdmin(me, 'تغيير صلاحية إلى ' + ROLE_AR[role], targetName);
     }
+    if (action === 'rename') { if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
+      const member = db.members.find(x => x.id === targetId); if (!member) return fail('عضو غير موجود');
+      if (member.role === 'manager' && me.role !== 'manager') return fail('تغيير اسم المدير العام للمدير العام فقط');
+      const newName = cleanName(role); if (!newName) return fail('اسم غير صالح');
+      if (db.members.some(x => x.name === newName && x.id !== member.id)) return fail('الاسم مستخدم');
+      const old = member.name; member.name = newName; save('members', member);
+      const on = participants().find(x => x.id === targetId);
+      if (on) { on.name = newName; io.to(on.socketId).emit('notify', 'غيّرت الإدارة اسمك إلى ' + newName); if (on.roomId) broadcastUsers(on.roomId); }
+      log('rename', old + ' -> ' + newName); refreshAdmin(); return; }
     if (action === 'color') { const member = db.members.find(x => x.id === targetId); if (!member) return fail('عضو غير موجود');
       member.color = ['green','vip','pink',''].includes(role) ? role : ''; save('members', member);
       const on = participants().find(x => x.id === targetId); if (on) { on.color = member.color; if (on.roomId) broadcastUsers(on.roomId); }
