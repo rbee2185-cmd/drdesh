@@ -477,9 +477,10 @@ socket.on('live-ice',async d=>{try{await (livePeers[d.fromId]||watchPc)?.addIceC
 
 // ---------- الملف الشخصي ----------
 function doLogout(){socket.emit('logout');localStorage.removeItem('drdeshToken');setTimeout(()=>location.reload(),200)}
-socket.on('rocket',d=>{const el=document.createElement('div');el.textContent='🚀 '+d.from+': '+d.text;
-  el.style.cssText='position:fixed;top:70px;right:50%;transform:translateX(50%);background:linear-gradient(90deg,#d40000,#f28c28);color:#fff;font-size:22px;font-weight:900;padding:16px 28px;border-radius:16px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.35);text-align:center;max-width:92vw';
-  document.body.appendChild(el);setTimeout(()=>el.remove(),10000)});
+socket.on('rocket',d=>{const el=document.createElement('div');
+  el.innerHTML='<div>🚀 '+esc(d.from)+': '+esc(d.text)+'</div><button style="margin-top:12px;background:#fff;color:#d40000" onclick="this.parentElement.remove()">✖ إلغاء</button>';
+  el.style.cssText='position:fixed;top:50%;right:50%;transform:translate(50%,-50%);background:linear-gradient(90deg,#d40000,#f28c28);color:#fff;font-size:24px;font-weight:900;padding:24px 32px;border-radius:18px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center;max-width:92vw';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),3000)});
 function openPmList(){socket.emit('pm-list');openModal('pmListModal')}
 socket.on('pm-list',list=>{$('pmListBody').innerHTML=list.length?list.map(c=>`<button class="ghost" style="color:var(--text);border-color:var(--border);text-align:start" onclick="closeModal('pmListModal');openPm({id:'${c.id}',name:'${esc(c.name)}'})"><b>${esc(c.name)}</b><br><small>${esc(String(c.last||'').slice(0,60))}</small></button>`).join(''):'<p>ما عندك محادثات خاصة بعد. اكبس على اسم أي شخص واختار محادثة خاصة.</p>'});
 function openProfile(){avatarData='';const av=me.avatar;$('pAvatar').style.display=av?'inline-block':'none';if(av)$('pAvatar').src=av;$('pAvatar').src=av||DEFAULT_AVATAR;$('pAvatar').style.display='inline-block';$('pAvatarEmpty').style.display='none';$('pName').value=me.name;$('pStatus').value=me.status||'';
