@@ -185,6 +185,21 @@ io.on('connection', (socket) => {
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
     me.points += 1; syncPoints();
     io.to(me.roomId).emit('message', msg);
+    if (botsOn && !String(me.id).startsWith('bot-')) {
+      const bots = botParticipants().filter(b => b.roomId === me.roomId);
+      const mentioned = bots.find(b => text.includes(b.name));
+      const greet = /سلام|هلا|مرحبا|مساء|صباح|اهلا|أهلا/.test(text);
+      const question = text.includes('؟') || text.includes('?') || /كيف|شو|من وين|وين/.test(text);
+      if (bots.length && (mentioned || greet || question || Math.random() < 0.15)) {
+        const bot = mentioned || bots[Math.floor(Math.random() * bots.length)];
+        const replies = greet ? [`هلا فيك ${me.name} 👋`, `أهلًا ${me.name}، نورت 🌹`, `مساء النور ${me.name} ✨`]
+          : question ? ['سؤال حلو، شو رأي الباقيين؟', 'أنا من هون، وانت من وين؟', 'تمام الحمد لله، وانت كيفك؟']
+          : ['صح كلامك 👍', 'هههه حلوة 😄', 'منور الغرفة ✨', 'أي والله', '👍👍'];
+        setTimeout(() => { if (!botsOn) return;
+          const row = add('messages', { id: uid(), roomId: bot.roomId, fromId: bot.id, from: bot.name, role: bot.role, text: replies[Math.floor(Math.random() * replies.length)], color: '', at: now() });
+          io.to(bot.roomId).emit('message', row); }, 3000 + Math.random() * 5000);
+      }
+    }
   });
 
   function syncPoints() { socket.emit('points', me.points); if (me.memberId) { const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; save('members', m); } } }
