@@ -404,7 +404,7 @@ socket.on('users',u=>{users=u;renderUsers()});
 const badge=r=>r==='manager'?' 👑<span class="rank rank-super">SUPER</span>':r==='admin'?' ⭐<span class="rank rank-admin">ADMIN</span>':r==='moderator'?' 🛡️<span class="rank rank-mod">MOD</span>':'';
 function renderUsers(){const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
-  `<div class="user" onclick="userMenu('${u.id}',event)"><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
+  `<div class="user" onclick="${u.id===me.id?'openProfile()':`userMenu('${u.id}',event)`}"><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
    <div><b class="role-${u.role} ${u.role==='member'&&u.color?'name-'+u.color:''}" >${esc(u.name)}${badge(u.role)}${u.muted?'<span title="مكتوم">🚫</span>':''}<span class="gender" title="${esc(u.gender||'')}">${u.gender==='ذكر'?'👨':u.gender==='أنثى'?'👩':''}</span></b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · 🚫 مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
 let menuUser=null;
 document.addEventListener('click',e=>{const m=$('userModal');if(m.style.display!=='none'&&!e.target.closest('#userModal .box')&&!e.target.closest('.user')&&!e.target.closest('.msg b'))closeModal('userModal')});
