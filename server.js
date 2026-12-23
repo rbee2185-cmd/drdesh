@@ -275,6 +275,7 @@ io.on('connection', (socket) => {
     if (s.siteName) cur.siteName = String(s.siteName).slice(0, 40);
     cur.announcement = String(s.announcement ?? cur.announcement).slice(0, 300);
     cur.rules = String(s.rules ?? cur.rules).slice(0, 1000);
+    if (s.radioUrl !== undefined) cur.radioUrl = /^https:\/\//.test(s.radioUrl) ? String(s.radioUrl).slice(0,300) : '';
     save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');
     io.emit('settings', cur); socket.emit('admin-refresh');
   });
