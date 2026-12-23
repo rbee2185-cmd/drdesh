@@ -192,6 +192,7 @@ io.on('connection', (socket) => {
   socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
+  const BAD_WORDS = ['كلب','حمار','غبي','حقير','وسخ','قذر','لعنة','اخرس','انقلع','تفو'];
   socket.on('message', ({ text, color }) => {
     if (!me?.roomId) return; if (!rateOk('msg:'+me.id, 20, 10*1000)) return fail('على مهلك، رسائل كثيرة بسرعة');
     if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
@@ -200,6 +201,13 @@ io.on('connection', (socket) => {
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
     me.points += 1; syncPoints();
     io.to(me.roomId).emit('message', msg);
+    if (me.role === 'guest' || me.role === 'member') {
+      const bad = BAD_WORDS.find(w => text.includes(w));
+      if (bad) { me.muted = true; me.mutedUntil = Date.now() + 10 * 60000;
+        io.to(me.roomId).emit('admin-notice', `🤖 روبوت المشرف كتم ${me.name} 10 دقائق بسبب كلمات مسيئة`);
+        socket.emit('notify', '🤖 تم كتمك 10 دقائق من روبوت المشرف بسبب كلمات مسيئة');
+        broadcastUsers(me.roomId); }
+    }
     if (botsOn && !String(me.id).startsWith('bot-')) {
       const bots = botParticipants().filter(b => b.roomId === me.roomId);
       const mentioned = bots.find(b => text.includes(b.name));
