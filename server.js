@@ -199,7 +199,7 @@ io.on('connection', (socket) => {
   socket.on('profile', ({ status, avatar, name }) => {
     if (!me) return;
     if (status !== undefined) me.status = String(status).slice(0, 60);
-    if (avatar && /^data:image\//.test(avatar) && avatar.length < 1024 * 1024) me.avatar = avatar;
+    if (avatar === 'REMOVE') me.avatar = ''; else if (avatar && /^data:image\//.test(avatar) && avatar.length < 1024 * 1024) me.avatar = avatar;
     if (name && cleanName(name) && !participants().some(p => p.id !== me.id && p.name === cleanName(name))) me.name = cleanName(name);
     if (me.memberId) { const m = db.members.find(x => x.id === me.memberId); if (m) { m.status = me.status; m.avatar = me.avatar; m.name = me.name; save('members', m); } }
     socket.emit('entered', { me: publicUser(me), rooms: roomsPayload(), settings: db.site_settings[0] });

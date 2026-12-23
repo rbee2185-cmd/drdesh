@@ -213,7 +213,10 @@ header{background:linear-gradient(180deg,#16425f,#0d2137);border-bottom:3px soli
   <div style="display:grid;gap:10px">
     <label>الاسم<input id="pName"></label>
     <label>الحالة<input id="pStatus" placeholder="اكتب حالتك"></label>
-    <label>الصورة<input type="file" accept="image/*" onchange="setAvatar(this)"></label>
+    <div style="text-align:center"><img id="pAvatar" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:none">
+    <div id="pAvatarEmpty" style="font-size:60px">👤</div></div>
+    <label>📷 تغيير الصورة الشخصية<input type="file" accept="image/*" onchange="setAvatar(this)"></label>
+    <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="removeAvatar()">🗑️ حذف الصورة</button>
     <div id="pInfo" style="color:var(--muted)"></div>
     <div style="display:flex;gap:8px"><button onclick="saveProfile()">حفظ</button>
     <button class="warn" onclick="closeModal('profileModal')">إغلاق</button></div>
@@ -390,9 +393,10 @@ socket.on('live-answer',async d=>{const pc=livePeers[d.fromId];if(pc)await pc.se
 socket.on('live-ice',async d=>{try{await (livePeers[d.fromId]||watchPc)?.addIceCandidate(d.candidate)}catch(e){}});
 
 // ---------- الملف الشخصي ----------
-function openProfile(){$('pName').value=me.name;$('pStatus').value=me.status||'';
+function openProfile(){avatarData='';const av=me.avatar;$('pAvatar').style.display=av?'inline-block':'none';if(av)$('pAvatar').src=av;$('pAvatarEmpty').style.display=av?'none':'block';$('pName').value=me.name;$('pStatus').value=me.status||'';
   $('pInfo').textContent=`الصلاحية: ${me.roleAr} · النقاط: 🪙 ${me.points}`;openModal('profileModal')}
-function setAvatar(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>avatarData=r.result;r.readAsDataURL(f)}
+function setAvatar(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const sz=Math.min(img.width,img.height);c.width=c.height=256;const x=c.getContext('2d');x.drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,256,256);avatarData=c.toDataURL('image/jpeg',0.85);$('pAvatar').src=avatarData;$('pAvatar').style.display='inline-block';$('pAvatarEmpty').style.display='none';toast('اضغط حفظ عشان تثبت الصورة')};img.src=URL.createObjectURL(f)}
+function removeAvatar(){avatarData='REMOVE';$('pAvatar').style.display='none';$('pAvatarEmpty').style.display='block'}
 function saveProfile(){socket.emit('profile',{name:$('pName').value,status:$('pStatus').value,avatar:avatarData});closeModal('profileModal');toast('تم الحفظ')}
 
 // ---------- لوحة الإدارة ----------
