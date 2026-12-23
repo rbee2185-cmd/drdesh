@@ -294,7 +294,10 @@ socket.on('kicked',t=>{toast(t);$('chatWrap').style.display='none';$('lobby').st
 socket.on('settings',applySettings);
 let radioCustom='';
 function radioChange(){const v=$('radioStation').value;$('radioAudio').src=v==='custom'?radioCustom:v;$('radioBtn').textContent='▶️ تشغيل'}
-function radioToggle(){const a=$('radioAudio');if(!a.src)return toast('اختر محطة أولًا');if(a.paused){a.play().then(()=>$('radioBtn').textContent='⏸️ إيقاف').catch(()=>toast('المحطة ما اشتغلت، جرّب غيرها'))}else{a.pause();$('radioBtn').textContent='▶️ تشغيل'}}
+function radioToggle(){const a=$('radioAudio');const v=$('radioStation').value;if(!v)return toast('اختر محطة أولًا');
+  if(a.paused){a.src=(v==='custom'?radioCustom:v)+((v.includes('?')?'&':'?')+'t='+Date.now());a.load();a.volume=1;
+    a.play().then(()=>$('radioBtn').textContent='⏸️ إيقاف').catch(()=>toast('المحطة ما اشتغلت، جرّب غيرها'))}
+  else{a.pause();a.removeAttribute('src');a.load();$('radioBtn').textContent='▶️ تشغيل'}}
 function applySettings(s){radioCustom=s.radioUrl||'';if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات دردش');document.title=s.siteName||'شات دردش';
   $('announce').style.display=s.announcement?'block':'none';$('announce').textContent=s.announcement||''}
 socket.on('hello',d=>{rooms=d.rooms;applySettings(d.settings);
