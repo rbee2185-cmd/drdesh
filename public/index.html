@@ -125,6 +125,10 @@ button.ghost{background:#fff}
 .room-card,.room{border-color:#b9d2e8;background:#fff}
 #radioBar{background:#7b2d8b!important}
 input,select,textarea{border-color:#b9d2e8}
+
+.name-green{color:#1a9e1a!important}
+.name-vip{color:#1e88e5!important}
+.name-pink{color:#e91e9c!important}
 @media(max-width:760px){#users{display:none}#users.open{display:block;position:fixed;inset-inline-start:0;top:0;bottom:0;z-index:40;width:200px;overflow-y:auto}}
 </style>
 </head>
@@ -274,7 +278,12 @@ input,select,textarea{border-color:#b9d2e8}
     <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="removeAvatar()">🗑️ حذف الصورة</button>
     <div id="pInfo" style="color:var(--muted)"></div>
     <div style="display:flex;gap:8px"><button onclick="saveProfile()">حفظ</button>
-    <button class="warn" onclick="closeModal('profileModal')">إغلاق</button></div>
+    <div style="margin:10px 0"><b>🎨 لون الاسم بالعملات</b><br>
+  <button class="small" style="background:#1a9e1a" onclick="socket.emit('buy-color','green')">أخضر 100 🪙</button>
+  <button class="small" style="background:#1e88e5" onclick="socket.emit('buy-color','vip')">VIP أزرق 500 🪙</button>
+  <button class="small" style="background:#e91e9c" onclick="socket.emit('buy-color','pink')">وردي 1000 🪙</button>
+  <button class="small ghost" style="color:var(--text)" onclick="socket.emit('buy-color','none')">بدون لون</button></div>
+  <button class="warn" onclick="closeModal('profileModal')">إغلاق</button></div>
   </div>
 </div></div>
 
@@ -353,7 +362,7 @@ const badge=r=>r==='manager'?' 👑<span class="rank rank-super">SUPER</span>':r
 function renderUsers(){const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
   `<div class="user" onclick="userMenu('${u.id}')"><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
-   <div><b class="role-${u.role}">${esc(u.name)}${badge(u.role)}<span class="gender" title="${esc(u.gender||'')}">${u.gender==='ذكر'?'♂️':u.gender==='أنثى'?'♀️':''}</span></b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
+   <div><b class="role-${u.role} ${u.role==='member'&&u.color?'name-'+u.color:''}" >${esc(u.name)}${badge(u.role)}<span class="gender" title="${esc(u.gender||'')}">${u.gender==='ذكر'?'♂️':u.gender==='أنثى'?'♀️':''}</span></b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
 let menuUser=null;
 function userMenu(id){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
   menuUser=u;$('userTitle').textContent=u.name+' ('+u.roleAr+')';$('giftBar').style.display='none';$('adminBar').style.display=['moderator','admin','manager'].includes(me.role)?'flex':'none';openModal('userModal')}

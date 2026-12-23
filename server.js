@@ -67,7 +67,7 @@ function remove(table, id) { db[table] = db[table].filter(r => r.id !== id); unp
 // ---------- الحضور ----------
 const online = new Map(); // socketId -> participant
 function participants() { return [...online.values()]; }
-function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, roomId: p.roomId, muted: !!p.muted }; }
+function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, color: p.color || '', roomId: p.roomId, muted: !!p.muted }; }
 function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId && !p.hidden) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
 function roomsPayload() { const c = roomCounts(); return [...db.rooms].sort((a,b)=>(a.sort||0)-(b.sort||0)).map(r => ({ id:r.id, name:r.name, desc:r.desc, capacity:r.capacity, locked:!!r.locked, voice:!!r.voice, sort:r.sort||0, hasPassword:!!r.password, online: c[r.id] || 0 })); }
 function broadcastRooms() { io.emit('rooms', roomsPayload()); }
@@ -115,7 +115,7 @@ io.on('connection', (socket) => {
     const raw = String(name || '').trim().slice(0, 24); const m = db.members.find(x => x.name === raw) || db.members.find(x => x.name === cleanName(name));
     if (!m || !crypto.timingSafeEqual(Buffer.from(hash(String(password || ''), m.salt)), Buffer.from(m.passHash))) return fail('الاسم أو كلمة السر غير صحيحة');
     if (isBanned(m.name, ip)) return fail('محظور من الإدارة');
-    enter({ id: m.id, name: m.name, gender: m.gender, role: m.role, points: m.points, roomId: null, status: m.status || '', avatar: m.avatar || '', memberId: m.id });
+    enter({ id: m.id, name: m.name, gender: m.gender, role: m.role, points: m.points, color: m.color || '', roomId: null, status: m.status || '', avatar: m.avatar || '', memberId: m.id });
   });
 
   // إنشاء أول مدير عام — يُغلق تلقائيًا بعد أول حساب
@@ -141,6 +141,12 @@ io.on('connection', (socket) => {
     broadcastUsers(roomId); broadcastRooms();
   });
 
+  socket.on('buy-color', (c) => { if (!me || !me.memberId) return fail('لون الاسم للأعضاء المسجلين فقط');
+    const prices = { green: 100, vip: 500, pink: 1000, none: 0 }; if (!(c in prices)) return fail('لون غير معروف');
+    if (me.points < prices[c]) return fail(`عملاتك لا تكفي، هاد اللون بده ${prices[c]} 🪙`);
+    me.points -= prices[c]; me.color = c === 'none' ? '' : c;
+    const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; save('members', m); }
+    socket.emit('points', me.points); socket.emit('notify', 'تم تغيير لون اسمك ✅'); if (me.roomId) broadcastUsers(me.roomId); });
   socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
