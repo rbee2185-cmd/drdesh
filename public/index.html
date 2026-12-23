@@ -541,6 +541,7 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     <label>القوانين<textarea id="sRules" rows="4">${esc(d.settings.rules||'')}</textarea></label>
     <label>رابط محطة راديو الإدارة<input id="sRadio" placeholder="https://..." value="${esc(d.settings.radioUrl||'')}"></label>
     <label>لون ستايل الموقع<input type="color" id="sStyle" value="${esc(d.settings.styleColor||'#7b2d8b')}"></label>
+    <button onclick="socket.emit('toggle-bots')">🤖 تشغيل/إيقاف المستخدمين الوهميين</button>
     <div style="display:flex;gap:8px"><input id="rocketText" placeholder="🚀 رسالة صاروخية للجميع"><button class="warn" onclick="socket.emit('rocket',document.getElementById('rocketText').value)">إرسال صاروخي</button></div>
     <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value,radioUrl:document.getElementById('sRadio').value,styleColor:document.getElementById('sStyle').value})">حفظ الإعدادات</button></div>`;
   if(t==='log')b.innerHTML='<table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+

@@ -67,7 +67,16 @@ function remove(table, id) { db[table] = db[table].filter(r => r.id !== id); unp
 // ---------- الحضور ----------
 const online = new Map(); // socketId -> participant
 const sessions = new Map(); // token -> participant snapshot
-function participants() { return [...online.values()]; }
+const BOT_NAMES = ['أبو فهد','سارة','محمد','نور الهدى','خالد','ريم','عمر','ليلى','يوسف','هبة','سامر','دانا','كريم','منى','طارق','رنا','حسن','آية','بلال','سلمى'];
+const BOT_MSGS = ['هلا بالجميع 👋','مساء الخير 🌙','كيفكم اليوم؟','منورين الغرفة ✨','هلا والله','شو الأخبار؟','أهلًا وسهلًا بالجميع','يسعد مساكم 🌹'];
+let botsOn = true;
+function botParticipants() { if (!botsOn) return []; const rooms = db.rooms.filter(r => !r.locked); if (!rooms.length) return [];
+  return BOT_NAMES.map((name, i) => ({ id: 'bot-' + i, name, role: 'member', gender: i % 2 ? 'أنثى' : 'ذكر', status: '', avatar: '', points: 500, color: i % 5 === 0 ? 'vip' : i % 3 === 0 ? 'green' : '', roomId: rooms[i % Math.min(rooms.length, 6)].id, bot: true })); }
+setInterval(() => { if (!botsOn) return; const bots = botParticipants(); if (!bots.length) return;
+  const bot = bots[Math.floor(Math.random() * bots.length)];
+  const row = add('messages', { id: uid(), roomId: bot.roomId, fromId: bot.id, from: bot.name, role: bot.role, text: BOT_MSGS[Math.floor(Math.random() * BOT_MSGS.length)], color: '', at: now() });
+  io.to(bot.roomId).emit('message', row); }, 90000);
+function participants() { return [...online.values(), ...botParticipants()]; }
 function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, color: p.color || '', roomId: p.roomId, muted: !!p.muted }; }
 function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId && !p.hidden) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
 function roomsPayload() { const c = roomCounts(); return [...db.rooms].sort((a,b)=>(a.sort||0)-(b.sort||0)).map(r => ({ id:r.id, name:r.name, desc:r.desc, capacity:r.capacity, locked:!!r.locked, voice:!!r.voice, sort:r.sort||0, hasPassword:!!r.password, online: c[r.id] || 0 })); }
@@ -159,6 +168,9 @@ io.on('connection', (socket) => {
     const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; save('members', m); }
     socket.emit('points', me.points); socket.emit('notify', 'تم تغيير لون اسمك ✅'); if (me.roomId) broadcastUsers(me.roomId); });
   socket.on('logout', () => { if (me?.token) sessions.delete(me.token); });
+  socket.on('toggle-bots', () => { if (!me || me.role !== 'manager') return fail('للمدير العام فقط'); botsOn = !botsOn;
+    socket.emit('notify', botsOn ? '🤖 تم تشغيل المستخدمين الوهميين' : '🤖 تم إيقاف المستخدمين الوهميين');
+    for (const r of db.rooms) broadcastUsers(r.id); broadcastRooms(); });
   socket.on('rocket', (text) => { if (!me || me.role !== 'manager') return fail('الرسالة الصاروخية للمدير العام فقط');
     text = String(text || '').slice(0, 300); if (!text) return;
     io.emit('rocket', { from: me.name, text }); log('rocket', text); });
