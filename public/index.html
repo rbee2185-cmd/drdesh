@@ -455,7 +455,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 
   <section id="chatWrap">
     <aside id="users" class="card">
-      <h3 style="margin-top:0">المتواجدون</h3>
+      <div id="myCard" style="display:flex;gap:10px;align-items:center;background:#eef2f7;border-radius:14px;padding:10px;margin-bottom:8px"><img id="myAvatar" style="width:52px;height:52px;border-radius:14px;object-fit:cover"><div><b id="myName"></b><div>🪙 <span id="myCoins">0</span></div></div></div><h3 style="margin-top:0">المتواجدون</h3>
       <input id="userSearch" placeholder="ابحث عن مستخدم" oninput="renderUsers()">
       <div id="userList"></div>
     </aside>
@@ -912,5 +912,5 @@ ib.onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else{alert('م
 document.body.appendChild(ib);setInterval(()=>{ib.style.display=$('chatWrap').style.display==='none'?'block':'none'},500);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 </script>
-<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script><script>setInterval(()=>{const e=document.getElementById('entry');const b=document.getElementById('bubbles');if(b)b.style.display=e&&e.style.display!=='none'?'block':'none';if(e&&e.style.display==='none')document.body.style.setProperty('background','#f8fafc','important')},500)</script></body>
+<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script><script>setInterval(()=>{const e=document.getElementById('entry');const b=document.getElementById('bubbles');if(b)b.style.display=e&&e.style.display!=='none'?'block':'none';if(e&&e.style.display==='none')document.body.style.setProperty('background','#f8fafc','important')},500)</script><script>setInterval(()=>{if(window.me){const n=document.getElementById('myName');if(n)n.textContent=me.name;const c=document.getElementById('myCoins');if(c)c.textContent=me.points;const a=document.getElementById('myAvatar');if(a)a.src=me.avatar||DEFAULT_AVATAR}},600)</script></body>
 </html>
