@@ -260,6 +260,12 @@ button{border-radius:999px}
  #micBtn{background:#fff!important;color:#0284c7!important}
  #composer button{background:#fff!important;color:#0284c7!important;box-shadow:none}
 }
+
+@media(max-width:760px){
+ #bottomNav{display:flex!important;justify-content:space-around;background:#fff;border-top:1px solid #dbe4f0;padding:6px 0}
+ #bottomNav button{background:#fff!important;color:#0284c7!important;box-shadow:none;font-size:20px;line-height:1.1}
+ #bottomNav small{font-size:12px;color:#334155}
+}
 </style>
 </head>
 <body>
@@ -334,7 +340,12 @@ button{border-radius:999px}
         </div></div>
       <div id="msgs"></div>
       <button id="usersArrow" onclick="toggleUsers()">◀</button>
-      <div id="composer">
+      <div id="bottomNav" style="display:none">
+  <button onclick="leaveRoom()">🏠<br><small>الغرف</small></button>
+  <button onclick="openPmList()">💬<br><small>الخاص</small></button>
+  <button onclick="openProfile()">👤<br><small>القائمة</small></button>
+</div>
+<div id="composer">
         <button onclick="sendMsg()">إرسال ➤</button>
         <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
         <input type="color" id="fontColor" value="#17303f" title="لون الخط">
@@ -465,6 +476,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';set
 function closeModal(id){$(id).style.display='none'}
 function openModal(id){$(id).style.display='flex'}
 function toggleUsers(){const u=$('users');u.style.display=u.style.display==='none'?'block':'none'}
+document.addEventListener('focusin',e=>{if(e.target.id==='msgInput')$('bottomNav').style.display='none'});
+document.addEventListener('focusout',e=>{if(e.target.id==='msgInput')$('bottomNav').style.display=''});
 function toggleDark(){document.body.classList.toggle('dark');localStorage.drdeshDark=document.body.classList.contains('dark')?'1':''}
 if(localStorage.drdeshDark)document.body.classList.add('dark');
 socket.on('error-msg',toast); socket.on('notify',toast);
