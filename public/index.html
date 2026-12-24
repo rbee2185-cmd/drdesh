@@ -629,7 +629,7 @@ socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d
 function scrollMsgs(){$('msgs').scrollTop=$('msgs').scrollHeight}
 function sendMsg(){const t=$('msgInput').value.trim();if(!t)return;socket.emit('message',{text:t,color:$('fontColor').value});$('msgInput').value=''}
 const EMOJIS='😀😁😂🤣😊😍😘😎🤩😜🤪😴🥱😢😭😡🤬🥳🤔🤫🤭🙄😬🥺😱🤯🥰😇🤠🥸😈👻💀👽🤖🎃😺😻🙀👍👎👏🙏💪🤝✌️🤟👌👊✊🖐️❤️🧡💛💚💙💜🖤💔💖💘🌹🌺🌸🌻🎉🎊🎁🏆⚽🏀🎮🎵🎧☕🍵🍰🍓🍎🔥⭐🌙☀️🌈⚡💎👑🚀✈️🚗🏠📱💻📷🍔🍕🎂☕🍦🍎🍌🍇🍓🥝🍑🍒🌈🌙☀️⭐🔥💧🎈🎁🎀👏👍👎✌️🤲💪🙏';
-$('emojiBar').innerHTML=[...EMOJIS].map(e=>`<span class="emojiPick" style="cursor:pointer;display:inline-block;animation:giftPop 0.9s ease infinite alternate" onclick="document.getElementById('msgInput').value+='${e}'">${e}</span>`).join(' ');
+$('emojiBar').innerHTML=[...EMOJIS].map(e=>`<span class="emojiPick" style="cursor:pointer;display:inline-block;animation:giftPop 0.9s ease infinite alternate" onclick="document.getElementById('msgInput').value+='${e}';document.getElementById('emojiBar').style.display='none';document.getElementById('msgInput').focus()">${e}</span>`).join(' ');
 function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='none'?'block':'none'}
 
 // ---------- الخاص ----------
