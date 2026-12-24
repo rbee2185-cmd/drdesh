@@ -201,10 +201,11 @@ io.on('connection', (socket) => {
     if (!me?.roomId) return; if (!rateOk('msg:'+me.id, 20, 10*1000)) return fail('على مهلك، رسائل كثيرة بسرعة');
     if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
     text = String(text || '').trim().slice(0, 1000); if (!text) return;
-    const msg = add('messages', { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', at: now() });
+    const msg = { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', at: now() };
+    io.to(me.roomId).emit('message', msg);
+    add('messages', msg);
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
     me.points += 1; syncPoints();
-    io.to(me.roomId).emit('message', msg);
     if (me.role === 'guest' || me.role === 'member') {
       const bad = BAD_WORDS.find(w => text.includes(w));
       if (bad) { me.muted = true; me.mutedUntil = Date.now() + 10 * 60000;
