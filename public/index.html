@@ -325,7 +325,13 @@ button{min-height:0!important}</style><style>html,body{overflow:auto!important}
 #msgs{height:52vh!important}
 header{flex-wrap:nowrap!important}
 #radioBar select{max-width:120px!important}
-#bottomNav{position:static!important}</style></head>
+#bottomNav{position:static!important}</style><style>html,body{overflow:hidden!important;height:100dvh}
+main{max-width:100%!important;width:100%!important}
+#chatWrap{height:calc(100dvh - 120px)}
+#chatBox{display:flex;flex-direction:column;height:100%}
+#msgs{flex:1;overflow-y:auto;height:auto!important}
+#composer{flex:none;background:#fff}
+#bottomNav{flex:none}</style></head>
 <body>
 <header>
   <div><h1 id="siteName">💬 شات دردش</h1><div class="addr">drdesh.onrender.com</div></div>
