@@ -333,7 +333,6 @@ body{padding-bottom:64px}
         <button class="small" onclick="leaveRoom()">⬅ الغرف</button>
         <h3 id="roomTitle" style="margin:0"></h3><div class="sp" style="flex:1"></div>
         <button class="small" id="hiddenBtn" style="display:none" onclick="socket.emit('toggle-hidden')">🕵️ دخول مخفي</button>
-        <button class="small" onclick="openPmList()">💬 المحادثات الخاصة <span id="pmBadge" style="display:none;background:#d40000;color:#fff;border-radius:50%;padding:1px 7px;font-weight:900"></span></button>
         <button class="small" id="micBtn" onclick="toggleMic()">🎙️</button>
         <button class="small warn" id="liveBtn" onclick="startLive()">🔴</button>
         <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="toggleUsers()">◀</button>
