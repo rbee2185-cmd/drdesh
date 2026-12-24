@@ -772,7 +772,7 @@ let deferredInstall=null;
 const ib=document.createElement('button');ib.textContent='📱 تحميل التطبيق';
 ib.style.cssText='position:fixed;top:64px;inset-inline-start:10px;z-index:99;background:#f28c28;color:#fff;border:0;border-radius:24px;padding:12px 18px;font-weight:800;cursor:pointer;font-size:16px';
 ib.onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else{alert('من قائمة المتصفح ⋮ اختر: تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية')}};
-document.body.appendChild(ib);
+document.body.appendChild(ib);setInterval(()=>{ib.style.display=$('chatWrap').style.display==='none'?'block':'none'},500);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 </script>
 </body>
