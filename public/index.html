@@ -412,7 +412,7 @@ header{height:40px!important}
   <button class="small" id="radioBtn" onclick="radioToggle()">▶️</button>
   <audio id="radioAudio" preload="none"></audio></div>
 <button class="ghost" onclick="toggleDark()">🌙 ليلي</button>
-  <button class="ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛠️ الإدارة</button>
+  <button class="ghost" id="adminBtn" style="display:none" onclick="window.open(location.href+'#admin','_blank');openAdmin()">🛠️ الإدارة</button>
   <button class="ghost" id="logoutBtn" style="display:none" onclick="doLogout()">خروج</button>
 </header>
 <div id="announce"></div>
