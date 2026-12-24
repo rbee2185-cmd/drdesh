@@ -334,17 +334,18 @@ main,section,#chatWrap{width:100%!important;max-width:100%!important;margin:0!im
 <div id="announce"></div>
 <main>
   <section id="entry" class="card">
-    <div class="tabs">
-      <button id="tabGuest" class="on" onclick="entryTab('guest')">دخول زائر</button>
-      <button id="tabMember" onclick="entryTab('member')">دخول أعضاء</button>
-      <button id="tabRegister" onclick="entryTab('register')">حساب جديد</button>
-      <button id="tabManager" onclick="entryTab('manager')">دخول مدير</button>
-    </div>
+    <h2 style="margin:0 0 12px">تسجيل الدخول</h2>
+    <label style="display:flex;align-items:center;gap:10px;font-size:17px;margin-bottom:12px">دخول كزائر/ة
+      <input type="checkbox" id="guestToggle" checked onchange="entryTab(this.checked?'guest':'member')" style="width:52px;height:28px;accent-color:#0284c7">
+    </label>
+    <div style="display:none"><button id="tabGuest"></button><button id="tabMember"></button><button id="tabRegister"></button><button id="tabManager"></button></div>
     <div style="display:grid;gap:10px;max-width:420px">
       <input id="name" placeholder="الاسم المستعار">
       <select id="gender"><option value="">النوع (اختياري)</option><option>ذكر</option><option>أنثى</option></select>
       <input id="password" type="password" placeholder="كلمة السر" style="display:none">
-      <button id="enterBtn" onclick="enter()">دخول الشات</button>
+      <button id="enterBtn" onclick="enter()" style="background:#0284c7;color:#fff;border-radius:12px;padding:14px;font-size:18px">دخول</button>
+      <div style="margin-top:14px">لا يوجد لديك عضوية؟<br><button class="ghost" style="color:#0284c7;background:#e0f2fe;border:0;margin-top:6px" onclick="entryTab('register');document.getElementById('guestToggle').checked=false">إنشاء حساب مجاناً</button></div>
+      <small style="color:var(--muted)">الرجاء قراءة <a href="#" onclick="toast('شروط الاستخدام');return false">شروط الاستخدام</a> و <a href="#" onclick="toast('سياسة الخصوصية');return false">سياسة الخصوصية</a></small>
       <small id="entryHint" style="color:var(--muted)"></small>
     </div>
   </section>
