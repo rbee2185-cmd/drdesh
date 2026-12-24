@@ -631,7 +631,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io({ transports:['websocket','polling'], reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, timeout: 20000 });
+const socket = io({ transports:['websocket','polling'], reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 1000, timeout: 60000 });
 let lastRoom=null;
 socket.on('connect',()=>{const t=sessionStorage.getItem('drdeshToken');if(me&&t)socket.emit('resume',t);else if(me&&lastRoom)socket.emit('join-room',lastRoom)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!socket.connected)socket.connect()});
