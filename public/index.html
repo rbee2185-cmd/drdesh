@@ -412,7 +412,7 @@ header{height:40px!important}
   <button class="small" id="radioBtn" onclick="radioToggle()">▶️</button>
   <audio id="radioAudio" preload="none"></audio></div>
 <button class="ghost" onclick="toggleDark()">🌙 ليلي</button>
-  <button class="ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛠️ الإدارة</button>
+  <button class="ghost" id="adminBtn" style="display:none" onclick="window.open('/admin','_blank')">🛠️ الإدارة</button>
   <button class="ghost" id="logoutBtn" style="display:none" onclick="doLogout()">خروج</button>
 </header>
 <div id="announce"></div>
@@ -901,5 +901,5 @@ ib.onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else{alert('م
 document.body.appendChild(ib);setInterval(()=>{ib.style.display=$('chatWrap').style.display==='none'?'block':'none'},500);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 </script>
-</body>
+<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script></body>
 </html>
