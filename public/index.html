@@ -650,7 +650,7 @@ document.addEventListener('focusout',e=>{if(e.target.id==='msgInput')$('bottomNa
 function toggleDark(){document.body.classList.toggle('dark');localStorage.drdeshDark=document.body.classList.contains('dark')?'1':''}
 if(localStorage.drdeshDark)document.body.classList.add('dark');
 socket.on('error-msg',toast); socket.on('notify',toast);
-socket.on('kicked',t=>{alert(t);toast(t);$('chatWrap').style.display='none';$('lobby').style.display='block'});
+socket.on('kicked',t=>{(()=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0006;z-index:999';const b=document.createElement('div');b.textContent=t;b.style.cssText='background:#f1f5f9;color:#111;padding:24px 32px;border-radius:18px;font-size:20px;font-weight:800';d.appendChild(b);document.body.appendChild(d);setTimeout(()=>d.remove(),6000)})();toast(t);$('chatWrap').style.display='none';$('lobby').style.display='block'});
 socket.on('settings',applySettings);
 let radioCustom='';
 function radioChange(){const v=$('radioStation').value;$('radioAudio').src=v==='custom'?radioCustom:v;$('radioBtn').textContent='▶️'}
