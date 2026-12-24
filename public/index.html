@@ -207,6 +207,18 @@ header h1{color:#fff;font-size:30px;text-shadow:0 2px 10px rgba(0,0,0,.3)}
 #composer{border-radius:24px;background:rgba(255,255,255,.95);box-shadow:0 12px 30px rgba(15,23,42,.14);padding:10px}
 #msgInput{border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0}
 button{border-radius:999px}
+
+@media(max-width:760px){
+ header{flex-wrap:wrap;gap:6px;padding:8px}
+ header h1{font-size:20px}
+ header button,header select{font-size:13px;padding:6px 10px}
+ #radioBar{order:5;width:100%;justify-content:center}
+ #chatView{height:calc(100dvh - 170px)}
+ #composer{gap:5px;padding:6px}
+ #composer button{padding:8px 10px;font-size:14px}
+ #msgInput{font-size:16px;padding:10px 14px;min-height:44px}
+ .msg{margin:4px 4px;padding:6px 10px}
+}
 </style>
 </head>
 <body>
