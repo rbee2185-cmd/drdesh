@@ -273,6 +273,7 @@ button{border-radius:999px}
 
 #bottomNav{position:fixed;bottom:0;right:0;left:0;z-index:97}
 body{padding-bottom:64px}
+.menuRow{display:flex;justify-content:space-between;width:100%;background:#fff!important;color:#111!important;box-shadow:none;border-bottom:1px solid #e5e7eb;border-radius:0;padding:14px 4px;font-size:17px}
 </style>
 </head>
 <body>
@@ -355,7 +356,7 @@ body{padding-bottom:64px}
       <div id="bottomNav">
   <button onclick="leaveRoom()">🏠<br><small>الغرف</small></button>
   <button onclick="openPmList()">💬<br><small>الخاص</small></button>
-  <button onclick="openProfile()">👤<br><small>القائمة</small></button>
+  <button onclick="openModal('menuModal')">👤<br><small>القائمة</small></button>
 </div>
 <div id="emojiBar" style="display:none;padding-top:8px;font-size:34px;line-height:1.5"></div>
     </div>
@@ -402,6 +403,26 @@ body{padding-bottom:64px}
     <button style="background:#e91e9c;font-size:18px;padding:14px 20px" onclick="pickColor('pink')">وردي<br><small>1000 🪙</small></button>
   </div>
   <button class="ghost" style="color:var(--text)" onclick="closeModal('colorModal')">إلغاء</button></div></div>
+<div class="modal" id="menuModal"><div class="box" style="background:#dbe4f0">
+<h3 style="text-align:center">القائمة الرئيسية</h3>
+<div style="background:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:900;margin-bottom:12px">رصيدك الحالي <span id="menuCoins" style="color:#0284c7">0</span> 🪙</div>
+<div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
+<button class="menuRow" onclick="closeModal('menuModal');openProfile()">👤 حسابي <span>›</span></button>
+<button class="menuRow" onclick="toast('شراء الرصيد من الإدارة')">💳 شراء رصيد <span>›</span></button>
+<button class="menuRow" onclick="closeModal('menuModal');openProfile()">📊 ترقية حسابي <span>›</span></button></div>
+<div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
+<button class="menuRow" onclick="closeModal('menuModal');openProfile()">🖼️ تغيير الصورة <span>›</span></button>
+<button class="menuRow" onclick="toast('قوائم الحظر عند الإدارة')">🚫 قوائم الحظر <span>›</span></button>
+<button class="menuRow" onclick="toggleDark()">⚙️ الإعدادات <span>›</span></button>
+<button class="menuRow" onclick="toast('زر تحميل التطبيق فوق')">📱 تطبيق دردش <span>›</span></button></div>
+<div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
+<button class="menuRow" onclick="toast('الشكاوى عبر بلاغ على المستخدم')">📋 قسم الشكاوي <span>›</span></button>
+<button class="menuRow" onclick="toast('تواصل مع الإدارة بالخاص')">📞 الاتصال بالإدارة <span>›</span></button>
+<button class="menuRow" onclick="toast('رسائلك تنمسح عند الخروج')">🔒 سياسة الخصوصية <span>›</span></button>
+<button class="menuRow" onclick="toast('احترم الجميع وممنوع الإساءة')">📜 شروط الاستخدام <span>›</span></button></div>
+<button class="menuRow" style="background:#fff;border-radius:14px;padding:14px" onclick="doLogout()">⏻ الخروج <span>›</span></button>
+<button class="ghost" style="color:var(--text);margin-top:10px" onclick="closeModal('menuModal')">عودة</button>
+</div></div>
 <div class="modal" id="pmModal"><div class="box">
   <div style="display:flex;align-items:center;gap:8px"><h3 id="pmTitle" style="margin:0;flex:1"></h3>
     <button class="small" onclick="startCall(false)">📞</button><button class="small" onclick="startCall(true)">🎥</button>
