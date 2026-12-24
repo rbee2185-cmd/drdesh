@@ -331,7 +331,12 @@ main{max-width:100%!important;width:100%!important}
 #chatBox{display:flex;flex-direction:column;height:100%}
 #msgs{flex:1;overflow-y:auto;height:auto!important}
 #composer{flex:none;background:#fff}
-#bottomNav{flex:none}</style></head>
+#bottomNav{flex:none}</style><style>@media(min-width:761px){
+body{zoom:.85}
+#msgInput{min-height:36px!important;font-size:15px!important}
+.msg{font-size:15px!important;padding:6px 12px!important}
+header h1{font-size:18px!important}
+}</style></head>
 <body>
 <header>
   <div><h1 id="siteName">💬 شات دردش</h1><div class="addr">drdesh.onrender.com</div></div>
