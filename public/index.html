@@ -384,8 +384,8 @@ main,section,#chatWrap{width:100%!important;max-width:100%!important;margin:0!im
       <div id="composer">
         <button onclick="sendMsg()">إرسال ➤</button>
         <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
-        <input type="color" id="fontColor" value="#17303f" title="لون الخط">
-        <button class="small" onclick="toggleEmoji()">😀</button>
+        <span style="position:relative;display:inline-block;width:28px;height:28px"><span style="font-size:22px;color:#0284c7">✿</span><input type="color" id="fontColor" value="#17303f" title="لون الخط" style="position:absolute;inset:0;opacity:0;width:28px;height:28px;cursor:pointer"></span>
+        <button class="small" onclick="toggleEmoji()" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;padding:0">☺</button>
       </div>
       <div id="bottomNav">
   <button onclick="leaveRoom()">🏠<br><small>الغرف</small></button>
