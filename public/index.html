@@ -226,11 +226,11 @@ button{border-radius:999px}
  .addr{display:none}
  header button{font-size:12px!important;padding:5px 8px!important}
  #radioBar{padding:2px 6px!important;gap:4px}
- #radioBar select{max-width:130px;font-size:12px;padding:4px}
+ #radioBar select{max-width:90px;font-size:12px;padding:4px}
  #roomHead{flex-wrap:wrap;gap:4px;padding:6px}
  #roomHead button{font-size:12px!important;padding:6px 9px!important;border-radius:999px}
  #roomTitle{font-size:16px}
- #chatView{height:calc(100dvh - 215px)}
+ #chatView{height:calc(100dvh - 185px)}
 }
 
 @media(max-width:760px){
@@ -301,8 +301,8 @@ button{border-radius:999px}
         <h3 id="roomTitle" style="margin:0"></h3><div class="sp" style="flex:1"></div>
         <button class="small" id="hiddenBtn" style="display:none" onclick="socket.emit('toggle-hidden')">🕵️ دخول مخفي</button>
         <button class="small" onclick="openPmList()">💬 المحادثات الخاصة <span id="pmBadge" style="display:none;background:#d40000;color:#fff;border-radius:50%;padding:1px 7px;font-weight:900"></span></button>
-        <button class="small" id="micBtn" onclick="toggleMic()">🎙️ اطلع مايك</button>
-        <button class="small warn" id="liveBtn" onclick="startLive()">🔴 بث مباشر</button>
+        <button class="small" id="micBtn" onclick="toggleMic()">🎙️</button>
+        <button class="small warn" id="liveBtn" onclick="startLive()">🔴</button>
         <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="toggleUsers()">◀</button>
       </div>
       <div id="liveBar" style="display:none;background:#111;color:#fff;border-radius:10px;padding:8px;margin:8px 0;text-align:center">
@@ -590,7 +590,7 @@ function toggleCam(){localStream?.getVideoTracks().forEach(t=>t.enabled=!t.enabl
 // ---------- البث المباشر ----------
 let liveStream=null,livePeers={},liveHost=null,watchPc=null;
 let micStream=null,micPeers={};
-async function toggleMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;Object.values(micPeers).forEach(p=>p.close());micPeers={};socket.emit('voice-leave');$('micBtn').textContent='🎙️ اطلع مايك';return}
+async function toggleMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;Object.values(micPeers).forEach(p=>p.close());micPeers={};socket.emit('voice-leave');$('micBtn').textContent='🎙️';return}
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('اسمح بالميكروفون أولًا')}
   $('micBtn').textContent='🔇 انزل عن المايك';socket.emit('voice-join')}
 function micPc(id){const pc=new RTCPeerConnection(RTC);micPeers[id]=pc;
