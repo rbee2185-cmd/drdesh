@@ -464,7 +464,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
         <button class="small" onclick="leaveRoom()" style="background:#fff;color:#0284c7;font-size:20px">‹</button>
         <h3 id="roomTitle" style="margin:0;background:#e8edf5;border-radius:999px;padding:4px 14px;font-size:15px"></h3><div class="sp" style="flex:1"></div>
         <button class="small" id="hiddenBtn" style="display:none" onclick="socket.emit('toggle-hidden')">🕵️ دخول مخفي</button>
-        <button class="small" id="micBtn" onclick="toggleMic()">🎙️</button>
+        <button class="small" id="micBtn" onclick="toggleMic()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="small warn" id="liveBtn" onclick="startLive()" title="بث مباشر">((•))<br><small>بث مباشر</small></button>
         <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="toggleUsers()">◀</button>
       </div>
@@ -482,7 +482,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
         <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
         <span style="position:relative;display:inline-block;width:28px;height:28px"><span style="font-size:22px;color:#0284c7">✿</span><input type="color" id="fontColor" value="#17303f" title="لون الخط" style="position:absolute;inset:0;opacity:0;width:28px;height:28px;cursor:pointer"></span>
         <button class="small" onclick="toggleEmoji()" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;padding:0">☺</button>
-        <button class="small" onclick="toast('إرسال الصور بالعام قريباً')" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0">📷</button>
+        <button class="small" onclick="toast('إرسال الصور بالعام قريباً')" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button class="small" onclick="toast('تسجيل الصوت بالعام قريباً')" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0">🎙️</button>
       </div>
       <div id="bottomNav">
