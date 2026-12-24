@@ -266,6 +266,10 @@ button{border-radius:999px}
  #bottomNav button{background:#fff!important;color:#0284c7!important;box-shadow:none;font-size:20px;line-height:1.1}
  #bottomNav small{font-size:12px;color:#334155}
 }
+
+#bottomNav{display:flex;justify-content:space-around;background:#fff;border-top:1px solid #dbe4f0;padding:6px 0}
+#bottomNav button{background:#fff!important;color:#0284c7!important;box-shadow:none;font-size:20px;line-height:1.1}
+#bottomNav small{font-size:12px;color:#334155}
 </style>
 </head>
 <body>
@@ -346,7 +350,7 @@ button{border-radius:999px}
         <input type="color" id="fontColor" value="#17303f" title="لون الخط">
         <button class="small" onclick="toggleEmoji()">😀</button>
       </div>
-      <div id="bottomNav" style="display:none">
+      <div id="bottomNav">
   <button onclick="leaveRoom()">🏠<br><small>الغرف</small></button>
   <button onclick="openPmList()">💬<br><small>الخاص</small></button>
   <button onclick="openProfile()">👤<br><small>القائمة</small></button>
