@@ -414,7 +414,7 @@ header h1{color:#7c3aed!important;text-shadow:none}
 <div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
 <button class="menuRow" onclick="closeModal('menuModal');openProfile()">👤 حسابي <span>›</span></button>
 <button class="menuRow" onclick="toast('شراء الرصيد من الإدارة')">💳 شراء رصيد <span>›</span></button>
-<button class="menuRow" onclick="closeModal('menuModal');openProfile()">📊 ترقية حسابي <span>›</span></button></div>
+<button class="menuRow" onclick="closeModal('menuModal');openModal('upgradeModal')">📊 ترقية حسابي <span>›</span></button></div>
 <div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
 <button class="menuRow" onclick="closeModal('menuModal');openProfile()">🖼️ تغيير الصورة <span>›</span></button>
 <button class="menuRow" onclick="toast('قوائم الحظر عند الإدارة')">🚫 قوائم الحظر <span>›</span></button>
@@ -427,6 +427,16 @@ header h1{color:#7c3aed!important;text-shadow:none}
 <button class="menuRow" onclick="toast('احترم الجميع وممنوع الإساءة')">📜 شروط الاستخدام <span>›</span></button></div>
 <button class="menuRow" style="background:#fff;border-radius:14px;padding:14px" onclick="doLogout()">⏻ الخروج <span>›</span></button>
 <button class="ghost" style="color:var(--text);margin-top:10px" onclick="closeModal('menuModal')">عودة</button>
+</div></div>
+<div class="modal" id="upgradeModal"><div class="box" style="background:#eef2f7;max-width:760px">
+<h3 style="text-align:center">الترقية</h3>
+<p style="background:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:700">قم بترقية عضوية الحساب لتبرز من بين الحشود!</p>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+<div style="background:#fff;border-radius:16px;padding:14px;text-align:center"><b style="color:#1e88e5;font-size:22px">plus</b><div style="font-size:34px">⭐</div><b>5 🪙 / شهر</b><p>لون أزرق مميز واسم يظهر فوق الأعضاء</p><button onclick="socket.emit('buy-color','vip')">ترقية</button></div>
+<div style="background:#fff;border-radius:16px;padding:14px;text-align:center"><b style="color:#1a9e1a;font-size:22px">premium</b><div style="font-size:34px">👑</div><b>10 🪙 / شهر</b><p>لون أخضر وترتيب أعلى من بلس</p><button onclick="socket.emit('buy-color','green')">ترقية</button></div>
+<div style="background:#fff;border-radius:16px;padding:14px;text-align:center;border:2px solid #c4b5fd"><b style="color:#7c3aed;font-size:22px">vip</b><div style="font-size:34px">👑</div><b>15 🪙 / شهر</b><p>لون وردي وأعلى ترتيب بين الأعضاء</p><button onclick="socket.emit('buy-color','pink')">ترقية</button></div>
+</div>
+<button class="ghost" style="color:var(--text);margin-top:12px" onclick="closeModal('upgradeModal')">إلغاء</button>
 </div></div>
 <div class="modal" id="pmModal"><div class="box">
   <div style="display:flex;align-items:center;gap:8px"><h3 id="pmTitle" style="margin:0;flex:1"></h3>
