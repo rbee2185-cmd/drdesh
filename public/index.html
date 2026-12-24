@@ -393,7 +393,7 @@ main,section{padding-bottom:0!important;margin-bottom:0!important}
 }</style><style>@media(min-width:761px){
 #chatWrap{height:calc(100dvh - 40px)!important}
 header{height:40px!important}
-}</style><style>#adminModal .box{width:min(1100px,96vw)!important;max-height:92vh!important}</style></head>
+}</style><style>#adminModal .box{width:min(1100px,96vw)!important;max-height:92vh!important}</style><style>body.adminPage #adminModal{position:static!important;display:block!important;background:#f1f5f9}body.adminPage #adminModal .box{width:100%!important;max-width:1100px;margin:0 auto;max-height:none!important;height:100dvh;overflow:auto;border-radius:0}</style></head>
 <body>
 <header>
   <div><h1 id="siteName">💬 شات دردش</h1><div class="addr">drdesh.onrender.com</div></div>
@@ -664,7 +664,7 @@ function enter(){const name=$('name').value.trim(),password=$('password').value,
 socket.on('entered',d=>{me=d.me;if(d.token)sessionStorage.setItem('drdeshToken',d.token);rooms=d.rooms;applySettings(d.settings);
   $('entry').style.display='none';$('lobby').style.display='block';$('logoutBtn').style.display='inline-block';
   $('adminBtn').style.display=['moderator','admin','manager'].includes(me.role)?'inline-block':'none';
-  $('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${me.points}`;renderRooms();if(location.pathname==='/admin'&&['moderator','admin','manager'].includes(me.role))openAdmin();$('hiddenBtn').style.display=me.role==='manager'?'inline-block':'none'});
+  $('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${me.points}`;renderRooms();if(location.pathname==='/admin'&&['moderator','admin','manager'].includes(me.role)){document.body.classList.add('adminPage');openAdmin()}$('hiddenBtn').style.display=me.role==='manager'?'inline-block':'none'});
 socket.on('points',p=>{if(me){me.points=p;$('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${p}`}});
 socket.on('rooms',r=>{rooms=r;renderRooms()});
 const FLAGS={'فلسطين':'🇵🇸','العراق':'🇮🇶','الأردن':'🇯🇴','السعودية':'🇸🇦','مصر':'🇪🇬','الجزائر':'🇩🇿','سوريا':'🇸🇾','ليبيا':'🇱🇾','عمان':'🇴🇲','المغرب':'🇲🇦','اليمن':'🇾🇪','الإمارات':'🇦🇪','لبنان':'🇱🇧','قطر':'🇶🇦','الكويت':'🇰🇼','تونس':'🇹🇳','البحرين':'🇧🇭'};
