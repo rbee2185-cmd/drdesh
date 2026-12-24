@@ -314,7 +314,7 @@ main,section,#chatWrap{width:100%!important;max-width:100%!important;margin:0!im
 #enterBtn{padding:12px!important;font-size:17px!important;border-radius:12px!important;width:100%}
 </style><style>#enterBtn{width:70%!important;margin:0 auto;display:block;padding:10px!important}</style><style>@media(max-width:760px){#entry{max-width:92vw;margin:14px auto}#enterBtn{width:70%!important;margin:0 auto;display:block}}</style><style>header{border-bottom:0!important;box-shadow:none!important}#roomTitle{font-size:12px!important}</style><style>@keyframes pulseLive{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.15);opacity:.7}}
 #liveBtn{animation:pulseLive 1.2s infinite}
-#roomTitle{font-size:12px!important;padding:2px 10px!important}</style><style>#userModal button{background:#fff!important;color:#0284c7!important;border:1px solid #dbe4f0}</style></head>
+#roomTitle{font-size:12px!important;padding:2px 10px!important}</style><style>#userModal button{background:#fff!important;color:#0284c7!important;border:1px solid #dbe4f0}</style><style>#pmModal{align-items:flex-end}#pmModal .box{width:100%;max-width:100%;border-radius:18px 18px 0 0;margin:0}</style></head>
 <body>
 <header>
   <div><h1 id="siteName">💬 شات دردش</h1><div class="addr">drdesh.onrender.com</div></div>
@@ -641,7 +641,7 @@ $('emojiBar').innerHTML=[...EMOJIS].map(e=>`<span class="emojiPick" style="curso
 function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='none'?'block':'none'}
 
 // ---------- الخاص ----------
-function openPm(u){pmTarget=u;$('pmTitle').textContent='خاص مع '+u.name;$('pmMsgs').innerHTML='';openModal('pmModal');socket.emit('private-history',u.id)}
+function openPm(u){unreadPm=0;const b=$('pmBadge');if(b)b.style.display='none';pmTarget=u;$('pmTitle').textContent='خاص مع '+u.name;$('pmMsgs').innerHTML='';openModal('pmModal');socket.emit('private-history',u.id)}
 socket.on('private-history',d=>{if(pmTarget&&d.toId===pmTarget.id){$('pmMsgs').innerHTML='';d.items.forEach(addPm)}});
 function addPm(m){if(!pmTarget||(m.fromId!==pmTarget.id&&m.toId!==pmTarget.id))return;
   const d=document.createElement('div');d.className='pm'+(m.fromId===me.id?' me':'');
@@ -650,7 +650,7 @@ function addPm(m){if(!pmTarget||(m.fromId!==pmTarget.id&&m.toId!==pmTarget.id))r
   else d.textContent=m.text;
   $('pmMsgs').appendChild(d);$('pmMsgs').scrollTop=$('pmMsgs').scrollHeight}
 let unreadPm=0;
-socket.on('private',m=>{addPm(m);if($('pmModal').style.display==='none'||!pmTarget||m.fromId!==pmTarget.id){unreadPm++;const b=$('pmBadge');b.textContent=unreadPm;b.style.display='inline-block'}});
+socket.on('private',m=>{addPm(m);if(m.fromId!==me.id&&($('pmModal').style.display==='none'||!pmTarget||m.fromId!==pmTarget.id)){unreadPm++;const b=$('pmBadge');b.textContent=unreadPm;b.style.display='inline-block'}});
 function sendPm(){const t=$('pmInput').value.trim();if(!t||!pmTarget)return;socket.emit('private-text',{toId:pmTarget.id,text:t});$('pmInput').value=''}
 function sendImage(inp){const f=inp.files[0];if(!f||!pmTarget)return;
   if(f.size>3*1024*1024)return toast('الصورة أكبر من 3MB');
