@@ -393,7 +393,7 @@ main,section{padding-bottom:0!important;margin-bottom:0!important}
 }</style><style>@media(min-width:761px){
 #chatWrap{height:calc(100dvh - 40px)!important}
 header{height:40px!important}
-}</style></head>
+}</style><style>#adminModal .box{width:min(1100px,96vw)!important;max-height:92vh!important}</style></head>
 <body>
 <header>
   <div><h1 id="siteName">💬 شات دردش</h1><div class="addr">drdesh.onrender.com</div></div>
@@ -412,7 +412,7 @@ header{height:40px!important}
   <button class="small" id="radioBtn" onclick="radioToggle()">▶️</button>
   <audio id="radioAudio" preload="none"></audio></div>
 <button class="ghost" onclick="toggleDark()">🌙 ليلي</button>
-  <button class="ghost" id="adminBtn" style="display:none" onclick="window.open(location.href+'#admin','_blank');openAdmin()">🛠️ الإدارة</button>
+  <button class="ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛠️ الإدارة</button>
   <button class="ghost" id="logoutBtn" style="display:none" onclick="doLogout()">خروج</button>
 </header>
 <div id="announce"></div>
