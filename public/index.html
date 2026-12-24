@@ -571,13 +571,13 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 </div></div>
 <div class="modal" id="pmModal"><div class="box">
   <div style="display:flex;align-items:center;gap:8px"><h3 id="pmTitle" style="margin:0;flex:1"></h3>
-    <button class="small" onclick="startCall(false)">📞</button><button class="small" onclick="startCall(true)">🎥</button>
+    <button class="small" onclick="startCall(false)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></button><button class="small" onclick="startCall(true)">🎥</button>
     <button class="small warn" onclick="closeModal('pmModal')">✖</button></div>
   <div id="pmMsgs"></div>
   <div style="display:flex;gap:8px;margin-top:10px">
-    <button class="small" onclick="document.getElementById('pmImg').click()">🖼️</button>
+    <button class="small" onclick="document.getElementById('pmImg').click()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/></svg></button>
     <input type="file" id="pmImg" accept="image/*" style="display:none" onchange="sendImage(this)">
-    <button class="small" id="recBtn" onclick="toggleRec()">🎙️</button>
+    <button class="small" id="recBtn" onclick="toggleRec()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="small" onclick="sendGift()">🎁</button>
     <input type="text" id="pmInput" placeholder="رسالة خاصة..." onkeydown="if(event.key==='Enter')sendPm()" style="flex:1">
     <button onclick="sendPm()">⬆</button>
