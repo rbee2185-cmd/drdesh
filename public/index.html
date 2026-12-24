@@ -237,6 +237,9 @@ button{border-radius:999px}
  #roomHead button{font-size:11px!important;padding:4px 7px!important}
  header button{font-size:11px!important;padding:4px 7px!important}
 }
+
+#roomHead button{font-size:11px!important;padding:3px 7px!important}
+#usersArrow{position:fixed;bottom:86px;inset-inline-end:8px;z-index:98;width:34px;height:34px;border-radius:50%;font-size:16px;padding:0}
 </style>
 </head>
 <body>
@@ -310,6 +313,7 @@ button{border-radius:999px}
           <button class="small warn" id="liveStopBtn" onclick="stopLive()" style="display:none">⏹️ إيقاف البث</button>
         </div></div>
       <div id="msgs"></div>
+      <button id="usersArrow" onclick="toggleUsers()">◀</button>
       <div id="composer">
         <button onclick="sendMsg()">إرسال ➤</button>
         <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
