@@ -397,7 +397,7 @@ main,section,#chatWrap{width:100%!important;max-width:100%!important;margin:0!im
       </div>
       <div id="bottomNav">
   <button onclick="leaveRoom()">🏠<br><small>الغرف</small></button>
-  <button onclick="openPmList()">💬<br><small>الخاص</small></button>
+  <button onclick="openPmList()" style="position:relative">💬<span id="pmBadge" style="display:none;position:absolute;top:0;inset-inline-end:8px;background:red;color:#fff;border-radius:999px;padding:0 6px;font-size:12px"></span><br><small>الخاص</small></button>
   <button onclick="openModal('menuModal')">👤<br><small>القائمة</small></button>
 </div>
 <div id="emojiBar" style="display:none;padding-top:8px;font-size:34px;line-height:1.5"></div>
