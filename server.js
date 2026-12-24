@@ -67,7 +67,7 @@ function remove(table, id) { db[table] = db[table].filter(r => r.id !== id); unp
 // ---------- الحضور ----------
 const online = new Map(); // socketId -> participant
 const sessions = new Map(); // token -> participant snapshot
-const BOT_NAMES = ['أبو فهد','سارة','محمد','نور الهدى','خالد','ريم','عمر','ليلى','يوسف','هبة','سامر','دانا','كريم','منى','طارق','رنا','حسن','آية','بلال','سلمى'];
+const BOT_NAMES = ['أبو فهد','سارة','محمد','نور الهدى','خالد','ريم','عمر','ليلى','يوسف','هبة','سامر','دانا','كريم','منى','طارق','رنا','حسن','آية','بلال','سلمى','أبو سامر','نادية','فارس','جنى','زياد','رشا','عماد','هيا','باسل','لمى','رامي','شهد','وسام','تالا','نبيل','فرح','مازن','ديما','جاد','رولا'];
 const BOT_MSGS = ['هلا بالجميع 👋','مساء الخير 🌙','كيفكم اليوم؟','منورين الغرفة ✨','هلا والله','شو الأخبار؟','أهلًا وسهلًا بالجميع','يسعد مساكم 🌹'];
 let botsOn = true;
 function botParticipants() { if (!botsOn) return []; const rooms = db.rooms.filter(r => !r.locked); if (!rooms.length) return [];
@@ -75,7 +75,7 @@ function botParticipants() { if (!botsOn) return []; const rooms = db.rooms.filt
 setInterval(() => { if (!botsOn) return; const bots = botParticipants(); if (!bots.length) return;
   const bot = bots[Math.floor(Math.random() * bots.length)];
   const row = add('messages', { id: uid(), roomId: bot.roomId, fromId: bot.id, from: bot.name, role: bot.role, text: BOT_MSGS[Math.floor(Math.random() * BOT_MSGS.length)], color: '', at: now() });
-  io.to(bot.roomId).emit('message', row); }, 90000);
+  io.to(bot.roomId).emit('message', row); }, 25000);
 function participants() { return [...online.values(), ...botParticipants()]; }
 function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, color: p.color || '', roomId: p.roomId, muted: !!p.muted }; }
 function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId && !p.hidden) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
@@ -218,7 +218,7 @@ io.on('connection', (socket) => {
       const mentioned = bots.find(b => text.includes(b.name));
       const greet = /سلام|هلا|مرحبا|مساء|صباح|اهلا|أهلا/.test(text);
       const question = text.includes('؟') || text.includes('?') || /كيف|شو|من وين|وين/.test(text);
-      if (bots.length && (mentioned || greet || question || Math.random() < 0.15)) {
+      if (bots.length && (mentioned || greet || question || Math.random() < 0.4)) {
         const bot = mentioned || bots[Math.floor(Math.random() * bots.length)];
         const replies = greet ? [`هلا فيك ${me.name} 👋`, `أهلًا ${me.name}، نورت 🌹`, `مساء النور ${me.name} ✨`]
           : question ? ['سؤال حلو، شو رأي الباقيين؟', 'أنا من هون، وانت من وين؟', 'تمام الحمد لله، وانت كيفك؟']
