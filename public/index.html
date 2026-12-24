@@ -295,7 +295,12 @@ header h1{color:#2563eb!important}
 #sendBtn{background:#2563eb!important;color:#fff!important;border-radius:999px!important}
 .radioBar{background:linear-gradient(135deg,#ec4899,#8b5cf6)!important;color:#fff;border-radius:14px}
 @media(max-width:760px){.msg{margin:3px 6px!important}}
-</style><style>#msgs{direction:ltr;text-align:left}.msg{direction:rtl;text-align:right;margin-left:8px!important;margin-right:auto!important;max-width:85%}</style><style>#msgs{direction:ltr;text-align:left}.msg{direction:rtl;text-align:left;margin-left:8px!important;margin-right:8px!important;max-width:100%!important;width:auto}</style><style>.msg{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}</style><style>#msgs{direction:ltr;text-align:left}.msg{direction:ltr;text-align:left;display:block}.msg b{unicode-bidi:plaintext}.msg span{unicode-bidi:plaintext}</style></head>
+</style><style>#msgs{direction:ltr;text-align:left}.msg{direction:rtl;text-align:right;margin-left:8px!important;margin-right:auto!important;max-width:85%}</style><style>#msgs{direction:ltr;text-align:left}.msg{direction:rtl;text-align:left;margin-left:8px!important;margin-right:8px!important;max-width:100%!important;width:auto}</style><style>.msg{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}</style><style>#msgs{direction:ltr;text-align:left}.msg{direction:ltr;text-align:left;display:block}.msg b{unicode-bidi:plaintext}.msg span{unicode-bidi:plaintext}</style><style>@media(max-width:760px){
+#radioBar{order:0!important;width:auto!important;padding:2px 6px!important;gap:4px!important;border-radius:999px!important}
+#radioBar span{display:none}
+#radioStation{display:none}
+#radioBtn{padding:2px 8px!important;font-size:14px!important}
+}</style></head>
 <body>
 <header>
   <div><h1 id="siteName">💬 شات دردش</h1><div class="addr">drdesh.onrender.com</div></div>
@@ -304,14 +309,14 @@ header h1{color:#2563eb!important}
   <div id="radioBar" style="display:flex;gap:8px;align-items:center;justify-content:center;background:#0d2137;color:#fff;border-radius:10px;padding:4px 8px;margin:0">
   <span>📻 راديو دردش</span>
   <select id="radioStation" onchange="radioChange()" style="max-width:220px">
-    <option value="">اختر محطة...</option>
+    <option value="https://l3.itworkscdn.net/itwaudio/9012/stream">أغاني</option>
     <option value="https://l3.itworkscdn.net/itwaudio/9012/stream">أغاني عربية</option>
     <option value="https://dc5.serverse.com/proxy/pbmhbvxs/stream">راديو صنعاء</option>
     <option value="https://stream.zeno.fm/zsgrfxg71s8uv">أم كلثوم</option>
     <option value="https://icecast.omroep.nl/radio2-bb-mp3">موسيقى عالمية</option>
     <option value="custom">محطة الإدارة</option>
   </select>
-  <button class="small" id="radioBtn" onclick="radioToggle()">▶️ تشغيل</button>
+  <button class="small" id="radioBtn" onclick="radioToggle()">▶️</button>
   <audio id="radioAudio" preload="none"></audio></div>
 <button class="ghost" onclick="toggleDark()">🌙 ليلي</button>
   <button class="ghost" id="adminBtn" style="display:none" onclick="openAdmin()">🛠️ الإدارة</button>
@@ -541,11 +546,11 @@ socket.on('error-msg',toast); socket.on('notify',toast);
 socket.on('kicked',t=>{toast(t);$('chatWrap').style.display='none';$('lobby').style.display='block'});
 socket.on('settings',applySettings);
 let radioCustom='';
-function radioChange(){const v=$('radioStation').value;$('radioAudio').src=v==='custom'?radioCustom:v;$('radioBtn').textContent='▶️ تشغيل'}
+function radioChange(){const v=$('radioStation').value;$('radioAudio').src=v==='custom'?radioCustom:v;$('radioBtn').textContent='▶️'}
 function radioToggle(){const a=$('radioAudio');const v=$('radioStation').value;if(!v)return toast('اختر محطة أولًا');
   if(a.paused){a.src=(v==='custom'?radioCustom:v)+((v.includes('?')?'&':'?')+'t='+Date.now());a.load();a.volume=1;
-    a.play().then(()=>$('radioBtn').textContent='⏸️ إيقاف').catch(()=>toast('المحطة ما اشتغلت، جرّب غيرها'))}
-  else{a.pause();a.removeAttribute('src');a.load();$('radioBtn').textContent='▶️ تشغيل'}}
+    a.play().then(()=>$('radioBtn').textContent='⏸️').catch(()=>toast('المحطة ما اشتغلت، جرّب غيرها'))}
+  else{a.pause();a.removeAttribute('src');a.load();$('radioBtn').textContent='▶️'}}
 function applySettings(s){radioCustom=s.radioUrl||'';if(s.styleColor)document.documentElement.style.setProperty('--primary2',s.styleColor);if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات دردش');document.title=s.siteName||'شات دردش';
   $('announce').style.display=s.announcement?'block':'none';$('announce').textContent=s.announcement||''}
 socket.on('hello',d=>{rooms=d.rooms;applySettings(d.settings);
