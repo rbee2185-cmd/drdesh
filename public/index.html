@@ -482,6 +482,8 @@ header button,header .ghost{border-radius:999px!important;height:38px;padding:0 
 #composer{bottom:52px!important;border-bottom:0!important;box-shadow:none!important}
 header{position:fixed!important;top:0;right:0;left:0;z-index:95;transform:none!important}
 body{padding-top:52px}
+}</style><style>@media(max-width:760px){
+#composer{bottom:64px!important;z-index:96!important}
 }</style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
@@ -1180,5 +1182,5 @@ document.getElementById('reconnectBtn').onclick=()=>{recBox.style.display='none'
 socket.on('disconnect',()=>{if(me)recBox.style.display='flex'});
 socket.on('connect',()=>{recBox.style.display='none'});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!socket.connected)recBox.style.display='flex'});
-</script></body>
+</script><script>setInterval(()=>{if(innerWidth>760)return;document.querySelectorAll('div').forEach(d=>{if(d.children.length===3&&d.textContent.includes('الغرف')&&d.textContent.includes('الخاص')&&d.textContent.includes('القائمة')){d.style.position='fixed';d.style.bottom='0';d.style.right='0';d.style.left='0';d.style.height='64px';d.style.zIndex='94';d.style.background='#fff';d.style.borderTop='1px solid #e5e7eb'}})},700)</script></body>
 </html>
