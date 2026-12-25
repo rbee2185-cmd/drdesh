@@ -508,7 +508,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
       <div id="composer">
         <button onclick="sendMsg()" style="background:#0284c7;color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;padding:0;flex:none">⬆</button>
         <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
-        <span style="position:relative;display:inline-block;width:28px;height:28px"><span style="font-size:22px;color:#0284c7">✿</span><input type="color" id="fontColor" value="#17303f" title="لون الخط" style="position:absolute;inset:0;opacity:0;width:28px;height:28px;cursor:pointer"></span>
+        <select id="fontSize" title="حجم الخط" style="width:58px;flex:none"><option value="16" selected>16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option></select><span style="position:relative;display:inline-block;width:28px;height:28px"><span style="font-size:22px;color:#0284c7">✿</span><input type="color" id="fontColor" value="#17303f" title="لون الخط" style="position:absolute;inset:0;opacity:0;width:28px;height:28px;cursor:pointer"></span>
         <button class="small" onclick="toggleEmoji()" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;padding:0">☺</button>
         <button class="small" onclick="toast('إرسال الصور بالعام قريباً')" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button class="small" onclick="toast('تسجيل الصوت بالعام قريباً')" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0">🎙️</button>
@@ -766,13 +766,13 @@ function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emi
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
 function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
-  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')}">${esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
+  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px">${esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
 socket.on('admin-notice',t=>{const d=document.createElement('div');d.className='msg';d.style.cssText='background:#fde8e8;color:#b00020;font-weight:800;text-align:center;border:1px solid #f3b3b3';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
 socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d.dataset.sys=t.includes('دخل')?'join':(t.includes('غادر')||t.includes('خرج'))?'leave':'';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
 function scrollMsgs(){$('msgs').scrollTop=$('msgs').scrollHeight}
-function sendMsg(){const t=$('msgInput').value.trim();if(!t)return;socket.emit('message',{text:t,color:$('fontColor').value});$('msgInput').value=''}
+function sendMsg(){const t=$('msgInput').value.trim();if(!t)return;socket.emit('message',{text:t,color:$('fontColor').value,size:+$('fontSize').value});$('msgInput').value=''}
 const EMOJIS='😀😁😂🤣😊😍😘😎🤩😜🤪😴🥱😢😭😡🤬🥳🤔🤫🤭🙄😬🥺😱🤯🥰😇🤠🥸😈👻💀👽🤖🎃😺😻🙀👍👎👏🙏💪🤝✌️🤟👌👊✊🖐️❤️🧡💛💚💙💜🖤💔💖💘🌹🌺🌸🌻🎉🎊🎁🏆⚽🏀🎮🎵🎧☕🍵🍰🍓🍎🔥⭐🌙☀️🌈⚡💎👑🚀✈️🚗🏠📱💻📷🍔🍕🎂☕🍦🍎🍌🍇🍓🥝🍑🍒🌈🌙☀️⭐🔥💧🎈🎁🎀👏👍👎✌️🤲💪🙏';
 $('emojiBar').innerHTML=[...EMOJIS].map(e=>`<span class="emojiPick" style="cursor:pointer;display:inline-block;animation:giftPop 0.9s ease infinite alternate" onclick="document.getElementById('msgInput').value+='${e}';document.getElementById('emojiBar').style.display='none';document.getElementById('msgInput').focus()">${e}</span>`).join(' ');
 function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='none'?'block':'none'}
