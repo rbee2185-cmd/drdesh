@@ -475,7 +475,10 @@ header button,header .ghost{border-radius:999px!important;height:38px;padding:0 
 #composer button[onclick*="sendMsg"]{background:#0284c7!important;color:#fff!important;border-radius:50%!important;width:44px!important;height:44px!important;font-size:20px!important;box-shadow:0 6px 16px #0284c766}
 @media(min-width:761px){#bottomNav{display:none!important}}
 :root{--primary:#0284c7}
-</style></head>
+</style><style>@media(max-width:760px){
+#composer{position:fixed!important;right:0;left:0;bottom:56px;z-index:90;background:#fff;margin:0!important;transform:none!important}
+#msgs{padding-bottom:130px!important}
+}</style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
   <div><h1 id="siteName">💬 شات قعدتنا</h1><div class="addr">qaadtna.dpdns.org</div></div>
