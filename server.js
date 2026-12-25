@@ -87,7 +87,8 @@ function roomCounts() { const c = {}; for (const p of participants()) if (p.room
 function roomsPayload() { const c = roomCounts(); return [...db.rooms].sort((a,b)=>(a.sort||0)-(b.sort||0)).map(r => ({ id:r.id, name:r.name, desc:r.desc, capacity:r.capacity, locked:!!r.locked, voice:!!r.voice, sort:r.sort||0, hasPassword:!!r.password, online: c[r.id] || 0 })); }
 function broadcastRooms() { io.emit('rooms', roomsPayload()); }
 const ROLE_ORDER = { manager: 0, admin: 1, moderator: 2, member: 3, guest: 4 };
-function broadcastUsers(roomId) { io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId && !p.hidden).sort((a,b)=>(ROLE_ORDER[a.role]-ROLE_ORDER[b.role]) || (({pink:0,green:1,vip:2}[a.color]??3)-({pink:0,green:1,vip:2}[b.color]??3)) || a.name.localeCompare(b.name,'ar')).map(publicUser)); }
+function expireColors(){const t=Date.now();for(const m of db.members){if(m.color&&m.colorUntil&&m.colorUntil<t){m.color='';m.colorUntil=0;save('members',m);const on=participants().find(x=>x.id===m.id);if(on)on.color='';}}}
+function broadcastUsers(roomId) { expireColors(); io.to(roomId).emit('users', participants().filter(p => p.roomId === roomId && !p.hidden).sort((a,b)=>(ROLE_ORDER[a.role]-ROLE_ORDER[b.role]) || (({pink:0,green:1,vip:2}[a.color]??3)-({pink:0,green:1,vip:2}[b.color]??3)) || a.name.localeCompare(b.name,'ar')).map(publicUser)); }
 function logAdmin(actor, action, target) { add('admin_log', { id: uid(), actor: actor.name, action, target: target || '', at: now() }); if (db.admin_log.length > 500) remove('admin_log', db.admin_log[0].id); }
 function isBanned(name, ip) { return db.bans.some(b => (!b.until || b.until > Date.now()) && ((b.name && b.name === name) || (b.ip && ip && b.ip === ip))); }
 const rateBuckets = new Map();
@@ -140,6 +141,7 @@ io.on('connection', (socket) => {
     const raw = String(name || '').trim().slice(0, 24); const m = db.members.find(x => x.name === raw) || db.members.find(x => x.name === cleanName(name));
     if (!m || !crypto.timingSafeEqual(Buffer.from(hash(String(password || ''), m.salt)), Buffer.from(m.passHash))) return fail('الاسم أو كلمة السر غير صحيحة');
     if (isBanned(m.name, ip)) return fail('محظور من الإدارة');
+    if (m.color && m.colorUntil && m.colorUntil < Date.now()) { m.color=''; m.colorUntil=0; save('members', m); }
     enter({ id: m.id, name: m.name, gender: m.gender, role: m.role, points: m.points, color: m.color || '', roomId: null, status: m.status || '', avatar: m.avatar || '', memberId: m.id });
   });
 
@@ -172,16 +174,16 @@ io.on('connection', (socket) => {
     if (me.points < prices[color]) return fail(`عملاتك لا تكفي، هاد اللون بده ${prices[color]} 🪙`);
     const member = db.members.find(x => x.id === toId); if (!member) return fail('هاد المستخدم مش عضو مسجل');
     me.points -= prices[color]; syncPoints();
-    member.color = color; save('members', member);
+    member.color = color; member.colorUntil = Date.now() + 30*24*60*60*1000; save('members', member);
     const on = participants().find(x => x.id === toId);
     if (on) { on.color = color; io.to(on.socketId).emit('notify', `🎨 ${me.name} لوّن اسمك`); if (on.roomId) broadcastUsers(on.roomId); }
-    socket.emit('notify', 'تم تلوين اسم ' + member.name + ' ✅'); });
+    socket.emit('notify', 'تمت ترقية ' + member.name + ' لمدة شهر ✅'); });
   socket.on('buy-color', (c) => { if (!me || !me.memberId) return fail('لون الاسم للأعضاء المسجلين فقط');
     const prices = { vip: 5, green: 10, pink: 15, none: 0 }; if (!(c in prices)) return fail('لون غير معروف');
     if (me.points < prices[c]) return fail(`عملاتك لا تكفي، هاد اللون بده ${prices[c]} 🪙`);
     me.points -= prices[c]; me.color = c === 'none' ? '' : c;
-    const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; save('members', m); }
-    socket.emit('points', me.points); socket.emit('notify', 'تم تغيير لون اسمك ✅'); if (me.roomId) broadcastUsers(me.roomId); });
+    const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; m.colorUntil = me.color ? Date.now() + 30*24*60*60*1000 : 0; save('members', m); }
+    socket.emit('points', me.points); socket.emit('notify', me.color ? 'تمت ترقيتك لمدة شهر ✅' : 'تم إلغاء الترقية'); if (me.roomId) broadcastUsers(me.roomId); });
   socket.on('logout', () => { if (me) { for (const m of [...db.messages]) if (m.fromId === me.id) remove('messages', m.id);
       for (const m of [...db.private_messages]) if (m.fromId === me.id || m.toId === me.id) remove('private_messages', m.id);
       io.emit('user-left-clean', me.id); }
