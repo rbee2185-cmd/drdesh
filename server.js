@@ -431,7 +431,7 @@ io.on('connection', (socket) => {
     cur.announcement = String(s.announcement ?? cur.announcement).slice(0, 300);
     cur.rules = String(s.rules ?? cur.rules).slice(0, 1000);
     if (s.styleColor !== undefined) cur.styleColor = /^#[0-9a-fA-F]{6}$/.test(s.styleColor) ? s.styleColor : '';
-    ['maintenance','ticker','badWords','guestNoPrivate','guestNoImages','quietMode','linkBlock','pinnedMsg','fakeCount','entryMode','lockRegister','mutedRooms'].forEach(k=>{if(s[k]!==undefined)cur[k]=typeof s[k]==='string'?String(s[k]).slice(0,500):(typeof s[k]==='number'?s[k]:!!s[k])});
+    ['maintenance','ticker','badWords','guestNoPrivate','guestNoImages','quietMode','linkBlock','pinnedMsg','fakeCount','entryMode','lockRegister','mutedRooms','fakeRooms'].forEach(k=>{if(s[k]!==undefined)cur[k]=typeof s[k]==='string'?String(s[k]).slice(0,500):(typeof s[k]==='number'?s[k]:!!s[k])});
     if (s.features && typeof s.features==='object') cur.features={camera:!!s.features.camera,live:!!s.features.live,mic:!!s.features.mic,images:!!s.features.images,calls:!!s.features.calls};
     if (s.radioUrl !== undefined) cur.radioUrl = /^https:\/\//.test(s.radioUrl) ? String(s.radioUrl).slice(0,300) : '';
     save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');
