@@ -264,6 +264,15 @@ io.on('connection', (socket) => {
     if (!/^data:image\/(png|jpe?g|gif|webp);base64,/.test(dataUrl || '') || dataUrl.length > 4 * 1024 * 1024) return fail('صورة غير صالحة أو كبيرة (الحد 3MB تقريبًا)');
     privateMsg(toId, { kind: 'image', dataUrl, text: String(caption || '').slice(0, 200) });
   });
+
+  socket.on('public-voice', ({ dataUrl, duration }) => {
+    if (!me?.roomId) return; if (!rateOk('voc:'+me.id, 5, 10*1000)) return fail('على مهلك');
+    if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
+    if (!/^data:audio\//.test(dataUrl || '') || dataUrl.length > 6*1024*1024) return fail('تسجيل غير صالح أو كبير');
+    const msg = { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text: '', voice: dataUrl, duration: Math.min(120, +duration || 0), at: now() };
+    io.to(me.roomId).emit('message', msg); add('messages', msg);
+    if (db.messages.length > 5000) remove('messages', db.messages[0].id);
+  });
   socket.on('private-voice', ({ toId, dataUrl, duration }) => {
     if (!/^data:audio\//.test(dataUrl || '') || dataUrl.length > 6 * 1024 * 1024) return fail('تسجيل غير صالح أو طويل');
     privateMsg(toId, { kind: 'audio', dataUrl, duration: Math.min(120, Math.round(duration || 0)) });

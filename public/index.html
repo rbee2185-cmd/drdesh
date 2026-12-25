@@ -511,7 +511,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
         <select id="fontSize" title="حجم الخط" style="width:58px;flex:none"><option value="16" selected>16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option></select><span style="position:relative;display:inline-block;width:28px;height:28px"><span style="font-size:22px;color:#0284c7">✿</span><input type="color" id="fontColor" value="#17303f" title="لون الخط" style="position:absolute;inset:0;opacity:0;width:28px;height:28px;cursor:pointer"></span>
         <button class="small" onclick="toggleEmoji()" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;padding:0">☺</button>
         <button class="small" onclick="document.getElementById('pubImg').click()" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-        <button class="small" onclick="toast('تسجيل الصوت بالعام قريباً')" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0">🎙️</button>
+        <button class="small" id="pubRecBtn" onclick="togglePubRec()" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0">🎙️</button>
       </div>
       <div id="bottomNav">
   <button onclick="roomsBtn()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><br><small>الغرف</small></button>
@@ -766,7 +766,7 @@ function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emi
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
 function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
-  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px">${m.image?'<br><img src="'+m.image+'" style="max-width:260px;max-height:260px;border-radius:12px;cursor:pointer" onclick="window.open(this.src)">':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
+  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px">${m.voice?'<br><audio controls src="'+m.voice+'" style="max-width:260px"></audio>':m.image?'<br><img src="'+m.image+'" style="max-width:260px;max-height:260px;border-radius:12px;cursor:pointer" onclick="openLightbox(this.src)">':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
 socket.on('admin-notice',t=>{const d=document.createElement('div');d.className='msg';d.style.cssText='background:#fde8e8;color:#b00020;font-weight:800;text-align:center;border:1px solid #f3b3b3';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
@@ -782,7 +782,7 @@ function openPm(u){unreadPm=0;const b=$('pmBadge');if(b)b.style.display='none';p
 socket.on('private-history',d=>{if(pmTarget&&d.toId===pmTarget.id){$('pmMsgs').innerHTML='';d.items.forEach(addPm)}});
 function addPm(m){if(!pmTarget||(m.fromId!==pmTarget.id&&m.toId!==pmTarget.id))return;
   const d=document.createElement('div');d.className='pm'+(m.fromId===me.id?' me':'');
-  if(m.kind==='image')d.innerHTML=`<img src="${m.dataUrl}" onclick="window.open(this.src)"><div>${esc(m.text||'')}</div>`;
+  if(m.kind==='image')d.innerHTML=`<img src="${m.dataUrl}" onclick="openLightbox(this.src)"><div>${esc(m.text||'')}</div>`;
   else if(m.kind==='audio')d.innerHTML=`🎙️ <audio controls src="${m.dataUrl}"></audio> <small>${m.duration||''} ث</small>`;
   else d.textContent=m.text;
   $('pmMsgs').appendChild(d);$('pmMsgs').scrollTop=$('pmMsgs').scrollHeight}
@@ -791,7 +791,7 @@ socket.on('private',m=>{if(window.pmClosed&&m.fromId!==me.id)return;addPm(m);if(
 function sendPm(){const t=$('pmInput').value.trim();if(!t||!pmTarget)return;socket.emit('private-text',{toId:pmTarget.id,text:t});$('pmInput').value=''}
 function sendImage(inp){const f=inp.files[0];if(!f||!pmTarget)return;
   if(f.size>3*1024*1024)return toast('الصورة أكبر من 3MB');
-  const r=new FileReader();r.onload=()=>socket.emit('private-image',{toId:pmTarget.id,dataUrl:r.result,caption:prompt('تعليق على الصورة (اختياري):')||''});r.readAsDataURL(f);inp.value=''}
+  const r=new FileReader();r.onload=()=>socket.emit('private-image',{toId:pmTarget.id,dataUrl:r.result,caption:''});r.readAsDataURL(f);inp.value=''}
 let recorder=null,recChunks=[],recStart=0;
 async function toggleRec(){
   if(recorder&&recorder.state==='recording'){recorder.stop();return}
@@ -1024,5 +1024,18 @@ try{const v=JSON.parse(localStorage.getItem('qaadtnaSettings')||'{}');const d={c
 <style>body.hideWelcome .sys[data-sys="join"]{display:none!important}body.hideLeave .sys[data-sys="leave"]{display:none!important}</style>
 <input type="file" id="pubImg" accept="image/*" style="display:none" onchange="sendPubImage(this)">
 <script>function sendPubImage(inp){const f=inp.files[0];if(!f)return;if(f.size>3*1024*1024)return toast('الصورة أكبر من 3MB');const r=new FileReader();r.onload=()=>socket.emit('public-image',{dataUrl:r.result});r.readAsDataURL(f);inp.value=''}</script>
+<div id="lightbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;align-items:center;justify-content:center" onclick="this.style.display='none'">
+<button style="position:absolute;top:16px;inset-inline-end:16px;background:#fff;color:#111;border-radius:50%;width:42px;height:42px;font-size:20px">✕</button>
+<img id="lightboxImg" style="max-width:94vw;max-height:90dvh;border-radius:14px"></div>
+<script>
+function openLightbox(src){document.getElementById('lightboxImg').src=src;document.getElementById('lightbox').style.display='flex'}
+let pubRecorder=null,pubChunks=[],pubStart=0;
+async function togglePubRec(){const btn=document.getElementById('pubRecBtn');
+ if(pubRecorder&&pubRecorder.state==='recording'){pubRecorder.stop();return}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});pubChunks=[];pubStart=Date.now();
+ pubRecorder=new MediaRecorder(stream);pubRecorder.ondataavailable=e=>pubChunks.push(e.data);
+ pubRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());btn.style.background='#0284c7';const blob=new Blob(pubChunks,{type:pubRecorder.mimeType});const dur=Math.round((Date.now()-pubStart)/1000);const r=new FileReader();r.onload=()=>socket.emit('public-voice',{dataUrl:r.result,duration:dur});r.readAsDataURL(blob)};
+ pubRecorder.start();btn.style.background='#dc2626';toast('عم تسجل... اكبس مرة ثانية للإرسال')}catch(e){toast('ما قدرت أوصل للمايك')}}
+</script>
 </body>
 </html>
