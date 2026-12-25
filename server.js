@@ -6,6 +6,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { Server } = require('socket.io');
 
+process.on('uncaughtException', e => console.error('uncaught', e));
+process.on('unhandledRejection', e => console.error('unhandled', e));
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 8 * 1024 * 1024, pingInterval: 25000, pingTimeout: 300000 });
@@ -193,7 +195,7 @@ io.on('connection', (socket) => {
     for (const r of db.rooms) broadcastUsers(r.id); broadcastRooms(); });
   socket.on('rocket', (text) => { if (!me || me.role !== 'manager') return fail('الرسالة الصاروخية للمدير العام فقط');
     text = String(text || '').slice(0, 300); if (!text) return;
-    io.emit('rocket', { from: me.name, text }); log('rocket', text); });
+    io.emit('rocket', { from: me.name, text }); logAdmin(me, 'رسالة صاروخية', text); });
   socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
@@ -342,11 +344,11 @@ io.on('connection', (socket) => {
       const old = member.name; member.name = newName; save('members', member);
       const on = participants().find(x => x.id === targetId);
       if (on) { on.name = newName; io.to(on.socketId).emit('notify', 'غيّرت الإدارة اسمك إلى ' + newName); if (on.roomId) broadcastUsers(on.roomId); }
-      log('rename', old + ' -> ' + newName); refreshAdmin(); return; }
+      logAdmin(me, 'تغيير اسم', old + ' -> ' + newName); refreshAdmin(); return; }
     if (action === 'color') { const member = db.members.find(x => x.id === targetId); if (!member) return fail('عضو غير موجود');
       member.color = ['green','vip','pink',''].includes(role) ? role : ''; save('members', member);
       const on = participants().find(x => x.id === targetId); if (on) { on.color = member.color; if (on.roomId) broadcastUsers(on.roomId); }
-      log('color', member.name); refreshAdmin(); return; }
+      logAdmin(me, 'تلوين اسم', member.name); refreshAdmin(); return; }
     if (action === 'coins') {
       if (!needRole('admin') || !member) return fail('شحن العملات لصلاحية إداري فأعلى وللأعضاء المسجلين');
       const amt = Math.max(-100000, Math.min(100000, parseInt(amount) || 0));
