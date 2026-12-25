@@ -121,14 +121,14 @@ io.on('connection', (socket) => {
     broadcastRooms(); });
   socket.on('hello', () => socket.emit('hello', { settings: db.site_settings[0], rooms: roomsPayload(), managerExists: db.members.some(m => m.role === 'manager') }));
 
-  socket.on('join-guest', ({ name, gender }) => { if(db.site_settings[0].maintenance) return fail('الموقع تحت الصيانة حاليًا، ارجع بعد شوي');
+  socket.on('join-guest', ({ name, gender }) => { if(db.site_settings[0].entryMode==='members') return fail('الدخول للأعضاء فقط حاليًا'); if(db.site_settings[0].maintenance) return fail('الموقع تحت الصيانة حاليًا، ارجع بعد شوي');
     name = cleanName(name); if (!name) return fail('اكتب اسمًا مستعارًا');
     if (isBanned(name, ip)) return fail('هذا الاسم أو العنوان محظور من الإدارة');
     if (participants().some(p => p.name === name)) return fail('الاسم مستخدم الآن، اختر اسمًا آخر');
     enter({ id: uid(), name, gender: gender || '', role: 'guest', points: 100, roomId: null, status: '', avatar: '' });
   });
 
-  socket.on('register', ({ name, password, gender }) => { if (!rateOk('reg:'+ip, 5, 10*60*1000)) return fail('محاولات كثيرة، استنى شوي');
+  socket.on('register', ({ name, password, gender }) => { if(db.site_settings[0].lockRegister) return fail('التسجيل مقفل مؤقتًا'); if(db.site_settings[0].entryMode==='guests') return fail('الدخول للزوار فقط حاليًا'); if (!rateOk('reg:'+ip, 5, 10*60*1000)) return fail('محاولات كثيرة، استنى شوي');
     name = cleanName(name);
     if (!name || !password || password.length < 6) return fail('الاسم وكلمة سر من 6 أحرف على الأقل');
     if (db.members.some(m => m.name === name)) return fail('الاسم مسجل مسبقًا، سجّل دخولك');
@@ -209,6 +209,7 @@ io.on('connection', (socket) => {
     if (!me?.roomId) return; if (!rateOk('msg:'+me.id, 20, 10*1000)) return fail('على مهلك، رسائل كثيرة بسرعة');
     if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
     text = String(text || '').trim().slice(0, 1000); if (!text) return;
+    if ((db.site_settings[0].mutedRooms||'').split(',').includes(me.roomId) && !['admin','manager','moderator'].includes(me.role)) return fail('هذه الغرفة مسكوتة من الإدارة');
     if (db.site_settings[0].quietMode && !['admin','manager','moderator'].includes(me.role)) return fail('الوضع الهادئ مفعّل، العام موقوف مؤقتًا');
     if (db.site_settings[0].linkBlock && ['guest','member'].includes(me.role) && /https?:\/\/|www\./i.test(text)) return fail('نشر الروابط ممنوع');
     const msg = { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', size: Math.min(29, Math.max(16, +size || 16)), at: now() };
@@ -344,6 +345,13 @@ io.on('connection', (socket) => {
   socket.on('admin-resetpw', ({ name, password }) => { if (!needRole('manager')) return fail('للمدير العام فقط');
     const m=db.members.find(x=>x.name===name); if(!m||!password||String(password).length<4) return fail('عضو أو كلمة سر غير صالحة');
     m.salt=crypto.randomBytes(16).toString('hex'); m.passHash=hash(String(password),m.salt); save('members',m); logAdmin(me,'إعادة تعيين كلمة سر',name); socket.emit('notify','تم تغيير كلمة سر '+name); });
+
+  socket.on('admin-move', ({ name, roomId }) => { if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
+    const p=participants().find(x=>x.name===name); const room=db.rooms.find(r=>r.id===roomId);
+    if(!p||!room) return fail('مستخدم أو غرفة غير موجودة');
+    const s=io.sockets.sockets.get(p.socketId); if(p.roomId){s?.leave(p.roomId); broadcastUsers(p.roomId)}
+    p.roomId=roomId; s?.join(roomId); io.to(p.socketId).emit('room-joined',{room:{id:room.id,name:room.name,voice:!!room.voice},messages:db.messages.filter(m=>m.roomId===roomId).slice(-100)});
+    io.to(p.socketId).emit('notify','تم نقلك إلى غرفة '+room.name); broadcastUsers(roomId); logAdmin(me,'نقل مستخدم',name+' → '+room.name); socket.emit('admin-refresh'); });
   socket.on('admin-data', () => {
     if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
     socket.emit('admin-data', {
@@ -418,7 +426,7 @@ io.on('connection', (socket) => {
     cur.announcement = String(s.announcement ?? cur.announcement).slice(0, 300);
     cur.rules = String(s.rules ?? cur.rules).slice(0, 1000);
     if (s.styleColor !== undefined) cur.styleColor = /^#[0-9a-fA-F]{6}$/.test(s.styleColor) ? s.styleColor : '';
-    ['maintenance','ticker','badWords','guestNoPrivate','guestNoImages','quietMode','linkBlock','pinnedMsg'].forEach(k=>{if(s[k]!==undefined)cur[k]=typeof s[k]==='string'?String(s[k]).slice(0,500):!!s[k]});
+    ['maintenance','ticker','badWords','guestNoPrivate','guestNoImages','quietMode','linkBlock','pinnedMsg','fakeCount','entryMode','lockRegister','mutedRooms'].forEach(k=>{if(s[k]!==undefined)cur[k]=typeof s[k]==='string'?String(s[k]).slice(0,500):(typeof s[k]==='number'?s[k]:!!s[k])});
     if (s.features && typeof s.features==='object') cur.features={camera:!!s.features.camera,live:!!s.features.live,mic:!!s.features.mic,images:!!s.features.images,calls:!!s.features.calls};
     if (s.radioUrl !== undefined) cur.radioUrl = /^https:\/\//.test(s.radioUrl) ? String(s.radioUrl).slice(0,300) : '';
     save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');

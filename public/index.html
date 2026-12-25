@@ -727,7 +727,7 @@ function radioToggle(){const a=$('radioAudio');const v=$('radioStation').value;i
   if(a.paused){a.src=(v==='custom'?radioCustom:v)+((v.includes('?')?'&':'?')+'t='+Date.now());a.load();a.volume=1;
     a.play().then(()=>$('radioBtn').textContent='⏸️').catch(()=>toast('المحطة ما اشتغلت، جرّب غيرها'))}
   else{a.pause();a.removeAttribute('src');a.load();$('radioBtn').textContent='▶️'}}
-function applySettings(s){window._ticker=s.ticker||'';window._pinned=s.pinnedMsg||'';radioCustom=s.radioUrl||'';if(s.styleColor)document.documentElement.style.setProperty('--primary2',s.styleColor);if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات قعدتنا');document.title=s.siteName||'شات قعدتنا';
+function applySettings(s){window._ticker=s.ticker||'';window._pinned=s.pinnedMsg||'';window._fake=+s.fakeCount||0;radioCustom=s.radioUrl||'';if(s.styleColor)document.documentElement.style.setProperty('--primary2',s.styleColor);if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات قعدتنا');document.title=s.siteName||'شات قعدتنا';
   $('announce').style.display=s.announcement?'block':'none';$('announce').textContent=s.announcement||''}
 socket.on('hello',d=>{rooms=d.rooms;applySettings(d.settings);
   $('entryHint').textContent=d.managerExists?'':'تنبيه للمالك: لم يُنشأ المدير العام بعد — افتح «دخول مدير» وأنشئ حسابك أولًا قبل مشاركة الموقع.'});
@@ -763,7 +763,7 @@ socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.
 function leaveRoom(){socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
 socket.on('users',u=>{users=u;renderUsers()});
 const badge=r=>r==='manager'?' <svg width="26" height="22" viewBox="0 0 24 24" fill="#000" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 10h-15z"/></svg><span class="rank rank-super">SUPER</span>':r==='admin'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span class="rank rank-admin">ADMIN</span>':r==='moderator'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span class="rank rank-mod">MOD</span>':'';
-function renderUsers(){const oc=document.getElementById('onlineCount');if(oc)oc.textContent='متصل الان '+users.length;const q=($('userSearch')?.value||'').trim();
+function renderUsers(){const oc=document.getElementById('onlineCount');if(oc)oc.textContent='متصل الان '+(users.length+(window._fake||0));const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
   `<div class="user" onclick="${u.id===me.id?'openProfile()':`userMenu('${u.id}',event)`}"><span class="gender" style="font-size:12px">${u.gender==='ذكر'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>':u.gender==='أنثى'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M12 12v9M8 21h8M9 16h6"/></svg>':''}</span><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
    <div><b class="role-${u.role} ${u.role==='member'&&u.color?'name-'+u.color:''}" >${esc(u.name)}${badge(u.role)}${u.muted?'<span title="مكتوم"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></span>':''}</b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
@@ -960,7 +960,18 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
    <label style="display:flex;justify-content:space-between">منع الروابط عن الزوار والأعضاء <input type="checkbox" id="cLinks" ${d.settings.linkBlock?'checked':''}></label>
    <label>رسالة مثبتة أعلى العام<input id="cPin" value="${esc(d.settings.pinnedMsg||'')}"></label>
    <button onclick="socket.emit('admin-settings',{quietMode:document.getElementById('cQuiet').checked,linkBlock:document.getElementById('cLinks').checked,pinnedMsg:document.getElementById('cPin').value})">حفظ التحكم</button></div>
-   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>أدوات سريعة</b>
+   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>المتواجدون والدخول</b>
+<label>تضخيم عدد المتواجدين (+ رقم)<input id="cFake" type="number" value="${d.settings.fakeCount||0}"></label>
+<label>وضع الدخول<select id="cEntry"><option value="both" ${d.settings.entryMode==='both'?'selected':''}>زوار وأعضاء</option><option value="guests" ${d.settings.entryMode==='guests'?'selected':''}>الضيوف فقط</option><option value="members" ${d.settings.entryMode==='members'?'selected':''}>الأعضاء فقط</option></select></label>
+<label style="display:flex;justify-content:space-between">قفل التسجيل مؤقتًا <input type="checkbox" id="cLockReg" ${d.settings.lockRegister?'checked':''}></label>
+<button onclick="socket.emit('admin-settings',{fakeCount:+document.getElementById('cFake').value,entryMode:document.getElementById('cEntry').value,lockRegister:document.getElementById('cLockReg').checked})">حفظ</button></div>
+<div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>نقل مستخدم وإسكات غرفة</b>
+<input id="mvName" placeholder="اسم المستخدم"><select id="mvRoom">${d.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
+<button onclick="socket.emit('admin-move',{name:document.getElementById('mvName').value,roomId:document.getElementById('mvRoom').value})">نقل المستخدم</button>
+<select id="muteRoomSel">${d.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
+<div style="display:flex;gap:8px"><button onclick="socket.emit('admin-settings',{mutedRooms:document.getElementById('muteRoomSel').value})">إسكات الغرفة</button>
+<button onclick="socket.emit('admin-settings',{mutedRooms:''})">فك إسكات الكل</button></div></div>
+<div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>أدوات سريعة</b>
    <button onclick="socket.emit('admin-contest',{coins:50})">سحب جوائز</button>
    <button onclick="if(confirm('مسح رسائل العام؟'))socket.emit('admin-clear',{})">مسح رسائل العام</button>
    <button onclick="socket.emit('admin-backup')">نسخة احتياطية</button></div></div>`;
