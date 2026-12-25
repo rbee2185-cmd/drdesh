@@ -251,6 +251,15 @@ io.on('connection', (socket) => {
     io.to(to.socketId).emit('notify', `رسالة خاصة من ${me.name}`);
   }
   socket.on('private-text', ({ toId, text }) => { if (me && !rateOk('pm:'+me.id, 20, 10*1000)) return fail('على مهلك'); text = String(text || '').trim().slice(0, 1000); if (text) privateMsg(toId, { kind: 'text', text }); });
+
+  socket.on('public-image', ({ dataUrl }) => {
+    if (!me?.roomId) return; if (!rateOk('img:'+me.id, 5, 10*1000)) return fail('على مهلك، صور كثيرة بسرعة');
+    if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
+    if (!/^data:image\/(png|jpe?g|gif|webp);base64,/.test(dataUrl || '') || dataUrl.length > 4*1024*1024) return fail('صورة غير صالحة أو كبيرة');
+    const msg = { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text: '', image: dataUrl, at: now() };
+    io.to(me.roomId).emit('message', msg); add('messages', msg);
+    if (db.messages.length > 5000) remove('messages', db.messages[0].id);
+  });
   socket.on('private-image', ({ toId, dataUrl, caption }) => {
     if (!/^data:image\/(png|jpe?g|gif|webp);base64,/.test(dataUrl || '') || dataUrl.length > 4 * 1024 * 1024) return fail('صورة غير صالحة أو كبيرة (الحد 3MB تقريبًا)');
     privateMsg(toId, { kind: 'image', dataUrl, text: String(caption || '').slice(0, 200) });
