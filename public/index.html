@@ -435,6 +435,12 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 #userList .user b{font-size:19px}
 #userList .gender{order:3;margin-inline-start:auto}
 #userSearch{background:#eef2f7;border:0;border-radius:10px;padding:12px}
+</style><style>
+#usersArrow{display:block!important;position:fixed;top:52px;inset-inline-end:10px;z-index:120;width:auto;height:auto}
+#userList .user b{font-size:16px!important}
+#userList .gender{order:0!important;margin-inline-start:0!important}
+#userList .av{width:44px;height:44px}
+#userList .av img{width:44px;height:44px}
 </style></head>
 <body>
 <header>
@@ -513,7 +519,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
           <button class="small warn" id="liveStopBtn" onclick="stopLive()" style="display:none">⏹️ إيقاف البث</button>
         </div></div>
       <div id="msgs"></div>
-      <button id="usersArrow" onclick="toggleUsers()">◀</button>
+      <button id="usersArrow" title="المتواجدون" onclick="toggleUsers()" style="background:#0284c7;border-radius:10px;padding:6px 10px"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5z"/><circle cx="4.5" cy="10" r="2.4"/><path d="M0 19c.3-2.8 2-4.3 4.5-4.3.7 0 1.4.1 2 .4C5.4 16 4.8 17.4 4.7 19z"/><circle cx="19.5" cy="10" r="2.4"/><path d="M24 19c-.3-2.8-2-4.3-4.5-4.3-.7 0-1.4.1-2 .4 1.1.9 1.7 2.3 1.8 4.3z"/></svg></button>
       <div id="composer">
         <button onclick="sendMsg()" style="background:#0284c7;color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px;padding:0;flex:none">⬆</button>
         <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
