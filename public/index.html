@@ -1135,9 +1135,9 @@ setInterval(function(){
 </div></div>
 <script>
 function setTab(t){['general','sounds','memory'].forEach(x=>{document.getElementById('set-'+x).style.display=x===t?'block':'none'});document.querySelectorAll('.setTab').forEach(b=>{const on=b.dataset.t===t;b.style.background=on?'#f97316':'#d7dee8';b.style.color=on?'#fff':'#f97316'})}
-function saveSettings(){const v={closePm:document.getElementById('setClosePm').checked,welcome:document.getElementById('setWelcome').checked,leave:document.getElementById('setLeave').checked,sounds:document.getElementById('setSounds').checked};localStorage.setItem('qaadtnaSettings',JSON.stringify(v));applySettings(v);toast('تم حفظ الإعدادات')}
-function applySettings(v){document.body.classList.toggle('hideWelcome',!v.welcome);document.body.classList.toggle('hideLeave',!v.leave);window.pmClosed=v.closePm;window.soundsOn=v.sounds}
-try{const v=JSON.parse(localStorage.getItem('qaadtnaSettings')||'{}');const d={closePm:false,welcome:true,leave:true,sounds:true,...v};document.getElementById('setClosePm').checked=d.closePm;document.getElementById('setWelcome').checked=d.welcome;document.getElementById('setLeave').checked=d.leave;document.getElementById('setSounds').checked=d.sounds;applySettings(d)}catch(e){}
+function saveSettings(){const v={closePm:document.getElementById('setClosePm').checked,welcome:document.getElementById('setWelcome').checked,leave:document.getElementById('setLeave').checked,sounds:document.getElementById('setSounds').checked};localStorage.setItem('qaadtnaSettings',JSON.stringify(v));applyLocalSettings(v);toast('تم حفظ الإعدادات')}
+function applyLocalSettings(v){document.body.classList.toggle('hideWelcome',!v.welcome);document.body.classList.toggle('hideLeave',!v.leave);window.pmClosed=v.closePm;window.soundsOn=v.sounds}
+try{const v=JSON.parse(localStorage.getItem('qaadtnaSettings')||'{}');const d={closePm:false,welcome:true,leave:true,sounds:true,...v};document.getElementById('setClosePm').checked=d.closePm;document.getElementById('setWelcome').checked=d.welcome;document.getElementById('setLeave').checked=d.leave;document.getElementById('setSounds').checked=d.sounds;applyLocalSettings(d)}catch(e){}
 </script>
 <style>body.hideWelcome .sys[data-sys="join"]{display:none!important}body.hideLeave .sys[data-sys="leave"]{display:none!important}</style>
 <input type="file" id="pubImg" accept="image/*" style="display:none" onchange="sendPubImage(this)">
