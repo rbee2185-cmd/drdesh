@@ -815,7 +815,7 @@ function renderRooms(){const q=($('roomSearch')?.value||'').trim();
   $('rooms').innerHTML=rooms.filter(r=>!q||r.name.includes(q)).map(r=>
   `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':flagImg(r.name)}</div>
    <div><b>${esc(r.name)}</b><small>${esc(r.desc||'')}</small></div>
-   <div class="occ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5 6.5-5s6.5 1.5 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7"/></svg> ${r.online}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
+   <div class="occ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5 6.5-5s6.5 1.5 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7"/></svg> ${r.online+(window._fake||0)}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
 function joinRoom(id){lastRoom=id;socket.emit('join-room',id)}
 socket.on('room-password',d=>{const pw=prompt('🔑 هذه الغرفة محمية بكلمة سر:');if(pw)socket.emit('join-room',{roomId:d.roomId,password:pw})});
 socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.display='flex';
