@@ -720,7 +720,7 @@ function enter(){const name=$('name').value.trim(),password=$('password').value,
   else if(mode==='manager')socket.emit('setup-manager',{name,password});
   else socket.emit('login',{name,password})}
 socket.on('entered',d=>{me=d.me;if(d.token)sessionStorage.setItem('drdeshToken',d.token);rooms=d.rooms;applySettings(d.settings);
-  $('entry').style.display='none';$('lobby').style.display='block';$('logoutBtn').style.display='inline-block';
+  $('entry').style.display='none';if(!lastRoom)$('lobby').style.display='block';else $('lobby').style.display='none';$('logoutBtn').style.display='inline-block';
   $('adminBtn').style.display=['moderator','admin','manager'].includes(me.role)?'inline-block':'none';
   $('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${me.points}`;renderRooms();if(location.pathname==='/admin'&&['moderator','admin','manager'].includes(me.role)){document.body.classList.add('adminPage');openAdmin()}$('hiddenBtn').style.display=me.role==='manager'?'inline-block':'none'});
 socket.on('points',p=>{if(me){me.points=p;$('meInfo').textContent=`${me.name} (${me.roleAr}) · 🪙 ${p}`}});
