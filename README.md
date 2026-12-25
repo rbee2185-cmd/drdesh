@@ -16,7 +16,7 @@
      واكتب: Build Command = `npm install` و Start Command = `npm start` وخطة **Free**.
      ثم أنشئ قاعدة من **New + → Postgres** (Free) وانسخ رابطها الداخلي
      (Internal Database URL) وضعه في إعدادات الخدمة **Environment** باسم `DATABASE_URL`.
-6. انتظر حتى تظهر كلمة **Live**، ثم افتح الرابط: `https://drdesh.onrender.com`
+6. انتظر حتى تظهر كلمة **Live**، ثم افتح الرابط: `https://qaadtna.dpdns.org`
    (إن كان الاسم مأخوذًا سيقترح Render اسمًا قريبًا).
 7. **أهم خطوة:** افتح الموقع فورًا، واضغط تبويب **«دخول مدير»** وأنشئ حساب
    المدير العام الأول بكلمة سر قوية. بعد إنشاء أول مدير يُغلق هذا الإعداد تلقائيًا.

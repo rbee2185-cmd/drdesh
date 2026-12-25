@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://drdesh.onrender.com/sitemap.xml
+Sitemap: https://qaadtna.dpdns.org/sitemap.xml
