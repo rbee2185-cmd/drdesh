@@ -1215,8 +1215,10 @@ h.onmousedown=e=>{e.preventDefault();const sy=e.clientY,sx=e.clientX,sh=el.offse
 const mv=ev=>{if(mode==='w')el.style.width=Math.max(160,sw-(ev.clientX-sx))+'px';
 else{const nh=Math.max(40,sh-(ev.clientY-sy));el.style.height=nh+'px';
 if(el.id==='bottomNav'){const c=document.getElementById('composer');if(c)c.style.bottom=nh+'px'}}};
-const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up)};
+const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);try{localStorage.setItem('qaadtnaSize_'+el.id,mode==='w'?el.style.width:el.style.height)}catch(e){}};
 addEventListener('mousemove',mv);addEventListener('mouseup',up)}}
 setTimeout(()=>{const c=document.getElementById('composer'),n=document.getElementById('bottomNav'),u=document.querySelector('.users, #users, .usersPanel');
+[c,n].forEach(el=>{if(el){const v=localStorage.getItem('qaadtnaSize_'+el.id);if(v)el.style.height=v}});
+if(n&&c&&localStorage.getItem('qaadtnaSize_bottomNav'))c.style.bottom=localStorage.getItem('qaadtnaSize_bottomNav');
 if(c)drag(c,'h');if(n)drag(n,'h');if(u)drag(u,'w')},800)}</script></body>
 </html>
