@@ -963,9 +963,17 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     <div style="background:#fff;border-radius:14px;padding:14px"><b>التحكم بالمزايا</b>
 ${[['camera','الكاميرا'],['live','البث المباشر'],['mic','المايك الصوتي'],['images','إرسال الصور'],['calls','مكالمات الخاص']].map(([k,label])=>`<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #e5e7eb">${label} <input type="checkbox" id="feat-${k}" ${(!d.settings.features||d.settings.features[k]!==false)?'checked':''} style="width:48px;height:26px;accent-color:#0284c7"></label>`).join('')}
 <small>إطفاء أي ميزة بيغلقها عن الجميع فورًا بعد الحفظ</small></div>
-    <button onclick="socket.emit('toggle-bots')">🤖 تشغيل/إيقاف المستخدمين الوهميين</button>
+    <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>خصائص إضافية</b>
+<label style="display:flex;justify-content:space-between">وضع الصيانة <input type="checkbox" id="sMaint" ${d.settings.maintenance?'checked':''}></label>
+<label style="display:flex;justify-content:space-between">منع الزوار من الصور <input type="checkbox" id="sGuestImg" ${d.settings.guestNoImages?'checked':''}></label>
+<label>شريط إعلان متحرك<input id="sTicker" value="${esc(d.settings.ticker||'')}"></label>
+<label>كلمات ممنوعة (افصل بفاصلة)<textarea id="sBad" rows="2">${esc(d.settings.badWords||'')}</textarea></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="socket.emit('admin-contest',{coins:50})">🎉 سحب جوائز 50 عملة</button>
+<button onclick="if(confirm('مسح كل رسائل العام؟'))socket.emit('admin-clear',{})">🧹 مسح رسائل العام</button>
+<button onclick="socket.emit('admin-backup')">💾 نسخة احتياطية</button></div></div>
+<button onclick="socket.emit('toggle-bots')">🤖 تشغيل/إيقاف المستخدمين الوهميين</button>
     <div style="display:flex;gap:8px"><input id="rocketText" placeholder="🚀 رسالة صاروخية للجميع"><button class="warn" onclick="socket.emit('rocket',document.getElementById('rocketText').value)">إرسال صاروخي</button></div>
-    <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value,radioUrl:document.getElementById('sRadio').value,features:{camera:document.getElementById('feat-camera').checked,live:document.getElementById('feat-live').checked,mic:document.getElementById('feat-mic').checked,images:document.getElementById('feat-images').checked,calls:document.getElementById('feat-calls').checked},styleColor:document.getElementById('sStyle').value})">حفظ الإعدادات</button></div>`;
+    <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value,radioUrl:document.getElementById('sRadio').value,maintenance:document.getElementById('sMaint').checked,guestNoImages:document.getElementById('sGuestImg').checked,ticker:document.getElementById('sTicker').value,badWords:document.getElementById('sBad').value,features:{camera:document.getElementById('feat-camera').checked,live:document.getElementById('feat-live').checked,mic:document.getElementById('feat-mic').checked,images:document.getElementById('feat-images').checked,calls:document.getElementById('feat-calls').checked},styleColor:document.getElementById('sStyle').value})">حفظ الإعدادات</button></div>`;
   if(t==='log')b.innerHTML='<table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+
     d.log.map(l=>`<tr><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${new Date(l.at).toLocaleString('ar')}</td></tr>`).join('')+'</table>'}
 function adminRename(id,old){const n=prompt('الاسم الجديد:',old);if(n)socket.emit('admin-user',{action:'rename',targetId:id,role:n})}
@@ -1090,5 +1098,9 @@ setInterval(()=>{document.querySelectorAll('#adminModal .tabs button').forEach(b
 const vipBadge='<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px"><path fill="#0284c7" d="M12 1.7 14.5 4l3.3-.5 1 3.2 3 1.5-1.4 3 1.4 3-3 1.5-1 3.2-3.3-.5L12 21.1 9.5 18.4l-3.3.5-1-3.2-3-1.5 1.4-3-1.4-3 3-1.5 1-3.2 3.3.5z"/><path fill="#fff" d="m10.6 15.6-2.7-2.7 1.3-1.3 1.4 1.4 4.2-4.2 1.3 1.3z"/></svg>';
 const greenBadge='<svg width="19" height="17" viewBox="0 0 24 24" style="vertical-align:-2px"><path fill="#16a34a" stroke="#15803d" stroke-width="1.4" d="m3 8 4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z"/></svg>';
 setInterval(()=>{document.querySelectorAll('.name-vip,.name-green').forEach(el=>{if(el.dataset.badged)return;el.dataset.badged=1;el.insertAdjacentHTML('beforeend',el.classList.contains('name-vip')?vipBadge:greenBadge)})},600);
+</script><script>
+socket.on('clear-messages',()=>{const m=document.getElementById('msgs');if(m)m.innerHTML=''});
+socket.on('admin-backup',d=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='qaadtna-backup.json';a.click()});
+setInterval(()=>{const st=window._settings;},1000);
 </script></body>
 </html>

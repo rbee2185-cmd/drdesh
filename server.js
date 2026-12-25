@@ -109,7 +109,7 @@ io.on('connection', (socket) => {
     sessions.set(me.token, me);
     online.set(socket.id, me);
     socket.emit('entered', { me: publicUser(me), token: me.token, rooms: roomsPayload(), settings: db.site_settings[0], managerExists: db.members.some(m => m.role === 'manager') });
-    broadcastRooms();
+    broadcastRooms(); logAdmin(participant,'دخول الموقع',participant.role);
   }
   socket.on('resume', (token) => { const saved = sessions.get(String(token || ''));
     if (!saved) return socket.emit('resume-failed');
@@ -120,7 +120,7 @@ io.on('connection', (socket) => {
     broadcastRooms(); });
   socket.on('hello', () => socket.emit('hello', { settings: db.site_settings[0], rooms: roomsPayload(), managerExists: db.members.some(m => m.role === 'manager') }));
 
-  socket.on('join-guest', ({ name, gender }) => {
+  socket.on('join-guest', ({ name, gender }) => { if(db.site_settings[0].maintenance) return fail('الموقع تحت الصيانة حاليًا، ارجع بعد شوي');
     name = cleanName(name); if (!name) return fail('اكتب اسمًا مستعارًا');
     if (isBanned(name, ip)) return fail('هذا الاسم أو العنوان محظور من الإدارة');
     if (participants().some(p => p.name === name)) return fail('الاسم مستخدم الآن، اختر اسمًا آخر');
@@ -214,7 +214,7 @@ io.on('connection', (socket) => {
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
     me.points += 1; syncPoints();
     if (me.role === 'guest' || me.role === 'member') {
-      const bad = BAD_WORDS.find(w => text.includes(w));
+      const bw=(db.site_settings[0].badWords?String(db.site_settings[0].badWords).split(/[,،\n]/).map(x=>x.trim()).filter(Boolean):BAD_WORDS); const bad = bw.find(w => text.includes(w));
       if (bad) { me.muted = true; me.mutedUntil = Date.now() + 10 * 60000;
         io.to(me.roomId).emit('admin-notice', `🤖 روبوت المشرف كتم ${me.name} 10 دقائق بسبب كلمات مسيئة`);
         socket.emit('notify', '🤖 تم كتمك 10 دقائق من روبوت المشرف بسبب كلمات مسيئة');
@@ -260,7 +260,7 @@ io.on('connection', (socket) => {
     io.to(me.roomId).emit('message', msg); add('messages', msg);
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
   });
-  socket.on('private-image', ({ toId, dataUrl, caption }) => { const ft=db.site_settings[0].features||{}; if(ft.images===false||ft.camera===false) return fail('إرسال الصور مغلق من الإدارة');
+  socket.on('private-image', ({ toId, dataUrl, caption }) => { if(me?.role==='guest'&&db.site_settings[0].guestNoImages) return fail('إرسال الصور ممنوع للزوار'); const ft=db.site_settings[0].features||{}; if(ft.images===false||ft.camera===false) return fail('إرسال الصور مغلق من الإدارة');
     if (!/^data:image\/(png|jpe?g|gif|webp);base64,/.test(dataUrl || '') || dataUrl.length > 4 * 1024 * 1024) return fail('صورة غير صالحة أو كبيرة (الحد 3MB تقريبًا)');
     privateMsg(toId, { kind: 'image', dataUrl, text: String(caption || '').slice(0, 200) });
   });
@@ -306,7 +306,7 @@ io.on('connection', (socket) => {
     if (!me) return;
     const m = db.messages.find(x => x.id === messageId);
     add('reports', { id: uid(), by: me.name, about: m ? m.from : '', text: m ? m.text : '', reason: String(reason || '').slice(0, 200), status: 'open', at: now() });
-    socket.emit('notify', 'وصل بلاغك للإدارة، شكرًا');
+    socket.emit('notify', 'وصل بلاغك للإدارة، شكرًا'); participants().filter(p=>p.role==='manager').forEach(p=>io.to(p.socketId).emit('notify','🚨 بلاغ جديد وصل للإدارة'));
   });
 
   socket.on('profile', ({ status, avatar, name }) => {
@@ -320,6 +320,18 @@ io.on('connection', (socket) => {
   });
 
   // ---------- لوحة الإدارة (صلاحيات تُفرض هنا في الخادم) ----------
+
+  socket.on('admin-contest', ({ coins }) => { if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
+    const pool=participants().filter(p=>!String(p.id).startsWith('bot-')&&p.role!=='manager');
+    if(!pool.length) return fail('لا متواجدين للسحب');
+    const win=pool[Math.floor(Math.random()*pool.length)]; const c=Math.max(1,Math.min(1000,+coins||10));
+    win.points=(win.points||0)+c; io.emit('admin-notice',`🎉 فاز ${win.name} بالسحب وحصل على ${c} عملة`);
+    io.to(win.socketId).emit('notify',`🎉 مبروك! فزت بالسحب وحصلت على ${c} عملة`); logAdmin(me,'سحب جوائز',win.name); socket.emit('admin-refresh'); });
+  socket.on('admin-clear', ({ roomId }) => { if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
+    const before=db.messages.length; db.messages=db.messages.filter(m=>roomId&&m.roomId!==roomId);
+    io.emit('clear-messages',{roomId:roomId||null}); logAdmin(me,'مسح رسائل',String(before-db.messages.length)); socket.emit('admin-refresh'); });
+  socket.on('admin-backup', () => { if (!needRole('manager')) return fail('للمدير العام فقط');
+    socket.emit('admin-backup',{members:db.members.map(m=>({name:m.name,role:m.role,points:m.points})),rooms:db.rooms.map(r=>({name:r.name,desc:r.desc})),settings:db.site_settings[0],at:now()}); });
   socket.on('admin-data', () => {
     if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
     socket.emit('admin-data', {
@@ -394,6 +406,7 @@ io.on('connection', (socket) => {
     cur.announcement = String(s.announcement ?? cur.announcement).slice(0, 300);
     cur.rules = String(s.rules ?? cur.rules).slice(0, 1000);
     if (s.styleColor !== undefined) cur.styleColor = /^#[0-9a-fA-F]{6}$/.test(s.styleColor) ? s.styleColor : '';
+    ['maintenance','ticker','badWords','guestNoPrivate','guestNoImages'].forEach(k=>{if(s[k]!==undefined)cur[k]=typeof s[k]==='string'?String(s[k]).slice(0,500):!!s[k]});
     if (s.features && typeof s.features==='object') cur.features={camera:!!s.features.camera,live:!!s.features.live,mic:!!s.features.mic,images:!!s.features.images,calls:!!s.features.calls};
     if (s.radioUrl !== undefined) cur.radioUrl = /^https:\/\//.test(s.radioUrl) ? String(s.radioUrl).slice(0,300) : '';
     save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');
