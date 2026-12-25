@@ -97,6 +97,11 @@ const RESERVED = /^(admin|administrator|manager|super|mod|moderator|owner|system
 function cleanName(n) { const v = String(n || '').trim().replace(/^[!#@👑⭐🛡️]+/u, '').replace(/[\u200B-\u200F\uFEFF]/g, '').slice(0, 24); return RESERVED.test(v) ? '' : v; }
 
 // ---------- الاتصال اللحظي ----------
+
+setInterval(()=>{ participants().forEach(p=>{ if(p.muted&&p.mutedUntil&&p.mutedUntil<Date.now()){ p.muted=false; p.mutedUntil=0;
+  io.to(p.socketId).emit('notify','انتهى وقت الكتم، تقدر تكتب هلق');
+  if(p.roomId){ broadcastUsers(p.roomId); io.to(p.roomId).emit('admin-notice',`🔊 انتهى كتم ${p.name}`); } } }); },5000);
+
 io.on('connection', (socket) => {
   const ip = socket.handshake.headers['x-forwarded-for']?.split(',')[0]?.trim() || socket.handshake.address;
   let me = null;
