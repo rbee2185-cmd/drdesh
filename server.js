@@ -188,7 +188,7 @@ io.on('connection', (socket) => {
       for (const m of [...db.private_messages]) if (m.fromId === me.id || m.toId === me.id) remove('private_messages', m.id);
       io.emit('user-left-clean', me.id); }
     if (me?.token) sessions.delete(me.token); });
-  socket.on('voice-join', () => { if (!me?.roomId) return; me.onMic = true;
+  socket.on('voice-join', () => { if ((db.site_settings[0].features||{}).mic===false) return fail('المايك مغلق من الإدارة'); if (!me?.roomId) return; me.onMic = true;
     io.to(me.roomId).emit('voice-users', participants().filter(p => p.roomId === me.roomId && p.onMic).map(p => ({ id: p.id, name: p.name })));
     socket.to(me.roomId).emit('voice-peer', { id: me.id, name: me.name }); });
   socket.on('voice-leave', () => { if (!me) return; me.onMic = false;
@@ -252,7 +252,7 @@ io.on('connection', (socket) => {
   }
   socket.on('private-text', ({ toId, text }) => { if (me && !rateOk('pm:'+me.id, 20, 10*1000)) return fail('على مهلك'); text = String(text || '').trim().slice(0, 1000); if (text) privateMsg(toId, { kind: 'text', text }); });
 
-  socket.on('public-image', ({ dataUrl }) => {
+  socket.on('public-image', ({ dataUrl }) => { const ft=db.site_settings[0].features||{}; if(ft.images===false||ft.camera===false) return fail('إرسال الصور مغلق من الإدارة');
     if (!me?.roomId) return; if (!rateOk('img:'+me.id, 5, 10*1000)) return fail('على مهلك، صور كثيرة بسرعة');
     if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
     if (!/^data:image\/(png|jpe?g|gif|webp);base64,/.test(dataUrl || '') || dataUrl.length > 4*1024*1024) return fail('صورة غير صالحة أو كبيرة');
@@ -260,7 +260,7 @@ io.on('connection', (socket) => {
     io.to(me.roomId).emit('message', msg); add('messages', msg);
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
   });
-  socket.on('private-image', ({ toId, dataUrl, caption }) => {
+  socket.on('private-image', ({ toId, dataUrl, caption }) => { const ft=db.site_settings[0].features||{}; if(ft.images===false||ft.camera===false) return fail('إرسال الصور مغلق من الإدارة');
     if (!/^data:image\/(png|jpe?g|gif|webp);base64,/.test(dataUrl || '') || dataUrl.length > 4 * 1024 * 1024) return fail('صورة غير صالحة أو كبيرة (الحد 3MB تقريبًا)');
     privateMsg(toId, { kind: 'image', dataUrl, text: String(caption || '').slice(0, 200) });
   });
@@ -288,7 +288,7 @@ io.on('connection', (socket) => {
   });
 
   // ---------- مكالمات WebRTC (إشارة فقط، الصوت/الصورة بين المتصفحين) ----------
-  socket.on('call', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call', { ...d, fromId: me.id, from: me.name }); });
+  socket.on('call', (d) => { if ((db.site_settings[0].features||{}).calls===false) return fail('المكالمات مغلقة من الإدارة'); const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call', { ...d, fromId: me.id, from: me.name }); });
   socket.on('call-answer', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call-answer', { ...d, fromId: me.id }); });
   socket.on('call-ice', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call-ice', { ...d, fromId: me.id }); });
   socket.on('call-end', (d) => { const to = targetSocket(d.toId); if (to && me) { io.to(to.socketId).emit('call-end', { fromId: me.id }); privateMsg(d.toId, { kind: 'text', text: `📞 مكالمة ${d.video ? 'مرئية' : 'صوتية'} · ${d.duration || '0:00'}` }); } });
@@ -385,13 +385,14 @@ io.on('connection', (socket) => {
     cur.announcement = String(s.announcement ?? cur.announcement).slice(0, 300);
     cur.rules = String(s.rules ?? cur.rules).slice(0, 1000);
     if (s.styleColor !== undefined) cur.styleColor = /^#[0-9a-fA-F]{6}$/.test(s.styleColor) ? s.styleColor : '';
+    if (s.features && typeof s.features==='object') cur.features={camera:!!s.features.camera,live:!!s.features.live,mic:!!s.features.mic,images:!!s.features.images,calls:!!s.features.calls};
     if (s.radioUrl !== undefined) cur.radioUrl = /^https:\/\//.test(s.radioUrl) ? String(s.radioUrl).slice(0,300) : '';
     save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');
     io.emit('settings', cur); socket.emit('admin-refresh');
   });
 
   // ---------- البث المباشر في الغرف ----------
-  socket.on('live-start', () => { if (!me?.roomId) return; me.live = true; io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, live: true }); io.to(me.roomId).emit('system', `🔴 ${me.name} بدأ بثًا مباشرًا في الغرفة`); });
+  socket.on('live-start', () => { if ((db.site_settings[0].features||{}).live===false) return fail('البث المباشر مغلق من الإدارة'); if (!me?.roomId) return; me.live = true; io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, live: true }); io.to(me.roomId).emit('system', `🔴 ${me.name} بدأ بثًا مباشرًا في الغرفة`); });
   socket.on('live-stop', () => { if (!me?.roomId) return; me.live = false; io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, live: false }); });
   socket.on('live-watch', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-watch', { fromId: me.id, from: me.name }); });
   socket.on('live-offer', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-offer', { offer: d.offer, fromId: me.id, from: me.name }); });

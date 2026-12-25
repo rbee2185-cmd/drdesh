@@ -938,9 +938,12 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     <label>القوانين<textarea id="sRules" rows="4">${esc(d.settings.rules||'')}</textarea></label>
     <label>رابط محطة راديو الإدارة<input id="sRadio" placeholder="https://..." value="${esc(d.settings.radioUrl||'')}"></label>
     <label>لون ستايل الموقع<input type="color" id="sStyle" value="${esc(d.settings.styleColor||'#7b2d8b')}"></label>
+    <div style="background:#fff;border-radius:14px;padding:14px"><b>التحكم بالمزايا</b>
+${[['camera','الكاميرا'],['live','البث المباشر'],['mic','المايك الصوتي'],['images','إرسال الصور'],['calls','مكالمات الخاص']].map(([k,label])=>`<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #e5e7eb">${label} <input type="checkbox" id="feat-${k}" ${(!d.settings.features||d.settings.features[k]!==false)?'checked':''} style="width:48px;height:26px;accent-color:#0284c7"></label>`).join('')}
+<small>إطفاء أي ميزة بيغلقها عن الجميع فورًا بعد الحفظ</small></div>
     <button onclick="socket.emit('toggle-bots')">🤖 تشغيل/إيقاف المستخدمين الوهميين</button>
     <div style="display:flex;gap:8px"><input id="rocketText" placeholder="🚀 رسالة صاروخية للجميع"><button class="warn" onclick="socket.emit('rocket',document.getElementById('rocketText').value)">إرسال صاروخي</button></div>
-    <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value,radioUrl:document.getElementById('sRadio').value,styleColor:document.getElementById('sStyle').value})">حفظ الإعدادات</button></div>`;
+    <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value,radioUrl:document.getElementById('sRadio').value,features:{camera:document.getElementById('feat-camera').checked,live:document.getElementById('feat-live').checked,mic:document.getElementById('feat-mic').checked,images:document.getElementById('feat-images').checked,calls:document.getElementById('feat-calls').checked},styleColor:document.getElementById('sStyle').value})">حفظ الإعدادات</button></div>`;
   if(t==='log')b.innerHTML='<table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+
     d.log.map(l=>`<tr><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${new Date(l.at).toLocaleString('ar')}</td></tr>`).join('')+'</table>'}
 function adminRename(id,old){const n=prompt('الاسم الجديد:',old);if(n)socket.emit('admin-user',{action:'rename',targetId:id,role:n})}
