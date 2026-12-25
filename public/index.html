@@ -500,9 +500,9 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
         <button class="small" onclick="toast('تسجيل الصوت بالعام قريباً')" style="background:#0284c7;color:#fff;border-radius:50%;width:34px;height:34px;font-size:17px;padding:0">🎙️</button>
       </div>
       <div id="bottomNav">
-  <button onclick="roomsBtn()">🏠<br><small>الغرف</small></button>
-  <button onclick="openPmList()" style="position:relative">💬<span id="pmBadge" style="display:none;position:absolute;top:0;inset-inline-end:8px;background:red;color:#fff;border-radius:999px;padding:0 6px;font-size:12px"></span><br><small>الخاص</small></button>
-  <button onclick="openModal('menuModal')">👤<br><small>القائمة</small></button>
+  <button onclick="roomsBtn()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><br><small>الغرف</small></button>
+  <button onclick="openPmList()" style="position:relative"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg><span id="pmBadge" style="display:none;position:absolute;top:0;inset-inline-end:8px;background:red;color:#fff;border-radius:999px;padding:0 6px;font-size:12px"></span><br><small>الخاص</small></button>
+  <button onclick="openModal('menuModal')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><br><small>القائمة</small></button>
 </div>
 <div id="emojiBar" style="display:none;padding-top:8px;font-size:34px;line-height:1.5"></div>
     </div>
@@ -583,7 +583,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 <div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
 <button class="menuRow" onclick="closeModal('menuModal');openProfile()">🖼️ تغيير الصورة <span>›</span></button>
 <button class="menuRow" onclick="toast('قوائم الحظر عند الإدارة')">🚫 قوائم الحظر <span>›</span></button>
-<button class="menuRow" onclick="closeModal('menuModal');openModal('settingsModal')">⚙️ الإعدادات <span>›</span></button>
+<button class="menuRow" onclick="closeModal('menuModal');openModal('settingsModal')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg> الإعدادات <span>›</span></button>
 <button class="menuRow" onclick="toast('زر تحميل التطبيق فوق')">📱 تطبيق قعدتنا <span>›</span></button></div>
 <div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
 <button class="menuRow" onclick="toast('الشكاوى عبر بلاغ على المستخدم')">📋 قسم الشكاوي <span>›</span></button>
