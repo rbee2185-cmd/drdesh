@@ -168,7 +168,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('gift-color', ({ toId, color }) => { if (!me || !me.memberId) return fail('للأعضاء المسجلين فقط');
-    const prices = { green: 100, vip: 500, pink: 1000 }; if (!(color in prices)) return fail('لون غير معروف');
+    const prices = { vip: 5, green: 10, pink: 15 }; if (!(color in prices)) return fail('لون غير معروف');
     if (me.points < prices[color]) return fail(`عملاتك لا تكفي، هاد اللون بده ${prices[color]} 🪙`);
     const member = db.members.find(x => x.id === toId); if (!member) return fail('هاد المستخدم مش عضو مسجل');
     me.points -= prices[color]; syncPoints();
@@ -177,7 +177,7 @@ io.on('connection', (socket) => {
     if (on) { on.color = color; io.to(on.socketId).emit('notify', `🎨 ${me.name} لوّن اسمك`); if (on.roomId) broadcastUsers(on.roomId); }
     socket.emit('notify', 'تم تلوين اسم ' + member.name + ' ✅'); });
   socket.on('buy-color', (c) => { if (!me || !me.memberId) return fail('لون الاسم للأعضاء المسجلين فقط');
-    const prices = { green: 100, vip: 500, pink: 1000, none: 0 }; if (!(c in prices)) return fail('لون غير معروف');
+    const prices = { vip: 5, green: 10, pink: 15, none: 0 }; if (!(c in prices)) return fail('لون غير معروف');
     if (me.points < prices[c]) return fail(`عملاتك لا تكفي، هاد اللون بده ${prices[c]} 🪙`);
     me.points -= prices[c]; me.color = c === 'none' ? '' : c;
     const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; save('members', m); }

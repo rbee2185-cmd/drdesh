@@ -563,13 +563,16 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 </div></div>
 
 <!-- نافذة الخاص -->
-<div class="modal" id="colorModal"><div class="box" style="text-align:center"><h3>🎨 اختر لون الاسم</h3>
-  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0">
-    <button style="background:#1a9e1a;font-size:18px;padding:14px 20px" onclick="pickColor('green')">أخضر<br><small>100 🪙</small></button>
-    <button style="background:#1e88e5;font-size:18px;padding:14px 20px" onclick="pickColor('vip')">VIP أزرق<br><small>500 🪙</small></button>
-    <button style="background:#e91e9c;font-size:18px;padding:14px 20px" onclick="pickColor('pink')">وردي<br><small>1000 🪙</small></button>
-  </div>
-  <button class="ghost" style="color:var(--text)" onclick="closeModal('colorModal')">إلغاء</button></div></div>
+<div class="modal" id="colorModal"><div class="box" style="background:#eef2f7;max-width:760px">
+<h3 style="text-align:center">الترقية</h3>
+<p style="background:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:700">قم بترقية عضوية الحساب لتبرز من بين الحشود!</p>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+<div style="background:#fff;border-radius:16px;padding:14px;text-align:center"><b style="color:#1e88e5;font-size:22px">plus</b><div style="font-size:34px">⭐</div><b>5 🪙 / شهر</b><p>لون أزرق مميز واسم يظهر فوق الأعضاء</p><button onclick="pickColor('vip')">ترقية</button></div>
+<div style="background:#fff;border-radius:16px;padding:14px;text-align:center"><b style="color:#1a9e1a;font-size:22px">premium</b><div style="font-size:34px">👑</div><b>10 🪙 / شهر</b><p>لون أخضر وترتيب أعلى من بلس</p><button onclick="pickColor('green')">ترقية</button></div>
+<div style="background:#fff;border-radius:16px;padding:14px;text-align:center;border:2px solid #c4b5fd"><b style="color:#7c3aed;font-size:22px">vip</b><div style="font-size:34px">👑</div><b>15 🪙 / شهر</b><p>لون وردي وأعلى ترتيب بين الأعضاء</p><button onclick="pickColor('pink')">ترقية</button></div>
+</div>
+<button class="ghost" style="color:var(--text);margin-top:12px" onclick="closeModal('colorModal')">إلغاء</button>
+</div></div>
 <div class="modal" id="menuModal"><div class="box" style="background:#dbe4f0">
 <h3 style="text-align:center">القائمة الرئيسية</h3>
 <div style="background:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:900;margin-bottom:12px">رصيدك الحالي <span id="menuCoins" style="color:#0284c7">0</span> 🪙</div>
