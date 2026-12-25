@@ -717,16 +717,16 @@ function flagOf(name){const k=Object.keys(FLAGS).find(c=>name.includes(c));retur
 function flagImg(name){const k=Object.keys(CODES).find(c=>name.includes(c));return k?`<img src="https://flagcdn.com/w80/${CODES[k]}.png" alt="" style="width:38px;height:27px;object-fit:cover;border-radius:4px;box-shadow:0 1px 3px #0003">`:'💬'}
 function renderRooms(){const q=($('roomSearch')?.value||'').trim();
   $('rooms').innerHTML=rooms.filter(r=>!q||r.name.includes(q)).map(r=>
-  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'🔒':flagImg(r.name)}</div>
+  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':flagImg(r.name)}</div>
    <div><b>${esc(r.name)}</b><small>${esc(r.desc||'')}</small></div>
-   <div class="occ">${r.online}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
+   <div class="occ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5 6.5-5s6.5 1.5 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7"/></svg> ${r.online}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
 function joinRoom(id){lastRoom=id;socket.emit('join-room',id)}
 socket.on('room-password',d=>{const pw=prompt('🔑 هذه الغرفة محمية بكلمة سر:');if(pw)socket.emit('join-room',{roomId:d.roomId,password:pw})});
 socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.display='flex';
   $('roomTitle').textContent=flagOf(d.room.name)+' '+d.room.name;$('msgs').innerHTML='';d.messages.forEach(addMsg);scrollMsgs()});
 function leaveRoom(){socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
 socket.on('users',u=>{users=u;renderUsers()});
-const badge=r=>r==='manager'?' 👑<span class="rank rank-super">SUPER</span>':r==='admin'?' ⭐<span class="rank rank-admin">ADMIN</span>':r==='moderator'?' 🛡️<span class="rank rank-mod">MOD</span>':'';
+const badge=r=>r==='manager'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 10h-15z"/></svg><span class="rank rank-super">SUPER</span>':r==='admin'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span class="rank rank-admin">ADMIN</span>':r==='moderator'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span class="rank rank-mod">MOD</span>':'';
 function renderUsers(){const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
   `<div class="user" onclick="${u.id===me.id?'openProfile()':`userMenu('${u.id}',event)`}"><span class="gender" style="font-size:12px">${u.gender==='ذكر'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>':u.gender==='أنثى'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M12 12v9M8 21h8M9 16h6"/></svg>':''}</span><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
