@@ -924,5 +924,36 @@ ib.onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else{alert('م
 document.body.appendChild(ib);setInterval(()=>{ib.style.display=$('chatWrap').style.display==='none'?'block':'none'},500);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 </script>
-<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script><script>setInterval(()=>{const e=document.getElementById('entry');const b=document.getElementById('bubbles');if(b)b.style.display=e&&e.style.display!=='none'?'block':'none';if(e&&e.style.display==='none')document.body.style.setProperty('background','#f8fafc','important')},500)</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const n=document.getElementById('myName');if(n)n.textContent=me.name;const c=document.getElementById('myCoins');if(c)c.textContent=me.points;const a=document.getElementById('myAvatar');if(a)a.src=me.avatar||DEFAULT_AVATAR}},600)</script><script>setInterval(()=>{const r=document.getElementById('radioBar');['hiddenBtn','liveBtn'].forEach(id=>{const b=document.getElementById(id);if(r&&b&&b.parentElement!==r)r.appendChild(b)})},800)</script><script>function roomsBtn(){if(typeof me!=='undefined'&&me&&['admin','manager'].includes(me.role)){const l=document.getElementById('lobby');if(l){l.style.display=l.style.display==='none'?'block':'none';l.style.position='fixed';l.style.inset='60px 10px auto 10px';l.style.zIndex='120';l.style.background='#fff';l.style.borderRadius='16px';l.style.padding='12px';l.style.boxShadow='0 18px 50px #0003';l.style.maxHeight='70vh';l.style.overflow='auto'}}else leaveRoom()}</script><script>setInterval(()=>{const h=document.querySelector('header'),r=document.getElementById('roomHead'),c=document.getElementById('chatWrap'),n=document.getElementById('siteName');if(!h||!r||!c)return;const inRoom=c.style.display&&c.style.display!=='none';if(r.parentElement!==h){const anchor=n?n.parentElement:null;if(anchor&&anchor.parentElement===h)anchor.after(r);else h.prepend(r)}r.style.display=inRoom?'flex':'none'},400)</script></body>
+<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script><script>setInterval(()=>{const e=document.getElementById('entry');const b=document.getElementById('bubbles');if(b)b.style.display=e&&e.style.display!=='none'?'block':'none';if(e&&e.style.display==='none')document.body.style.setProperty('background','#f8fafc','important')},500)</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const n=document.getElementById('myName');if(n)n.textContent=me.name;const c=document.getElementById('myCoins');if(c)c.textContent=me.points;const a=document.getElementById('myAvatar');if(a)a.src=me.avatar||DEFAULT_AVATAR}},600)</script><script>setInterval(()=>{const r=document.getElementById('radioBar');['hiddenBtn','liveBtn'].forEach(id=>{const b=document.getElementById(id);if(r&&b&&b.parentElement!==r)r.appendChild(b)})},800)</script><script>function roomsBtn(){if(typeof me!=='undefined'&&me&&['admin','manager'].includes(me.role)){const l=document.getElementById('lobby');if(l){l.style.display=l.style.display==='none'?'block':'none';l.style.position='fixed';l.style.inset='60px 10px auto 10px';l.style.zIndex='120';l.style.background='#fff';l.style.borderRadius='16px';l.style.padding='12px';l.style.boxShadow='0 18px 50px #0003';l.style.maxHeight='70vh';l.style.overflow='auto'}}else leaveRoom()}</script><script>setInterval(()=>{const h=document.querySelector('header'),r=document.getElementById('roomHead'),c=document.getElementById('chatWrap'),n=document.getElementById('siteName');if(!h||!r||!c)return;const inRoom=c.style.display&&c.style.display!=='none';if(r.parentElement!==h){const anchor=n?n.parentElement:null;if(anchor&&anchor.parentElement===h)anchor.after(r);else h.prepend(r)}r.style.display=inRoom?'flex':'none'},400)</script><script>
+setInterval(function(){
+ var labels={radioBtn:'تشغيل أو إيقاف الراديو',tabGuest:'دخول كزائر',tabMember:'دخول كعضو',tabRegister:'إنشاء حساب',tabManager:'دخول المدير',micBtn:'المايك الصوتي',usersArrow:'إظهار أو إخفاء المتواجدين',recBtn:'تسجيل رسالة صوتية',radioStation:'اختيار محطة الراديو',guestToggle:'الدخول كزائر',name:'الاسم المستعار',gender:'الجنس',password:'كلمة السر',roomSearch:'ابحث عن غرفة',userSearch:'ابحث عن مستخدم',msgInput:'اكتب رسالتك هنا',fontColor:'لون الخط',pmImg:'إرسال صورة خاصة',pmInput:'رسالة خاصة',pName:'الاسم',pStatus:'نبذة عني',newRoom:'اسم غرفة جديدة',rocketText:'رسالة صاروخية',myAvatar:'صورتي الشخصية',pAvatar:'الصورة الشخصية'};
+ Object.keys(labels).forEach(function(id){var e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',labels[id]);if(e&&e.tagName==='IMG'&&!e.alt)e.alt=labels[id];});
+ document.querySelectorAll('button').forEach(function(b){
+  if(b.getAttribute('aria-label'))return;
+  var t=(b.textContent||'').trim(),oc=b.getAttribute('onclick')||'';
+  var l='';
+  if(oc.indexOf('leaveRoom')>-1)l='الخروج من الغرفة';
+  else if(oc.indexOf('toggleUsers')>-1)l='إظهار أو إخفاء المتواجدين';
+  else if(oc.indexOf('sendMsg')>-1)l='إرسال الرسالة';
+  else if(oc.indexOf('toggleEmoji')>-1)l='الرموز التعبيرية';
+  else if(oc.indexOf('إرسال الصور')>-1)l='إرسال صورة';
+  else if(oc.indexOf('تسجيل الصوت')>-1)l='تسجيل صوت';
+  else if(oc.indexOf('startCall(false)')>-1)l='مكالمة صوتية';
+  else if(oc.indexOf('startCall(true)')>-1)l='مكالمة فيديو';
+  else if(oc.indexOf('closeModal')>-1)l='إغلاق';
+  else if(oc.indexOf('pmImg')>-1)l='إرسال صورة خاصة';
+  else if(oc.indexOf('sendGift')>-1)l='إرسال هدية';
+  else if(oc.indexOf('sendPm')>-1)l='إرسال الرسالة الخاصة';
+  else if(t==='⬆️')l='نقل الغرفة لأعلى';
+  else if(t==='⬇️')l='نقل الغرفة لأسفل';
+  else if(t.length<=2)l='زر';
+  if(l)b.setAttribute('aria-label',l);
+ });
+ document.querySelectorAll('input,select,textarea').forEach(function(e){
+  if(!e.getAttribute('aria-label'))e.setAttribute('aria-label',e.placeholder||e.title||'حقل إدخال');
+ });
+ document.querySelectorAll('img').forEach(function(e){if(!e.alt)e.alt='صورة';});
+},800);
+</script>
+</body>
 </html>
