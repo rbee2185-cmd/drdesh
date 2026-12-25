@@ -1135,7 +1135,7 @@ if(window._ticker){if(!bar){bar=document.createElement('div');bar.id='tickerBar'
 else if(bar)bar.style.display='none'},800)</script><script>setInterval(()=>{let bar=document.getElementById('pinnedBar');const msgs=document.getElementById('msgs');
 if(window._pinned&&msgs){if(!bar){bar=document.createElement('div');bar.id='pinnedBar';bar.style.cssText='background:#fef9c3;border-bottom:1px solid #fde68a;padding:8px 12px;font-weight:700;text-align:center';msgs.before(bar)}bar.textContent='📌 '+window._pinned;bar.style.display='block'}
 else if(bar)bar.style.display='none'},800)</script><script>setInterval(()=>{const m=document.getElementById('menuModal');if(!m||document.getElementById('menuCloseTop'))return;
-const box=m.querySelector('.box');if(!box)return;const b=document.createElement('button');b.id='menuCloseTop';b.textContent='✕ إغلاق';
-b.style.cssText='position:sticky;top:0;z-index:5;display:block;width:100%;padding:12px;background:#dc2626;color:#fff;border-radius:12px;font-weight:900;margin-bottom:10px';
+const box=m.querySelector('.box');if(!box)return;const b=document.createElement('button');b.id='menuCloseTop';b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+b.style.cssText='position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;background:#dc2626;color:#fff;border-radius:50%;margin-bottom:10px';
 b.onclick=()=>closeModal('menuModal');box.prepend(b)},600)</script></body>
 </html>
