@@ -1164,5 +1164,14 @@ if(window._pinned&&msgs){if(!bar){bar=document.createElement('div');bar.id='pinn
 else if(bar)bar.style.display='none'},800)</script><script>setInterval(()=>{const m=document.getElementById('menuModal');if(!m||document.getElementById('menuCloseTop'))return;
 const box=m.querySelector('.box');if(!box)return;const b=document.createElement('button');b.id='menuCloseTop';b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 b.style.cssText='position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;background:#dc2626;color:#fff;border-radius:50%;margin-bottom:10px';
-b.onclick=()=>closeModal('menuModal');box.prepend(b)},600)</script><script>setInterval(()=>{if(innerWidth>760){document.querySelectorAll('div').forEach(d=>{if(d.children.length===3&&d.textContent.includes('الغرف')&&d.textContent.includes('الخاص')&&d.textContent.includes('القائمة')&&d.getBoundingClientRect().bottom>innerHeight-90)d.style.display='none'})}},800)</script></body>
+b.onclick=()=>closeModal('menuModal');box.prepend(b)},600)</script><script>setInterval(()=>{if(innerWidth>760){document.querySelectorAll('div').forEach(d=>{if(d.children.length===3&&d.textContent.includes('الغرف')&&d.textContent.includes('الخاص')&&d.textContent.includes('القائمة')&&d.getBoundingClientRect().bottom>innerHeight-90)d.style.display='none'})}},800)</script><script>
+const recBox=document.createElement('div');recBox.id='reconnectBox';
+recBox.style.cssText='display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:600;align-items:center;justify-content:center';
+recBox.innerHTML='<div style="background:#fff;border-radius:22px;padding:28px;text-align:center;box-shadow:0 20px 50px #0005"><div style="font-size:19px;font-weight:900;margin-bottom:16px">انقطع الاتصال</div><button id="reconnectBtn" style="background:#0284c7;color:#fff;border:0;border-radius:999px;padding:14px 34px;font-size:18px;font-weight:900">إعادة الاتصال</button></div>';
+document.body.appendChild(recBox);
+document.getElementById('reconnectBtn').onclick=()=>{recBox.style.display='none';if(!socket.connected)socket.connect();else{const t=sessionStorage.getItem('drdeshToken');if(t)socket.emit('resume',t)}};
+socket.on('disconnect',()=>{if(me)recBox.style.display='flex'});
+socket.on('connect',()=>{recBox.style.display='none'});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!socket.connected)recBox.style.display='flex'});
+</script></body>
 </html>
