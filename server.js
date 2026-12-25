@@ -111,8 +111,9 @@ io.on('connection', (socket) => {
     socket.emit('entered', { me: publicUser(me), token: me.token, rooms: roomsPayload(), settings: db.site_settings[0], managerExists: db.members.some(m => m.role === 'manager') });
     broadcastRooms(); logAdmin(participant,'دخول الموقع',participant.role);
   }
-  socket.on('resume', (token) => { const saved = sessions.get(String(token || ''));
+  socket.on('resume', (token) => { const adminOnly=String(token||'').endsWith('|admin'); const saved = sessions.get(String(token || '').replace('|admin',''));
     if (!saved) return socket.emit('resume-failed');
+    if (adminOnly) { me={...saved,socketId:socket.id,roomId:null}; socket.emit('entered',{me:publicUser(me),rooms:roomsPayload(),settings:db.site_settings[0]}); return; }
     const roomId = saved.roomId; enter(saved);
     if (roomId) { const room = db.rooms.find(r => r.id === roomId); if (room) { socket.join(roomId); me.roomId = roomId;
       socket.emit('room-joined', { room: { id: room.id, name: room.name, voice: !!room.voice }, messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
