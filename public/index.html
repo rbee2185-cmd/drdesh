@@ -426,6 +426,15 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 #guestToggle:after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px #0004}
 #guestToggle:checked:after{transform:translateX(-26px)}
 @media(max-width:760px){#entry{position:fixed!important;right:0;left:0;bottom:0;max-width:100%!important;margin:0!important;z-index:60;max-height:88dvh;overflow-y:auto}}
+</style><style>
+#userList .user{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:0}
+#userList .user:nth-child(even){background:#f1f5f9}
+#userList .av{width:52px;height:52px;border-radius:50%;overflow:visible;position:relative;flex:none}
+#userList .av img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+#userList .av:after{content:"";position:absolute;bottom:1px;inset-inline-start:1px;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+#userList .user b{font-size:19px}
+#userList .gender{order:3;margin-inline-start:auto}
+#userSearch{background:#eef2f7;border:0;border-radius:10px;padding:12px}
 </style></head>
 <body>
 <header>
@@ -484,7 +493,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
   <section id="chatWrap">
     <aside id="users" class="card">
       <div id="myCard" style="display:flex;gap:10px;align-items:center;background:#eef2f7;border-radius:14px;padding:10px;margin-bottom:8px"><img id="myAvatar" title="تغيير الصورة" onclick="openProfile()" style="width:52px;height:52px;border-radius:14px;object-fit:cover;cursor:pointer"><div><b id="myName" title="الإعدادات" onclick="openModal('settingsModal')" style="cursor:pointer"></b><div title="شراء رصيد" onclick="toast('شراء الرصيد من الإدارة')" style="cursor:pointer">🪙 <span id="myCoins">0</span></div></div></div><h3 style="margin-top:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5 6.5-5s6.5 1.5 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7M18 15c2 .5 3.5 2 3.5 5"/></svg> المتواجدون</h3>
-      <input id="userSearch" placeholder="ابحث عن مستخدم" oninput="renderUsers()">
+      <input id="userSearch" placeholder="بحث عن مستخدمين" oninput="renderUsers()"><div id="onlineCount" style="padding:8px 4px;font-weight:700"></div>
       <div id="userList"></div>
     </aside>
     <div id="chatBox" class="card">
@@ -741,7 +750,7 @@ socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.
 function leaveRoom(){socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
 socket.on('users',u=>{users=u;renderUsers()});
 const badge=r=>r==='manager'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 10h-15z"/></svg><span class="rank rank-super">SUPER</span>':r==='admin'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span class="rank rank-admin">ADMIN</span>':r==='moderator'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span class="rank rank-mod">MOD</span>':'';
-function renderUsers(){const q=($('userSearch')?.value||'').trim();
+function renderUsers(){const oc=document.getElementById('onlineCount');if(oc)oc.textContent='متصل الان '+users.length;const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
   `<div class="user" onclick="${u.id===me.id?'openProfile()':`userMenu('${u.id}',event)`}"><span class="gender" style="font-size:12px">${u.gender==='ذكر'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>':u.gender==='أنثى'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M12 12v9M8 21h8M9 16h6"/></svg>':''}</span><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
    <div><b class="role-${u.role} ${u.role==='member'&&u.color?'name-'+u.color:''}" >${esc(u.name)}${badge(u.role)}${u.muted?'<span title="مكتوم"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></span>':''}</b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
