@@ -1070,5 +1070,11 @@ if(fs&&fc&&!document.getElementById('fontPop')){
  btn.onclick=()=>{pop.style.display=pop.style.display==='none'?'flex':'none'};
  const comp=document.getElementById('composer');if(comp)comp.appendChild(btn);
 }},600);
-</script><script>setInterval(()=>{const r=document.getElementById('menuAdminRow');if(r)r.style.display=(me&&me.role==='manager')?'block':'none'},600)</script></body>
+</script><script>setInterval(()=>{const r=document.getElementById('menuAdminRow');if(r)r.style.display=(me&&me.role==='manager')?'block':'none'},600)</script><script>
+setInterval(()=>{if(location.pathname!=='/admin'||!me||!['manager','admin','moderator'].includes(me.role))return;
+document.body.classList.add('adminPage');
+['entry','lobby','chatWrap'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
+const m=document.getElementById('adminModal');if(m){m.style.display='flex';m.style.position='fixed';m.style.inset='0';m.style.zIndex='500'}
+if(!window._adminLoaded){window._adminLoaded=1;socket.emit('admin-data')}},500);
+</script></body>
 </html>
