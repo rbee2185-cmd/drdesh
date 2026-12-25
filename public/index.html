@@ -469,7 +469,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 
   <section id="chatWrap">
     <aside id="users" class="card">
-      <div id="myCard" style="display:flex;gap:10px;align-items:center;background:#eef2f7;border-radius:14px;padding:10px;margin-bottom:8px"><img id="myAvatar" title="تغيير الصورة" onclick="openProfile()" style="width:52px;height:52px;border-radius:14px;object-fit:cover;cursor:pointer"><div><b id="myName"></b><div title="شراء رصيد" onclick="toast('شراء الرصيد من الإدارة')" style="cursor:pointer">🪙 <span id="myCoins">0</span></div></div></div><h3 style="margin-top:0">المتواجدون</h3>
+      <div id="myCard" style="display:flex;gap:10px;align-items:center;background:#eef2f7;border-radius:14px;padding:10px;margin-bottom:8px"><img id="myAvatar" title="تغيير الصورة" onclick="openProfile()" style="width:52px;height:52px;border-radius:14px;object-fit:cover;cursor:pointer"><div><b id="myName" title="الإعدادات" onclick="openModal('settingsModal')" style="cursor:pointer"></b><div title="شراء رصيد" onclick="toast('شراء الرصيد من الإدارة')" style="cursor:pointer">🪙 <span id="myCoins">0</span></div></div></div><h3 style="margin-top:0">المتواجدون</h3>
       <input id="userSearch" placeholder="ابحث عن مستخدم" oninput="renderUsers()">
       <div id="userList"></div>
     </aside>
@@ -756,7 +756,7 @@ function addMsg(m){const d=document.createElement('div');d.className='msg';d.dat
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
 socket.on('admin-notice',t=>{const d=document.createElement('div');d.className='msg';d.style.cssText='background:#fde8e8;color:#b00020;font-weight:800;text-align:center;border:1px solid #f3b3b3';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
-socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
+socket.on('system',t=>{const d=document.createElement('div');d.className='sys';d.dataset.sys=t.includes('دخل')?'join':(t.includes('غادر')||t.includes('خرج'))?'leave':'';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
 function scrollMsgs(){$('msgs').scrollTop=$('msgs').scrollHeight}
 function sendMsg(){const t=$('msgInput').value.trim();if(!t)return;socket.emit('message',{text:t,color:$('fontColor').value});$('msgInput').value=''}
 const EMOJIS='😀😁😂🤣😊😍😘😎🤩😜🤪😴🥱😢😭😡🤬🥳🤔🤫🤭🙄😬🥺😱🤯🥰😇🤠🥸😈👻💀👽🤖🎃😺😻🙀👍👎👏🙏💪🤝✌️🤟👌👊✊🖐️❤️🧡💛💚💙💜🖤💔💖💘🌹🌺🌸🌻🎉🎊🎁🏆⚽🏀🎮🎵🎧☕🍵🍰🍓🍎🔥⭐🌙☀️🌈⚡💎👑🚀✈️🚗🏠📱💻📷🍔🍕🎂☕🍦🍎🍌🍇🍓🥝🍑🍒🌈🌙☀️⭐🔥💧🎈🎁🎀👏👍👎✌️🤲💪🙏';
@@ -773,7 +773,7 @@ function addPm(m){if(!pmTarget||(m.fromId!==pmTarget.id&&m.toId!==pmTarget.id))r
   else d.textContent=m.text;
   $('pmMsgs').appendChild(d);$('pmMsgs').scrollTop=$('pmMsgs').scrollHeight}
 let unreadPm=0;
-socket.on('private',m=>{addPm(m);if(m.fromId!==me.id&&($('pmModal').style.display==='none'||!pmTarget||m.fromId!==pmTarget.id)){unreadPm++;const b=$('pmBadge');b.textContent=unreadPm;b.style.display='inline-block'}});
+socket.on('private',m=>{if(window.pmClosed&&m.fromId!==me.id)return;addPm(m);if(m.fromId!==me.id&&($('pmModal').style.display==='none'||!pmTarget||m.fromId!==pmTarget.id)){unreadPm++;const b=$('pmBadge');b.textContent=unreadPm;b.style.display='inline-block'}});
 function sendPm(){const t=$('pmInput').value.trim();if(!t||!pmTarget)return;socket.emit('private-text',{toId:pmTarget.id,text:t});$('pmInput').value=''}
 function sendImage(inp){const f=inp.files[0];if(!f||!pmTarget)return;
   if(f.size>3*1024*1024)return toast('الصورة أكبر من 3MB');
@@ -977,5 +977,33 @@ setInterval(function(){
 },800);
 </script>
 <script>setInterval(function(){var e=document.getElementById('entry');var show=e&&e.offsetParent!==null;['aboutDrdesh','loginRooms'].forEach(function(id){var x=document.getElementById(id);if(x)x.style.display=show?'':'none';});},500);</script>
+
+<div class="modal" id="settingsModal"><div class="box" style="background:#d7dee8;max-width:560px">
+<div style="display:flex;align-items:center"><button class="small" style="background:none;color:#f97316;font-size:24px;box-shadow:none" onclick="closeModal('settingsModal')">←</button><h3 style="flex:1;text-align:center;color:#f97316;margin:0">الاعدادات</h3><span style="width:40px"></span></div>
+<div style="display:flex;margin:16px 0;border:1px solid #f97316;border-radius:6px;overflow:hidden">
+<button class="setTab" data-t="general" onclick="setTab('general')" style="flex:1;background:#f97316;color:#fff;border-radius:0">عام</button>
+<button class="setTab" data-t="sounds" onclick="setTab('sounds')" style="flex:1;background:#d7dee8;color:#f97316;border-radius:0">اصوات</button>
+<button class="setTab" data-t="memory" onclick="setTab('memory')" style="flex:1;background:#d7dee8;color:#f97316;border-radius:0">ذاكرة</button></div>
+<div id="set-general">
+<label style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-size:18px">اغلاق الرسائل الخاصة <input type="checkbox" id="setClosePm" onchange="saveSettings()" style="width:52px;height:28px;accent-color:#f97316"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-size:18px">عرض رسالة ترحيب عندما يدخل المستخدم <input type="checkbox" id="setWelcome" checked onchange="saveSettings()" style="width:52px;height:28px;accent-color:#f97316"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-size:18px">عرض رسالة عندما يخرج المستخدم <input type="checkbox" id="setLeave" checked onchange="saveSettings()" style="width:52px;height:28px;accent-color:#f97316"></label>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-size:18px">تغيير اللغة <span><button style="background:#555;color:#fff;border-radius:4px 0 0 4px">العربية</button><button style="background:#e5e7eb;color:#333;border-radius:0 4px 4px 0" onclick="toast('English قريبًا')">English</button></span></div>
+</div>
+<div id="set-sounds" style="display:none">
+<label style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;font-size:18px">اصوات التنبيهات <input type="checkbox" id="setSounds" checked onchange="saveSettings()" style="width:52px;height:28px;accent-color:#f97316"></label>
+</div>
+<div id="set-memory" style="display:none;text-align:center;padding:16px">
+<p>مسح الذاكرة المؤقتة للموقع من جهازك</p>
+<button onclick="localStorage.clear();sessionStorage.clear();toast('تم مسح الذاكرة')">مسح الذاكرة</button>
+</div>
+</div></div>
+<script>
+function setTab(t){['general','sounds','memory'].forEach(x=>{document.getElementById('set-'+x).style.display=x===t?'block':'none'});document.querySelectorAll('.setTab').forEach(b=>{const on=b.dataset.t===t;b.style.background=on?'#f97316':'#d7dee8';b.style.color=on?'#fff':'#f97316'})}
+function saveSettings(){const v={closePm:document.getElementById('setClosePm').checked,welcome:document.getElementById('setWelcome').checked,leave:document.getElementById('setLeave').checked,sounds:document.getElementById('setSounds').checked};localStorage.setItem('qaadtnaSettings',JSON.stringify(v));applySettings(v);toast('تم حفظ الإعدادات')}
+function applySettings(v){document.body.classList.toggle('hideWelcome',!v.welcome);document.body.classList.toggle('hideLeave',!v.leave);window.pmClosed=v.closePm;window.soundsOn=v.sounds}
+try{const v=JSON.parse(localStorage.getItem('qaadtnaSettings')||'{}');const d={closePm:false,welcome:true,leave:true,sounds:true,...v};document.getElementById('setClosePm').checked=d.closePm;document.getElementById('setWelcome').checked=d.welcome;document.getElementById('setLeave').checked=d.leave;document.getElementById('setSounds').checked=d.sounds;applySettings(d)}catch(e){}
+</script>
+<style>body.hideWelcome .sys[data-sys="join"]{display:none!important}body.hideLeave .sys[data-sys="leave"]{display:none!important}</style>
 </body>
 </html>
