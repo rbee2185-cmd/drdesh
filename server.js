@@ -1,4 +1,4 @@
-// شات دردش — خادم Node.js واحد (Express + Socket.IO) للنشر على Render
+// شات قعدتنا — خادم Node.js واحد (Express + Socket.IO) للنشر على Render
 // البيانات: Postgres عبر DATABASE_URL إن وُجد، وإلا ذاكرة مؤقتة (للتطوير فقط).
 const express = require('express');
 const http = require('http');
@@ -24,7 +24,7 @@ const hash = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString('hex');
 const ROLES = { guest: 0, member: 1, moderator: 2, admin: 3, manager: 4 };
 const ROLE_AR = { guest: 'زائر', member: 'عضو', moderator: 'مشرف', admin: 'إداري', manager: 'مدير عام' };
 
-const DEFAULT_ROOMS = ['خيمة دردش الرئيسية','فلسطين','العراق','الأردن','السعودية','مصر','الجزائر','سوريا','ليبيا','عمان','المغرب','اليمن','الإمارات','لبنان','قطر','الكويت','تونس','البحرين','غرفة إسلامية']
+const DEFAULT_ROOMS = ['خيمة قعدتنا الرئيسية','فلسطين','العراق','الأردن','السعودية','مصر','الجزائر','سوريا','ليبيا','عمان','المغرب','اليمن','الإمارات','لبنان','قطر','الكويت','تونس','البحرين','غرفة إسلامية']
   .map((name, i) => ({ id: 'room-' + i, name, desc: i === 0 ? 'الغرفة العامة لكل الزوار' : 'غرفة ' + name, capacity: 1000, locked: false, voice: false }));
 
 // ---------- طبقة البيانات ----------
@@ -51,7 +51,9 @@ async function initDb() {
     console.log('No DATABASE_URL: using in-memory storage (data resets on restart — dev only)');
   }
   if (!db.rooms.length) { db.rooms = DEFAULT_ROOMS.slice(); for (const r of db.rooms) persist('rooms', r); }
-  if (!db.site_settings.length) { db.site_settings = [{ id: 'main', siteName: 'شات دردش', announcement: '', rules: 'احترم الجميع، ممنوع الإساءة أو نشر الروابط المزعجة.' }]; persist('site_settings', db.site_settings[0]); }
+  if (db.site_settings.length && db.site_settings[0].siteName === 'شات دردش') { db.site_settings[0].siteName = 'شات قعدتنا'; persist('site_settings', db.site_settings[0]); }
+  db.rooms.forEach(r => { if (r.name === 'خيمة دردش الرئيسية') { r.name = 'خيمة قعدتنا الرئيسية'; persist('rooms', r); } });
+  if (!db.site_settings.length) { db.site_settings = [{ id: 'main', siteName: 'شات قعدتنا', announcement: '', rules: 'احترم الجميع، ممنوع الإساءة أو نشر الروابط المزعجة.' }]; persist('site_settings', db.site_settings[0]); }
   // استرجاع كلمة سر المدير: ضع MANAGER_RESET_PASSWORD في متغيرات Render ثم أعد النشر، واحذف المتغير بعد الدخول.
   if (process.env.MANAGER_RESET_PASSWORD) {
     const mgr = db.members.find(m => m.role === 'manager');
@@ -326,8 +328,8 @@ io.on('connection', (socket) => {
     if (to && ROLES[to.role] >= ROLES[me.role] && me.role !== 'manager') return fail('لا يمكنك إجراء ذلك على من هو بصلاحيتك أو أعلى');
     if (action === 'mute' && to) { const mins=Math.max(0,Math.min(10080,parseInt(minutes)||0)); to.muted=true; to.mutedUntil=mins?Date.now()+mins*60000:0; io.to(to.socketId).emit('notify', mins?`تم كتمك من الإدارة لمدة ${mins} دقيقة`:'تم كتمك من الإدارة'); logAdmin(me,'كتم'+(mins?` ${mins} دقيقة`:''),targetName); if(to.roomId){broadcastUsers(to.roomId);io.to(to.roomId).emit('admin-notice',`🔇 تم كتم ${targetName} من الإدارة${mins?` لمدة ${mins} دقيقة`:''}`)} }
     if (action === 'unmute' && to) { to.muted=false; to.mutedUntil=0; io.to(to.socketId).emit('notify','تم فك الكتم عنك'); logAdmin(me,'فك كتم',targetName); if(to.roomId){broadcastUsers(to.roomId);io.to(to.roomId).emit('admin-notice',`🔊 تم فك الكتم عن ${targetName}`)} }
-    if (action === 'kick' && to) { if(to.roomId) io.to(to.roomId).emit('admin-notice',`🚪 تم طرد ${targetName} من الغرفة من الإدارة`); io.to(to.socketId).emit('kicked', `تم طردك من شات دردش بواسطة ${me.name}`); const s = io.sockets.sockets.get(to.socketId); if (to.roomId) { s?.leave(to.roomId); const old = to.roomId; to.roomId = null; broadcastUsers(old); } logAdmin(me, 'طرد', targetName); }
-    if (action === 'ban') { if (!needRole('admin')) return fail('الحظر لصلاحية إداري فأعلى'); const mins=Math.max(0,Math.min(525600,parseInt(minutes)||0)); add('bans', { id: uid(), name: targetName, ip: to?.ip || '', by: me.name, at: now(), until: mins?Date.now()+mins*60000:0 }); if (to?.roomId) io.to(to.roomId).emit('admin-notice',`⛔ تم حجب ${targetName} من الموقع من الإدارة`); if (to) { io.to(to.socketId).emit('kicked', `تم حظرك من شات دردش بواسطة ${me.name}`); io.sockets.sockets.get(to.socketId)?.disconnect(true); } logAdmin(me, 'حظر', targetName); }
+    if (action === 'kick' && to) { if(to.roomId) io.to(to.roomId).emit('admin-notice',`🚪 تم طرد ${targetName} من الغرفة من الإدارة`); io.to(to.socketId).emit('kicked', `تم طردك من شات قعدتنا بواسطة ${me.name}`); const s = io.sockets.sockets.get(to.socketId); if (to.roomId) { s?.leave(to.roomId); const old = to.roomId; to.roomId = null; broadcastUsers(old); } logAdmin(me, 'طرد', targetName); }
+    if (action === 'ban') { if (!needRole('admin')) return fail('الحظر لصلاحية إداري فأعلى'); const mins=Math.max(0,Math.min(525600,parseInt(minutes)||0)); add('bans', { id: uid(), name: targetName, ip: to?.ip || '', by: me.name, at: now(), until: mins?Date.now()+mins*60000:0 }); if (to?.roomId) io.to(to.roomId).emit('admin-notice',`⛔ تم حجب ${targetName} من الموقع من الإدارة`); if (to) { io.to(to.socketId).emit('kicked', `تم حظرك من شات قعدتنا بواسطة ${me.name}`); io.sockets.sockets.get(to.socketId)?.disconnect(true); } logAdmin(me, 'حظر', targetName); }
     if (action === 'unban') { if (!needRole('admin')) return fail('صلاحية إداري فأعلى'); remove('bans', targetId); logAdmin(me, 'فك حظر', targetName); }
     if (action === 'role') {
       if (!needRole('admin') || !member || !['member','moderator','admin','manager'].includes(role)) return fail('غير مسموح');
@@ -397,5 +399,5 @@ io.on('connection', (socket) => {
 
 initDb().then(() => {
   const PORT = process.env.PORT || 3000;
-  server.listen(PORT, () => console.log(`شات دردش يعمل على المنفذ ${PORT}`));
+  server.listen(PORT, () => console.log(`شات قعدتنا يعمل على المنفذ ${PORT}`));
 }).catch(e => { console.error('DB init failed', e); process.exit(1); });
