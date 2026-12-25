@@ -490,7 +490,12 @@ body{padding-top:52px}
 }</style><style>@media(max-width:760px){
 #msgs{display:flex!important;flex-direction:column!important;align-items:flex-start!important}
 #msgs .msg,#msgs .sys{align-self:flex-start!important;margin:4px 0!important}
-}</style></head>
+}</style><style>
+#msgs{display:flex!important;flex-direction:column!important;align-items:flex-end!important}
+#msgs .msg{align-self:flex-end!important;text-align:left!important}
+#msgs .msg b{text-align:left!important}
+@media(max-width:760px){#msgs{align-items:flex-end!important}#msgs .msg{align-self:flex-end!important;margin:4px 0!important}}
+</style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
   <div><h1 id="siteName">💬 شات قعدتنا</h1><div class="addr">qaadtna.dpdns.org</div></div>
