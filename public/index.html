@@ -498,7 +498,10 @@ body{padding-top:52px}
 </style><style>@media(max-width:760px){#msgs{padding-bottom:8px!important;margin-bottom:0!important}#chatWrap{padding-bottom:120px!important}}</style><style>@media(max-width:760px){
 #composer{bottom:64px!important;z-index:97!important}
 #chatWrap{padding-bottom:0!important}
-}</style></head>
+}</style><style>
+#roomTitle{background:transparent!important;box-shadow:none!important;border:0!important}
+@media(max-width:760px){button[onclick*="leaveRoom"],#leaveBtn{display:none!important}}
+</style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
   <div><h1 id="siteName">💬 شات قعدتنا</h1><div class="addr">qaadtna.dpdns.org</div></div>
@@ -1196,5 +1199,5 @@ document.getElementById('reconnectBtn').onclick=()=>{recBox.style.display='none'
 socket.on('disconnect',()=>{if(me)recBox.style.display='flex'});
 socket.on('connect',()=>{recBox.style.display='none'});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&!socket.connected)recBox.style.display='flex'});
-</script><script>setInterval(()=>{if(innerWidth>760)return;document.querySelectorAll('div').forEach(d=>{if(d.children.length===3&&d.textContent.includes('الغرف')&&d.textContent.includes('الخاص')&&d.textContent.includes('القائمة')){d.style.position='fixed';d.style.bottom='0';d.style.right='0';d.style.left='0';d.style.height='64px';d.style.zIndex='94';d.style.background='#fff';d.style.borderTop='1px solid #e5e7eb'}})},700)</script></body>
+</script><script>setInterval(()=>{if(innerWidth>760)return;document.querySelectorAll('div').forEach(d=>{if(d.children.length===3&&d.textContent.includes('الغرف')&&d.textContent.includes('الخاص')&&d.textContent.includes('القائمة')){d.style.position='fixed';d.style.bottom='0';d.style.right='0';d.style.left='0';d.style.height='64px';d.style.zIndex='94';d.style.background='#fff';d.style.borderTop='1px solid #e5e7eb'}})},700)</script><script>setInterval(()=>{if(innerWidth>760)return;document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='‹'||b.textContent.trim()==='<')b.style.display='none'})},700)</script></body>
 </html>
