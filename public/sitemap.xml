@@ -1,2 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://qaadtna.dpdns.org/</loc><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://qaadtna.dpdns.org/</loc></url>
+<url><loc>https://qaadtna.dpdns.org/privacy.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/palestine.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/jordan.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/saudi.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/egypt.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/iraq.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/syria.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/lebanon.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/morocco.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/algeria.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/yemen.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/libya.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/tunisia.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/qatar.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/kuwait.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/uae.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/oman.html</loc></url>
+<url><loc>https://qaadtna.dpdns.org/chat/bahrain.html</loc></url>
+</urlset>
