@@ -1134,5 +1134,8 @@ setInterval(()=>{const st=window._settings;},1000);
 if(window._ticker){if(!bar){bar=document.createElement('div');bar.id='tickerBar';bar.style.cssText='background:#1e3a5f;color:#fff;overflow:hidden;white-space:nowrap;padding:6px 0;font-weight:700';bar.innerHTML='<marquee></marquee>';document.body.prepend(bar)}bar.querySelector('marquee').textContent=window._ticker;bar.style.display='block'}
 else if(bar)bar.style.display='none'},800)</script><script>setInterval(()=>{let bar=document.getElementById('pinnedBar');const msgs=document.getElementById('msgs');
 if(window._pinned&&msgs){if(!bar){bar=document.createElement('div');bar.id='pinnedBar';bar.style.cssText='background:#fef9c3;border-bottom:1px solid #fde68a;padding:8px 12px;font-weight:700;text-align:center';msgs.before(bar)}bar.textContent='📌 '+window._pinned;bar.style.display='block'}
-else if(bar)bar.style.display='none'},800)</script></body>
+else if(bar)bar.style.display='none'},800)</script><script>setInterval(()=>{const m=document.getElementById('menuModal');if(!m||document.getElementById('menuCloseTop'))return;
+const box=m.querySelector('.box');if(!box)return;const b=document.createElement('button');b.id='menuCloseTop';b.textContent='✕ إغلاق';
+b.style.cssText='position:sticky;top:0;z-index:5;display:block;width:100%;padding:12px;background:#dc2626;color:#fff;border-radius:12px;font-weight:900;margin-bottom:10px';
+b.onclick=()=>closeModal('menuModal');box.prepend(b)},600)</script></body>
 </html>
