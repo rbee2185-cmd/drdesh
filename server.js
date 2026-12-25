@@ -435,6 +435,8 @@ io.on('connection', (socket) => {
     if (s.features && typeof s.features==='object') cur.features={camera:!!s.features.camera,live:!!s.features.live,mic:!!s.features.mic,images:!!s.features.images,calls:!!s.features.calls};
     if (s.radioUrl !== undefined) cur.radioUrl = /^https:\/\//.test(s.radioUrl) ? String(s.radioUrl).slice(0,300) : '';
     save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');
+    if (s.mutedRooms) io.to(s.mutedRooms).emit('admin-notice','🔇 تم إغلاق العام ومنع الأعضاء من الكتابة من الإدارة');
+    if (s.mutedRooms==='') io.emit('admin-notice','🔊 تم فتح العام والسماح بالكتابة');
     io.emit('settings', cur); socket.emit('admin-refresh');
   });
 

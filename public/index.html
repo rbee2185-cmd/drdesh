@@ -787,7 +787,7 @@ function radioToggle(){const a=$('radioAudio');const v=$('radioStation').value;i
   if(a.paused){a.src=(v==='custom'?radioCustom:v)+((v.includes('?')?'&':'?')+'t='+Date.now());a.load();a.volume=1;
     a.play().then(()=>$('radioBtn').textContent='⏸️').catch(()=>toast('المحطة ما اشتغلت، جرّب غيرها'))}
   else{a.pause();a.removeAttribute('src');a.load();$('radioBtn').textContent='▶️'}}
-function applySettings(s){window._ticker=s.ticker||'';window._pinned=s.pinnedMsg||'';window._fake=+s.fakeCount||0;radioCustom=s.radioUrl||'';if(s.styleColor)document.documentElement.style.setProperty('--primary2',s.styleColor);if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات قعدتنا');document.title=s.siteName||'شات قعدتنا';
+function applySettings(s){window._ticker=s.ticker||'';window._pinned=s.pinnedMsg||'';window._fake=+s.fakeCount||0;try{renderUsers();renderRooms()}catch(e){}radioCustom=s.radioUrl||'';if(s.styleColor)document.documentElement.style.setProperty('--primary2',s.styleColor);if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات قعدتنا');document.title=s.siteName||'شات قعدتنا';
   $('announce').style.display=s.announcement?'block':'none';$('announce').textContent=s.announcement||''}
 socket.on('hello',d=>{rooms=d.rooms;applySettings(d.settings);
   $('entryHint').textContent=d.managerExists?'':'تنبيه للمالك: لم يُنشأ المدير العام بعد — افتح «دخول مدير» وأنشئ حسابك أولًا قبل مشاركة الموقع.'});
