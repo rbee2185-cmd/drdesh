@@ -419,6 +419,13 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 #entry input,#entry select{border:1.5px solid #cbd5e1!important;border-radius:12px!important;padding:16px 44px 16px 14px!important;font-size:17px;background:#fff;width:100%}
 #name{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24' fill='%23111'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-6 8-6s8 2 8 6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 #enterBtn{width:78%!important;margin:8px auto!important;display:block;background:#0284c7!important;border-radius:8px!important;padding:16px!important;font-size:20px!important}
+</style><style>
+#entry{border-radius:30px 30px 0 0!important;box-shadow:0 -10px 40px #0005!important}
+#guestToggle{appearance:none;-webkit-appearance:none;width:58px!important;height:32px!important;border-radius:99px;background:#cbd5e1;position:relative;cursor:pointer;transition:.2s;flex:none}
+#guestToggle:checked{background:#0284c7}
+#guestToggle:after{content:"";position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px #0004}
+#guestToggle:checked:after{transform:translateX(-26px)}
+@media(max-width:760px){#entry{position:fixed!important;right:0;left:0;bottom:0;max-width:100%!important;margin:0!important;z-index:60;max-height:88dvh;overflow-y:auto}}
 </style></head>
 <body>
 <header>
