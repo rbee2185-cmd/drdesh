@@ -208,6 +208,8 @@ io.on('connection', (socket) => {
     if (!me?.roomId) return; if (!rateOk('msg:'+me.id, 20, 10*1000)) return fail('على مهلك، رسائل كثيرة بسرعة');
     if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
     text = String(text || '').trim().slice(0, 1000); if (!text) return;
+    if (db.site_settings[0].quietMode && !['admin','manager','moderator'].includes(me.role)) return fail('الوضع الهادئ مفعّل، العام موقوف مؤقتًا');
+    if (db.site_settings[0].linkBlock && ['guest','member'].includes(me.role) && /https?:\/\/|www\./i.test(text)) return fail('نشر الروابط ممنوع');
     const msg = { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', size: Math.min(29, Math.max(16, +size || 16)), at: now() };
     io.to(me.roomId).emit('message', msg);
     add('messages', msg);
@@ -332,6 +334,15 @@ io.on('connection', (socket) => {
     io.emit('clear-messages',{roomId:roomId||null}); logAdmin(me,'مسح رسائل',String(before-db.messages.length)); socket.emit('admin-refresh'); });
   socket.on('admin-backup', () => { if (!needRole('manager')) return fail('للمدير العام فقط');
     socket.emit('admin-backup',{members:db.members.map(m=>({name:m.name,role:m.role,points:m.points})),rooms:db.rooms.map(r=>({name:r.name,desc:r.desc})),settings:db.site_settings[0],at:now()}); });
+
+  socket.on('admin-coins', ({ name, amount }) => { if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
+    const p=participants().find(x=>x.name===name); const m=db.members.find(x=>x.name===name);
+    if(!p&&!m) return fail('المستخدم غير موجود'); const a=Math.max(-10000,Math.min(10000,+amount||0));
+    if(p){p.points=(p.points||0)+a; io.to(p.socketId).emit('points',p.points); io.to(p.socketId).emit('notify',`عملاتك تغيرت ${a>0?'+':''}${a}`)}
+    if(m){m.points=(m.points||0)+a; save('members',m)} logAdmin(me,'تعديل عملات '+a,name); socket.emit('admin-refresh'); });
+  socket.on('admin-resetpw', ({ name, password }) => { if (!needRole('manager')) return fail('للمدير العام فقط');
+    const m=db.members.find(x=>x.name===name); if(!m||!password||String(password).length<4) return fail('عضو أو كلمة سر غير صالحة');
+    m.salt=crypto.randomBytes(16).toString('hex'); m.passHash=hash(String(password),m.salt); save('members',m); logAdmin(me,'إعادة تعيين كلمة سر',name); socket.emit('notify','تم تغيير كلمة سر '+name); });
   socket.on('admin-data', () => {
     if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
     socket.emit('admin-data', {
@@ -406,7 +417,7 @@ io.on('connection', (socket) => {
     cur.announcement = String(s.announcement ?? cur.announcement).slice(0, 300);
     cur.rules = String(s.rules ?? cur.rules).slice(0, 1000);
     if (s.styleColor !== undefined) cur.styleColor = /^#[0-9a-fA-F]{6}$/.test(s.styleColor) ? s.styleColor : '';
-    ['maintenance','ticker','badWords','guestNoPrivate','guestNoImages'].forEach(k=>{if(s[k]!==undefined)cur[k]=typeof s[k]==='string'?String(s[k]).slice(0,500):!!s[k]});
+    ['maintenance','ticker','badWords','guestNoPrivate','guestNoImages','quietMode','linkBlock','pinnedMsg'].forEach(k=>{if(s[k]!==undefined)cur[k]=typeof s[k]==='string'?String(s[k]).slice(0,500):!!s[k]});
     if (s.features && typeof s.features==='object') cur.features={camera:!!s.features.camera,live:!!s.features.live,mic:!!s.features.mic,images:!!s.features.images,calls:!!s.features.calls};
     if (s.radioUrl !== undefined) cur.radioUrl = /^https:\/\//.test(s.radioUrl) ? String(s.radioUrl).slice(0,300) : '';
     save('site_settings', cur); logAdmin(me, 'تعديل إعدادات الموقع', '');

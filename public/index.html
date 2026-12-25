@@ -692,7 +692,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
   <div class="tabs" style="margin-top:12px">
     <button onclick="adminTab('stats')">إحصائيات</button><button onclick="adminTab('rooms')">الغرف</button>
     <button onclick="adminTab('users')">المستخدمون</button><button onclick="adminTab('reports')">البلاغات</button>
-    <button onclick="adminTab('settings')">الإعدادات</button><button onclick="adminTab('log')">سجل الإجراءات</button>
+    <button onclick="adminTab('control')">التحكم</button><button onclick="adminTab('economy')">العملات</button><button onclick="adminTab('settings')">الإعدادات</button><button onclick="adminTab('log')">سجل الإجراءات</button>
   </div>
   <div id="adminBody"></div>
 </div></div>
@@ -727,7 +727,7 @@ function radioToggle(){const a=$('radioAudio');const v=$('radioStation').value;i
   if(a.paused){a.src=(v==='custom'?radioCustom:v)+((v.includes('?')?'&':'?')+'t='+Date.now());a.load();a.volume=1;
     a.play().then(()=>$('radioBtn').textContent='⏸️').catch(()=>toast('المحطة ما اشتغلت، جرّب غيرها'))}
   else{a.pause();a.removeAttribute('src');a.load();$('radioBtn').textContent='▶️'}}
-function applySettings(s){window._ticker=s.ticker||'';radioCustom=s.radioUrl||'';if(s.styleColor)document.documentElement.style.setProperty('--primary2',s.styleColor);if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات قعدتنا');document.title=s.siteName||'شات قعدتنا';
+function applySettings(s){window._ticker=s.ticker||'';window._pinned=s.pinnedMsg||'';radioCustom=s.radioUrl||'';if(s.styleColor)document.documentElement.style.setProperty('--primary2',s.styleColor);if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات قعدتنا');document.title=s.siteName||'شات قعدتنا';
   $('announce').style.display=s.announcement?'block':'none';$('announce').textContent=s.announcement||''}
 socket.on('hello',d=>{rooms=d.rooms;applySettings(d.settings);
   $('entryHint').textContent=d.managerExists?'':'تنبيه للمالك: لم يُنشأ المدير العام بعد — افتح «دخول مدير» وأنشئ حسابك أولًا قبل مشاركة الموقع.'});
@@ -954,7 +954,24 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     `</table><h4>المحظورون</h4>`+(d.bans.map(x=>`<p>${esc(x.name)} <button class="small" onclick="socket.emit('admin-user',{action:'unban',targetId:'${x.id}'})">فك الحظر</button></p>`).join('')||'<p>لا أحد</p>');
   if(t==='reports')b.innerHTML=d.reports.map(r=>`<div class="card"><b>بلاغ من ${esc(r.by)} عن ${esc(r.about)}</b> (${r.status})<br>${esc(r.text)}<br><small>${esc(r.reason)}</small><br>
     <button class="small" onclick="socket.emit('admin-report',{id:'${r.id}',status:'closed'})">إغلاق البلاغ</button></div>`).join('')||'<p>لا بلاغات</p>';
-  if(t==='settings')b.innerHTML=`<div style="display:grid;gap:10px">
+  if(t==='control')b.innerHTML=`<div style="display:grid;gap:12px">
+   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>تحكم بالعام</b>
+   <label style="display:flex;justify-content:space-between">الوضع الهادئ (إيقاف العام) <input type="checkbox" id="cQuiet" ${d.settings.quietMode?'checked':''}></label>
+   <label style="display:flex;justify-content:space-between">منع الروابط عن الزوار والأعضاء <input type="checkbox" id="cLinks" ${d.settings.linkBlock?'checked':''}></label>
+   <label>رسالة مثبتة أعلى العام<input id="cPin" value="${esc(d.settings.pinnedMsg||'')}"></label>
+   <button onclick="socket.emit('admin-settings',{quietMode:document.getElementById('cQuiet').checked,linkBlock:document.getElementById('cLinks').checked,pinnedMsg:document.getElementById('cPin').value})">حفظ التحكم</button></div>
+   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>أدوات سريعة</b>
+   <button onclick="socket.emit('admin-contest',{coins:50})">سحب جوائز</button>
+   <button onclick="if(confirm('مسح رسائل العام؟'))socket.emit('admin-clear',{})">مسح رسائل العام</button>
+   <button onclick="socket.emit('admin-backup')">نسخة احتياطية</button></div></div>`;
+  else if(t==='economy')b.innerHTML=`<div style="display:grid;gap:12px">
+   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>تعديل عملات عضو</b>
+   <input id="coinName" placeholder="اسم المستخدم"><input id="coinAmt" type="number" placeholder="المبلغ (+ أو -)">
+   <button onclick="socket.emit('admin-coins',{name:document.getElementById('coinName').value,amount:+document.getElementById('coinAmt').value})">تنفيذ</button></div>
+   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>إعادة تعيين كلمة سر عضو</b>
+   <input id="pwName" placeholder="اسم العضو"><input id="pwNew" placeholder="كلمة السر الجديدة">
+   <button onclick="socket.emit('admin-resetpw',{name:document.getElementById('pwName').value,password:document.getElementById('pwNew').value})">تغيير</button></div></div>`;
+  else if(t==='settings')b.innerHTML=`<div style="display:grid;gap:10px">
     <label>اسم الموقع<input id="sName" value="${esc(d.settings.siteName)}"></label>
     <label>إعلان عام<input id="sAnn" value="${esc(d.settings.announcement||'')}"></label>
     <label>القوانين<textarea id="sRules" rows="4">${esc(d.settings.rules||'')}</textarea></label>
@@ -1104,5 +1121,7 @@ socket.on('admin-backup',d=>{const a=document.createElement('a');a.href=URL.crea
 setInterval(()=>{const st=window._settings;},1000);
 </script><script>setInterval(()=>{let bar=document.getElementById('tickerBar');
 if(window._ticker){if(!bar){bar=document.createElement('div');bar.id='tickerBar';bar.style.cssText='background:#1e3a5f;color:#fff;overflow:hidden;white-space:nowrap;padding:6px 0;font-weight:700';bar.innerHTML='<marquee></marquee>';document.body.prepend(bar)}bar.querySelector('marquee').textContent=window._ticker;bar.style.display='block'}
+else if(bar)bar.style.display='none'},800)</script><script>setInterval(()=>{let bar=document.getElementById('pinnedBar');const msgs=document.getElementById('msgs');
+if(window._pinned&&msgs){if(!bar){bar=document.createElement('div');bar.id='pinnedBar';bar.style.cssText='background:#fef9c3;border-bottom:1px solid #fde68a;padding:8px 12px;font-weight:700;text-align:center';msgs.before(bar)}bar.textContent='📌 '+window._pinned;bar.style.display='block'}
 else if(bar)bar.style.display='none'},800)</script></body>
 </html>
