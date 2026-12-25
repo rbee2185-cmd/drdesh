@@ -605,7 +605,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 <div class="modal" id="menuModal"><div class="box" style="background:#dbe4f0">
 <h3 style="text-align:center">القائمة الرئيسية</h3>
 <div style="background:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:900;margin-bottom:12px">رصيدك الحالي <span id="menuCoins" style="color:#0284c7">0</span> 🪙</div>
-<div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
+<div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px"><button class="menuRow" id="menuAdminRow" style="display:none" onclick="location.href='/admin'">🛠️ الإدارة</button>
 <button class="menuRow" onclick="closeModal('menuModal');openProfile()">👤 حسابي <span>›</span></button>
 <button class="menuRow" onclick="toast('شراء الرصيد من الإدارة')">💳 شراء رصيد <span>›</span></button>
 <button class="menuRow" onclick="closeModal('menuModal');openModal('upgradeModal')">📊 ترقية حسابي <span>›</span></button></div>
@@ -1057,7 +1057,7 @@ const radioSvgPlay='<svg width="20" height="20" viewBox="0 0 24 24" fill="#0284c
 const radioSvgPause='<svg width="20" height="20" viewBox="0 0 24 24" fill="#0284c7"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
 setInterval(()=>{const rb=document.getElementById('radioBtn');if(rb){const a=document.getElementById('radioAudio');const want=(a&&!a.paused)?radioSvgPause:radioSvgPlay;if(rb.innerHTML!==want)rb.innerHTML=want}
 const mic=document.getElementById('micBtn'),live=document.getElementById('liveBtn');if(mic&&live&&mic.previousElementSibling!==live)live.after(mic)},600);
-</script><script>setInterval(()=>{if(!me||!['manager','admin','moderator'].includes(me.role))return;const menu=document.getElementById('mainMenu')||document.getElementById('menuModal');if(menu&&!document.getElementById('menuAdmin')){const b=document.createElement('button');b.id='menuAdmin';b.textContent='🛠️ الإدارة';b.style.cssText='display:block;width:100%;text-align:right;padding:12px;background:#fff;border:0;border-bottom:1px solid #eee;font-size:16px';b.onclick=()=>window.open('/admin','_blank');menu.prepend(b)}},800)</script><script>setInterval(()=>{const mic=document.getElementById('micBtn');if(mic&&!mic.querySelector('svg'))mic.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'},600)</script><script>setInterval(()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='🎙️')b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'})},700)</script><script>
+</script><script>setInterval(()=>{const mic=document.getElementById('micBtn');if(mic&&!mic.querySelector('svg'))mic.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'},600)</script><script>setInterval(()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='🎙️')b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'})},700)</script><script>
 setInterval(()=>{const fs=document.getElementById('fontSize'),fc=document.getElementById('fontColor');
 if(fs&&fc&&!document.getElementById('fontPop')){
  const pop=document.createElement('div');pop.id='fontPop';
@@ -1070,5 +1070,5 @@ if(fs&&fc&&!document.getElementById('fontPop')){
  btn.onclick=()=>{pop.style.display=pop.style.display==='none'?'flex':'none'};
  const comp=document.getElementById('composer');if(comp)comp.appendChild(btn);
 }},600);
-</script></body>
+</script><script>setInterval(()=>{const r=document.getElementById('menuAdminRow');if(r)r.style.display=(me&&me.role==='manager')?'block':'none'},600)</script></body>
 </html>
