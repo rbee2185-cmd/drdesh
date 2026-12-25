@@ -441,7 +441,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
 #userList .gender{order:0!important;margin-inline-start:0!important}
 #userList .av{width:44px;height:44px}
 #userList .av img{width:44px;height:44px}
-</style><style>#usersArrow{position:static!important;display:inline-flex!important;align-items:center}</style><style>@media(max-width:760px){#userList .user b{font-size:14px!important}#users{width:290px!important;max-width:86vw!important}}</style><style>@media(max-width:760px){#users{width:262px!important;max-width:80vw!important}}#usersArrow{display:inline-flex!important;visibility:visible!important;opacity:1!important}</style></head>
+</style><style>#usersArrow{position:static!important;display:inline-flex!important;align-items:center}</style><style>@media(max-width:760px){#userList .user b{font-size:14px!important}#users{width:290px!important;max-width:86vw!important}}</style><style>@media(max-width:760px){#users{width:262px!important;max-width:80vw!important}}#usersArrow{display:inline-flex!important;visibility:visible!important;opacity:1!important}</style><style>@media(max-width:760px){#liveBtn{font-size:11px!important;padding:4px 8px!important}#liveBtn small{font-size:10px}}</style></head>
 <body>
 <header>
   <div><h1 id="siteName">💬 شات قعدتنا</h1><div class="addr">qaadtna.dpdns.org</div></div>
@@ -509,7 +509,7 @@ body.adminPage .tabs button{padding:10px 18px;border-radius:10px}</style><style>
         <button class="small" id="hiddenBtn" style="display:none" onclick="socket.emit('toggle-hidden')">🕵️ دخول مخفي</button>
         <button class="small" id="micBtn" onclick="toggleMic()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button class="small warn" id="liveBtn" onclick="startLive()" title="بث مباشر">((•))<br><small>بث مباشر</small></button>
-        <button class="small ghost" style="color:var(--text);border-color:var(--border)" onclick="toggleUsers()">◀</button>
+        
       </div>
       <div id="liveBar" style="display:none;background:#111;color:#fff;border-radius:10px;padding:8px;margin:8px 0;text-align:center">
         <div id="liveTitle" style="font-weight:700;margin-bottom:6px"></div>
@@ -1052,5 +1052,10 @@ async function togglePubRec(){const btn=document.getElementById('pubRecBtn');
  pubRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());btn.style.background='#0284c7';const blob=new Blob(pubChunks,{type:pubRecorder.mimeType});const dur=Math.round((Date.now()-pubStart)/1000);const r=new FileReader();r.onload=()=>socket.emit('public-voice',{dataUrl:r.result,duration:dur});r.readAsDataURL(blob)};
  pubRecorder.start();btn.style.background='#dc2626';toast('عم تسجل... اكبس مرة ثانية للإرسال')}catch(e){toast('ما قدرت أوصل للمايك')}}
 </script>
-<script>setInterval(()=>{const b=document.getElementById('usersArrow');const night=document.querySelector('button[onclick="toggleDark()"]');if(b&&night&&b.previousElementSibling!==night)night.after(b)},500)</script></body>
+<script>setInterval(()=>{const b=document.getElementById('usersArrow');const night=document.querySelector('button[onclick="toggleDark()"]');if(b&&night&&b.previousElementSibling!==night)night.after(b)},500)</script><script>
+const radioSvgPlay='<svg width="20" height="20" viewBox="0 0 24 24" fill="#0284c7"><path d="M8 5v14l11-7z"/></svg>';
+const radioSvgPause='<svg width="20" height="20" viewBox="0 0 24 24" fill="#0284c7"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+setInterval(()=>{const rb=document.getElementById('radioBtn');if(rb){const a=document.getElementById('radioAudio');const want=(a&&!a.paused)?radioSvgPause:radioSvgPlay;if(rb.innerHTML!==want)rb.innerHTML=want}
+const mic=document.getElementById('micBtn'),live=document.getElementById('liveBtn');if(mic&&live&&mic.previousElementSibling!==live)live.after(mic)},600);
+</script></body>
 </html>
