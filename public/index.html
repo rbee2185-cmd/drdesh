@@ -1213,7 +1213,7 @@ h.style.cssText=mode==='w'?'position:absolute;top:0;bottom:0;left:-6px;width:14p
 el.style.position=el.style.position||'relative';el.appendChild(h);
 h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);e.preventDefault();const sy=e.clientY,sx=e.clientX,sh=el.offsetHeight,sw=el.offsetWidth;
 const mv=ev=>{if(mode==='w')el.style.width=Math.max(160,sw-(ev.clientX-sx))+'px';
-else{const nh=Math.max(40,sh-(ev.clientY-sy));el.style.height=nh+'px';el.style.minHeight=nh+'px';const ta=el.querySelector('textarea,input[type=text]');if(ta)ta.style.height=Math.max(30,nh-16)+'px';
+else{const nh=Math.max(28,sh-(ev.clientY-sy));el.style.height=nh+'px';el.style.minHeight=nh+'px';const ta=el.querySelector('textarea,input[type=text]');if(ta)ta.style.height=Math.max(18,nh-16)+'px';ta.style.minHeight='0';
 if(el.id==='bottomNav'){const c=document.getElementById('composer');if(c)c.style.bottom=nh+'px'}}};
 const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);try{localStorage.setItem('qaadtnaSize_'+el.id,mode==='w'?el.style.width:el.style.height)}catch(e){}};
 addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
