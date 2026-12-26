@@ -221,7 +221,7 @@ io.on('connection', (socket) => {
     io.to(me.roomId).emit('message', msg);
     add('messages', msg);
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
-    me.points += 1; syncPoints();
+    me.points += 1; syncPoints(); if(!me._hourAt)me._hourAt=Date.now(); if(Date.now()-me._hourAt>3600000){me._hourAt=Date.now();me.points+=1;syncPoints();socket.emit('notify','تهانينا 🎉 حصلت على 1 🪙 مقابل ساعة حضورك')}
     if (me.role === 'guest' || me.role === 'member') {
       const bw=(db.site_settings[0].badWords?String(db.site_settings[0].badWords).split(/[,،\n]/).map(x=>x.trim()).filter(Boolean):BAD_WORDS); const bad = bw.find(w => text.includes(w));
       if (bad) { me.muted = true; me.mutedUntil = Date.now() + 10 * 60000;
