@@ -508,7 +508,7 @@ body{padding-top:52px}
 #bottomNav{display:flex!important;position:fixed!important;bottom:0!important;right:0!important;left:0!important;height:64px!important;z-index:98!important;background:#fff!important;border-top:1px solid #e5e7eb!important;justify-content:center!important;gap:60px!important;align-items:center!important}
 #composer{position:fixed!important;bottom:64px!important;right:0!important;left:0!important;z-index:97!important;background:#fff!important}
 #msgs{padding-bottom:150px!important}
-}</style><style>@media(min-width:761px){#bottomNav{justify-content:space-around!important;gap:0!important}#msgs{padding-bottom:170px!important}}</style><style>@media(min-width:761px){#composer button{width:42px!important;height:42px!important}#composer button svg{width:27px;height:27px}}</style><style>@media(min-width:761px){#composer{right:228px!important}}</style><style>@media(min-width:761px){#userModal{z-index:99999!important;align-items:flex-end!important;padding-bottom:150px!important}}</style></head>
+}</style><style>@media(min-width:761px){#bottomNav{justify-content:space-around!important;gap:0!important}#msgs{padding-bottom:170px!important}}</style><style>@media(min-width:761px){#composer button{width:42px!important;height:42px!important}#composer button svg{width:27px;height:27px}}</style><style>@media(min-width:761px){#composer{right:228px!important}}</style><style>@media(min-width:761px){#userModal{z-index:99999!important;align-items:flex-end!important;padding-bottom:150px!important}}</style><style>#menuModal .box{max-height:88vh;overflow:auto}#pmModal button{background:#0284c7!important;color:#fff!important}</style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
   <div><h1 id="siteName">💬 شات قعدتنا</h1><div class="addr">qaadtna.dpdns.org</div></div>
@@ -641,9 +641,9 @@ body{padding-top:52px}
     <button class="small" onclick="adminAct('kick')">🚪 طرد</button>
     <button class="small warn" onclick="adminAct('ban')">⛔ حجب</button></div>
   <div id="colorBar" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">
-    <button class="small" style="background:#1a9e1a" onclick="pickColor('green')">أخضر<br><small>100 🪙</small></button>
-    <button class="small" style="background:#1e88e5" onclick="pickColor('vip')">VIP أزرق<br><small>500 🪙</small></button>
-    <button class="small" style="background:#e91e9c" onclick="pickColor('pink')">وردي<br><small>1000 🪙</small></button>
+    <button class="small" style="background:#1a9e1a" onclick="pickColor('green')">أخضر<br><small>10 🪙</small></button>
+    <button class="small" style="background:#1e88e5" onclick="pickColor('vip')">VIP أزرق<br><small>5 🪙</small></button>
+    <button class="small" style="background:#e91e9c" onclick="pickColor('pink')">وردي<br><small>15 🪙</small></button>
   </div>
   <div id="giftBar" style="display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0">
     <button class="small" onclick="pickGift('🌹',5)" style="font-size:20px">🌹<br><small>5 🪙</small></button>
@@ -674,17 +674,17 @@ body{padding-top:52px}
 <div style="background:#fff;border-radius:14px;padding:14px;text-align:center;font-weight:900;margin-bottom:12px">رصيدك الحالي <span id="menuCoins" style="color:#0284c7">0</span> 🪙</div>
 <div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px"><button class="menuRow" id="menuAdminRow" style="display:none" onclick="window.open('/admin','_blank')">🛠️ الإدارة</button>
 <button class="menuRow" onclick="closeModal('menuModal');openProfile()">👤 حسابي <span>›</span></button>
-<button class="menuRow" onclick="toast('شراء الرصيد من الإدارة')">💳 شراء رصيد <span>›</span></button>
+<button class="menuRow" onclick="closeModal('menuModal');openModal('upgradeModal')">💳 شراء رصيد <span>›</span></button>
 <button class="menuRow" onclick="closeModal('menuModal');openModal('upgradeModal')">📊 ترقية حسابي <span>›</span></button></div>
 <div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
 <button class="menuRow" onclick="closeModal('menuModal');openProfile()">🖼️ تغيير الصورة <span>›</span></button>
-<button class="menuRow" onclick="toast('قوائم الحظر عند الإدارة')">🚫 قوائم الحظر <span>›</span></button>
+<button class="menuRow" onclick="toast('ما عندك محظورين حاليًا')">🚫 قوائم الحظر <span>›</span></button>
 <button class="menuRow" onclick="closeModal('menuModal');openModal('settingsModal')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg> الإعدادات <span>›</span></button>
-<button class="menuRow" onclick="toast('زر تحميل التطبيق فوق')">📱 تطبيق قعدتنا <span>›</span></button></div>
+<button class="menuRow" onclick="installApp()">📱 تطبيق قعدتنا <span>›</span></button></div>
 <div style="background:#fff;border-radius:14px;padding:6px 14px;margin-bottom:12px">
-<button class="menuRow" onclick="toast('الشكاوى عبر بلاغ على المستخدم')">📋 قسم الشكاوي <span>›</span></button>
+<button class="menuRow" onclick="toast('للشكوى: اكبس على اسم المستخدم واختر بلاغ وبيوصل للإدارة')">📋 قسم الشكاوى <span>›</span></button>
 <button class="menuRow" onclick="toast('تواصل مع الإدارة بالخاص')">📞 الاتصال بالإدارة <span>›</span></button>
-<button class="menuRow" onclick="toast('رسائلك تنمسح عند الخروج')">🔒 سياسة الخصوصية <span>›</span></button>
+<button class="menuRow" onclick="window.open('/privacy.html','_blank')">🔒 سياسة الخصوصية <span>›</span></button>
 <button class="menuRow" onclick="toast('احترم الجميع وممنوع الإساءة')">📜 شروط الاستخدام <span>›</span></button></div>
 <button class="menuRow" style="background:#fff;border-radius:14px;padding:14px" onclick="doLogout()">⏻ الخروج <span>›</span></button>
 <button class="ghost" style="color:var(--text);margin-top:10px" onclick="closeModal('menuModal')">عودة</button>
@@ -1220,5 +1220,7 @@ addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
 setTimeout(()=>{const c=document.getElementById('composer'),n=document.getElementById('bottomNav'),u=document.querySelector('.users, #users, .usersPanel');
 [c,n].forEach(el=>{if(el){const v=localStorage.getItem('qaadtnaSize_'+el.id);if(v)el.style.height=v}});
 if(n&&c&&localStorage.getItem('qaadtnaSize_bottomNav'))c.style.bottom=localStorage.getItem('qaadtnaSize_bottomNav');
-if(c)drag(c,'h');if(n)drag(n,'h');if(u)drag(u,'w')},800)}</script></body>
+if(c)drag(c,'h');if(n)drag(n,'h');if(u)drag(u,'w')},800)}</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const m=document.getElementById('menuCoins');if(m)m.textContent=me.points}},600);
+function installApp(){if(window._deferredPrompt){window._deferredPrompt.prompt()}else toast('من متصفحك: القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._deferredPrompt=e});</script></body>
 </html>
