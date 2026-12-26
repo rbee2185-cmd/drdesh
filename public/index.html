@@ -633,7 +633,7 @@ button{border-radius:12px}
 <div id="emojiBar" style="display:none;padding-top:8px;font-size:34px;line-height:1.5"></div>
     </div>
   </section>
-<section id="aboutDrdesh" style="max-width:760px;margin:18px auto;background:rgba(255,255,255,.92);border-radius:20px;padding:20px 22px;color:#0f172a;text-align:right;line-height:1.9;box-shadow:0 10px 30px #0003">
+<section id="aboutDrdesh" style="display:none;max-width:760px;margin:18px auto;background:rgba(255,255,255,.92);border-radius:20px;padding:20px 22px;color:#0f172a;text-align:right;line-height:1.9;box-shadow:0 10px 30px #0003">
 <h2 style="margin:0 0 8px;font-size:22px">عن شات قعدتنا</h2>
 <p>شات قعدتنا موقع دردشة عربي مجاني يعمل من الجوال والكمبيوتر دون تحميل أي تطبيق. تقدر تدخل كزائر باسم مستعار أو تنشئ عضوية مجانية، وتختار غرفة من غرف مرتبة حسب الدول العربية مثل فلسطين والأردن والسعودية ومصر والعراق وسوريا ولبنان والمغرب والجزائر واليمن وليبيا وتونس وقطر والكويت والإمارات وعمان والبحرين.</p>
 <h3>شو بتلاقي فيه؟</h3>
@@ -1266,5 +1266,7 @@ b.innerHTML=rooms.map(r=>'<div class="room" style="display:flex;align-items:cent
 tu.onclick=()=>{tu.classList.add('on');tr.classList.remove('on');const b=document.getElementById('panelRooms');if(b)b.style.display='none';document.querySelectorAll('#users .userRow,#userList').forEach(e=>e.style.display='')}},800)</script><script>setInterval(()=>{const b=document.getElementById('hiddenBtn');if(b&&typeof me!=='undefined'&&me&&me.role==='manager'){b.style.display='inline-flex';b.title='الدخول المخفي';const h=document.querySelector('header');if(h&&b.parentElement!==h)h.appendChild(b)}},700)</script><script>setInterval(()=>{const m=document.getElementById('adminModal');if(!m||document.getElementById('createAccBox'))return;const box=m.querySelector('.box');if(!box)return;
 const d=document.createElement('div');d.id='createAccBox';d.style.cssText='padding:12px;border-top:2px solid #eee';
 d.innerHTML='<h3>إضافة سوبر إداري / أدمن / مشرف</h3><input id="caName" placeholder="الاسم" style="width:100%;padding:10px;margin:4px 0"><input id="caPass" type="password" placeholder="كلمة السر" style="width:100%;padding:10px;margin:4px 0"><select id="caRole" style="width:100%;padding:10px;margin:4px 0"><option value="manager">سوبر إداري (مدير عام)</option><option value="admin">أدمن (إداري)</option><option value="moderator">مشرف</option><option value="pink">🌸 وردة القعدة (زهري للبنات، بدون صلاحيات)</option></select><button style="width:100%;padding:12px;background:#0a84ff;color:#fff;border:0;border-radius:12px;font-weight:800" onclick="socket.emit(\'admin-create-account\',{name:document.getElementById(\'caName\').value,password:document.getElementById(\'caPass\').value,role:document.getElementById(\'caRole\').value})">إنشاء الحساب</button>';
-box.appendChild(d)},900)</script></body>
+box.appendChild(d)},900)</script><script>setInterval(()=>{if(document.getElementById('aboutBtn'))return;const a=document.querySelector('a[href="/privacy.html"]');if(!a)return;
+const b=document.createElement('button');b.id='aboutBtn';b.textContent='عن شات قعدتنا';b.style.cssText='background:transparent;border:0;color:#0a84ff;font-weight:700;cursor:pointer;margin-inline-start:8px';
+b.onclick=()=>{const s=document.getElementById('aboutDrdesh');s.style.display=s.style.display==='none'?'block':'none';s.scrollIntoView({behavior:'smooth'})};a.after(b)},800)</script></body>
 </html>
