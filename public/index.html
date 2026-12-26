@@ -709,7 +709,7 @@ body{padding-top:52px}
     <input type="file" id="pmImg" accept="image/*" style="display:none" onchange="sendImage(this)">
     <button class="small" id="recBtn" onclick="toggleRec()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="small" onclick="sendGift()">🎁</button>
-    <input type="text" id="pmInput" placeholder="رسالة خاصة..." onkeydown="if(event.key==='Enter')sendPm()" style="flex:1">
+    <button class="small" onclick="const i=document.getElementById('pmInput');i.value+='😀';i.focus()">😀</button><input type="text" id="pmInput" placeholder="رسالة خاصة..." onkeydown="if(event.key==='Enter')sendPm()" style="flex:1">
     <button onclick="sendPm()">⬆</button>
   </div>
 </div></div>
