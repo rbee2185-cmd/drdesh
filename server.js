@@ -210,14 +210,14 @@ io.on('connection', (socket) => {
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
   const BAD_WORDS = ['كس','طيز','زب','شرموط','قحبة','منيوك','خول','عرص','كلب','حمار','غبي','حقير','وسخ','قذر','لعنة','اخرس','انقلع','تفو'];
-  socket.on('message', ({ text, color, size }) => {
+  socket.on('message', ({ text, color, size, bold, italic }) => {
     if (!me?.roomId) return; if (!rateOk('msg:'+me.id, 20, 10*1000)) return fail('على مهلك، رسائل كثيرة بسرعة');
     if (me.muted && me.mutedUntil && me.mutedUntil < Date.now()) { me.muted=false; me.mutedUntil=0; } if (me.muted) return fail('أنت مكتوم من الإدارة');
     text = String(text || '').trim().slice(0, 1000); if (!text) return;
     if ((db.site_settings[0].mutedRooms||'').split(',').includes(me.roomId) && !['admin','manager','moderator'].includes(me.role)) return fail('هذه الغرفة مسكوتة من الإدارة');
     if (db.site_settings[0].quietMode && !['admin','manager','moderator'].includes(me.role)) return fail('الوضع الهادئ مفعّل، العام موقوف مؤقتًا');
     if (db.site_settings[0].linkBlock && ['guest','member'].includes(me.role) && /https?:\/\/|www\./i.test(text)) return fail('نشر الروابط ممنوع');
-    const msg = { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', size: Math.min(29, Math.max(16, +size || 16)), at: now() };
+    const msg = { id: uid(), roomId: me.roomId, fromId: me.id, from: me.name, role: me.role, text, color: /^#[0-9a-f]{6}$/i.test(color || '') ? color : '', size: Math.min(29, Math.max(16, +size || 16)), bold:!!bold, italic:!!italic, at: now() };
     io.to(me.roomId).emit('message', msg);
     add('messages', msg);
     if (db.messages.length > 5000) remove('messages', db.messages[0].id);
