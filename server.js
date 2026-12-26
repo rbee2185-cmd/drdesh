@@ -422,9 +422,9 @@ io.on('connection', (socket) => {
   socket.on('admin-create-account',({name,password,role})=>{if(!me||me.role!=='manager')return fail('إنشاء حسابات الإدارة للمدير العام فقط');
 const n=String(name||'').trim().slice(0,24);if(!n||!password||password.length<4)return fail('اكتب الاسم وكلمة سر 4 أحرف على الأقل');
 if(db.members.some(m=>m.name===n))return fail('الاسم مستخدم');
-const r=['manager','admin','moderator'].includes(role)?role:'moderator';const salt=uid();
-add('members',{id:uid(),name:n,gender:'',role:r,points:1000,salt,passHash:hash(password,salt),status:ROLE_AR[r],avatar:'',createdAt:now()});
-logAdmin(me,'إنشاء حساب '+ROLE_AR[r],n);socket.emit('notify','تم إنشاء حساب '+n+' بصلاحية '+ROLE_AR[r]);socket.emit('admin-refresh')});
+const pink=role==='pink';const r=pink?'member':(['manager','admin','moderator'].includes(role)?role:'moderator');const salt=uid();
+add('members',{id:uid(),name:n,gender:'',role:r,points:1000,salt,passHash:hash(password,salt),status:pink?'🌸 وردة القعدة':ROLE_AR[r],color:pink?'pink':'',avatar:'',createdAt:now()});
+logAdmin(me,'إنشاء حساب '+(pink?'وردة القعدة':ROLE_AR[r]),n);socket.emit('notify','تم إنشاء حساب '+n+(pink?' بلون زهري وردة القعدة':' بصلاحية '+ROLE_AR[r]));socket.emit('admin-refresh')});
 socket.on('admin-report', ({ id, status }) => {
     if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
     const r = db.reports.find(x => x.id === id); if (r) { r.status = status === 'closed' ? 'closed' : 'open'; save('reports', r); logAdmin(me, 'مراجعة بلاغ', r.about); }
