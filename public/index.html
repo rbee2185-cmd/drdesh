@@ -508,7 +508,9 @@ body{padding-top:52px}
 #bottomNav{display:flex!important;position:fixed!important;bottom:0!important;right:0!important;left:0!important;height:64px!important;z-index:98!important;background:#fff!important;border-top:1px solid #e5e7eb!important;justify-content:center!important;gap:60px!important;align-items:center!important}
 #composer{position:fixed!important;bottom:64px!important;right:0!important;left:0!important;z-index:97!important;background:#fff!important}
 #msgs{padding-bottom:150px!important}
-}</style><style>@media(min-width:761px){#bottomNav{justify-content:space-around!important;gap:0!important}#msgs{padding-bottom:170px!important}}</style><style>@media(min-width:761px){#composer button{width:42px!important;height:42px!important}#composer button svg{width:27px;height:27px}}</style><style>@media(min-width:761px){#composer{right:228px!important}}</style><style>@media(min-width:761px){#userModal{z-index:99999!important;align-items:flex-end!important;padding-bottom:150px!important}}</style><style>#menuModal .box{max-height:88vh;overflow:auto}#pmModal button{background:#0284c7!important;color:#fff!important}</style><style>.modal{z-index:99999!important}</style></head>
+}</style><style>@media(min-width:761px){#bottomNav{justify-content:space-around!important;gap:0!important}#msgs{padding-bottom:170px!important}}</style><style>@media(min-width:761px){#composer button{width:42px!important;height:42px!important}#composer button svg{width:27px;height:27px}}</style><style>@media(min-width:761px){#composer{right:228px!important}}</style><style>@media(min-width:761px){#userModal{z-index:99999!important;align-items:flex-end!important;padding-bottom:150px!important}}</style><style>#menuModal .box{max-height:88vh;overflow:auto}#pmModal button{background:#0284c7!important;color:#fff!important}</style><style>.modal{z-index:99999!important}</style><style>.sys{color:#0284c7!important;font-weight:700;text-align:center;background:transparent!important;border:0!important}
+#panelTabs{display:flex;gap:6px;margin:8px 0}#panelTabs button{flex:1;border-radius:10px;padding:8px;font-weight:800;border:0;background:#e5e7eb}
+#panelTabs button.on{background:#0284c7;color:#fff}</style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
   <div><h1 id="siteName">💬 شات قعدتنا</h1><div class="addr">qaadtna.dpdns.org</div></div>
@@ -1222,5 +1224,12 @@ setTimeout(()=>{const c=document.getElementById('composer'),n=document.getElemen
 if(n&&c&&localStorage.getItem('qaadtnaSize_bottomNav'))c.style.bottom=localStorage.getItem('qaadtnaSize_bottomNav');
 if(c)drag(c,'h');if(n)drag(n,'h');if(u)drag(u,'w')},800)}</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const m=document.getElementById('menuCoins');if(m)m.textContent=me.points}},600);
 function installApp(){if(window._deferredPrompt){window._deferredPrompt.prompt()}else toast('من متصفحك: القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._deferredPrompt=e});</script></body>
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._deferredPrompt=e});</script><script>setTimeout(()=>{const u=document.getElementById('users');if(!u||document.getElementById('panelTabs'))return;
+const t=document.createElement('div');t.id='panelTabs';
+t.innerHTML='<button class="on" id="tabUsers">المتواجدون</button><button id="tabRooms">الغرف</button>';
+const card=document.getElementById('myCard');if(card)card.after(t);else u.prepend(t);
+const roomsBox=document.createElement('div');roomsBox.id='panelRooms';roomsBox.style.display='none';u.appendChild(roomsBox);
+document.getElementById('tabRooms').onclick=()=>{document.getElementById('tabRooms').classList.add('on');document.getElementById('tabUsers').classList.remove('on');
+roomsBox.style.display='block';roomsBox.innerHTML=(window.rooms||[]).map(r=>'<div style="padding:8px;border-bottom:1px solid #eee;cursor:pointer" onclick="joinRoom(\''+r.id+'\')"><b>'+r.name+'</b> <small>'+r.online+'/1000</small></div>').join('')};
+document.getElementById('tabUsers').onclick=()=>{document.getElementById('tabUsers').classList.add('on');document.getElementById('tabRooms').classList.remove('on');roomsBox.style.display='none'}},1000)</script></body>
 </html>
