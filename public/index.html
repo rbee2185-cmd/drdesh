@@ -802,7 +802,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)}
 function closeModal(id){$(id).style.display='none'}
 function openModal(id){$(id).style.display='flex'}
-function toggleUsers(){const u=$('users');const hide=u.style.display!=='none';u.style.display=hide?'none':'block';if(window.innerWidth>760){const c=document.getElementById('composer');if(c)c.style.right=hide?'8px':''}}
+function toggleUsers(){const u=$('users');const hide=u.style.display!=='none';u.style.display=hide?'none':'block';if(window.innerWidth>760){const c=document.getElementById('composer');if(c){c.style.setProperty('right',hide?'8px':'246px','important')}}}
 document.addEventListener('focusin',e=>{if(e.target.id==='msgInput')$('bottomNav').style.display='none'});
 document.addEventListener('focusout',e=>{if(e.target.id==='msgInput')$('bottomNav').style.display=''});
 function toggleDark(){document.body.classList.toggle('dark');localStorage.drdeshDark=document.body.classList.contains('dark')?'1':''}
