@@ -1059,8 +1059,8 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
 <input id="mvName" placeholder="اسم المستخدم"><select id="mvRoom">${d.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
 <button onclick="socket.emit('admin-move',{name:document.getElementById('mvName').value,roomId:document.getElementById('mvRoom').value})">نقل المستخدم</button>
 <select id="muteRoomSel">${d.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
-<div style="display:flex;gap:8px"><button onclick="socket.emit('admin-settings',{mutedRooms:document.getElementById('muteRoomSel').value})">إسكات الغرفة</button>
-<button onclick="socket.emit('admin-settings',{mutedRooms:''})">فك إسكات الكل</button></div></div>
+<div style="display:flex;gap:8px"><button onclick="if(confirm('هل تريد إسكات العام في هذه الغرفة؟'))socket.emit('admin-settings',{mutedRooms:document.getElementById('muteRoomSel').value})">إسكات الغرفة</button>
+<button onclick="if(confirm('هل تريد فك إسكات العام؟'))socket.emit('admin-settings',{mutedRooms:''})">فك إسكات الكل</button></div></div>
 <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>أدوات سريعة</b>
    <button onclick="socket.emit('admin-contest',{coins:50})">سحب جوائز</button>
    <button onclick="if(confirm('مسح رسائل العام؟'))socket.emit('admin-clear',{})">مسح رسائل العام</button>
