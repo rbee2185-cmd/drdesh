@@ -734,7 +734,7 @@ button{border-radius:12px}
     <input type="file" id="pmImg" accept="image/*" style="display:none" onchange="sendImage(this)">
     <button class="small" id="recBtn" onclick="toggleRec()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="small" onclick="sendGift()">🎁</button>
-    <button class="small" onclick="const i=document.getElementById('pmInput');i.value+='😀';i.focus()">😀</button><input type="text" id="pmInput" placeholder="رسالة خاصة..." onkeydown="if(event.key==='Enter')sendPm()" style="flex:1">
+    <button class="small" onclick="togglePmEmoji()">😀</button><input type="text" id="pmInput" placeholder="رسالة خاصة..." onkeydown="if(event.key==='Enter')sendPm()" style="flex:1">
     <button onclick="sendPm()">⬆</button>
   </div>
 </div></div>
@@ -1254,5 +1254,5 @@ const card=document.getElementById('myCard');if(card)card.after(t);else u.prepen
 const roomsBox=document.createElement('div');roomsBox.id='panelRooms';roomsBox.style.display='none';u.appendChild(roomsBox);
 document.getElementById('tabRooms').onclick=()=>{document.getElementById('tabRooms').classList.add('on');document.getElementById('tabUsers').classList.remove('on');
 roomsBox.style.display='block';roomsBox.innerHTML=(window.rooms||[]).map(r=>'<div style="padding:8px;border-bottom:1px solid #eee;cursor:pointer" onclick="joinRoom(\''+r.id+'\')"><b>'+r.name+'</b> <small>'+r.online+'/1000</small></div>').join('')};
-document.getElementById('tabUsers').onclick=()=>{document.getElementById('tabUsers').classList.add('on');document.getElementById('tabRooms').classList.remove('on');roomsBox.style.display='none'}},1000)</script></body>
+document.getElementById('tabUsers').onclick=()=>{document.getElementById('tabUsers').classList.add('on');document.getElementById('tabRooms').classList.remove('on');roomsBox.style.display='none'}},1000)</script><script>function togglePmEmoji(){let b=document.getElementById('pmEmojiBar');if(!b){b=document.createElement('div');b.id='pmEmojiBar';b.style.cssText='background:#fff;border-radius:16px;box-shadow:0 8px 30px #0003;padding:12px;max-height:35vh;overflow:auto;font-size:34px;line-height:1.5';b.innerHTML=[...EMOJIS].map(e=>'<span style="cursor:pointer;display:inline-block" onclick="document.getElementById(\'pmInput\').value+=\''+e+'\';document.getElementById(\'pmEmojiBar\').style.display=\'none\';document.getElementById(\'pmInput\').focus()">'+e+'</span>').join(' ');document.getElementById('pmMsgs').after(b)}b.style.display=b.style.display==='none'?'block':'none'}</script></body>
 </html>
