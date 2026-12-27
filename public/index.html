@@ -631,6 +631,14 @@ button{border-radius:12px}
  .msg .mText{color:#fff!important;font-size:15.5px!important;line-height:1.6}
  .msg .mText img{max-width:220px!important;width:auto!important;height:auto!important;border-radius:14px!important}
  .msg .tm{margin-inline-start:auto;color:#8f87c9!important;font-size:11px!important;padding-top:8px;white-space:nowrap}
+ /* public msg: avatar first on LEFT, name beside it (fixed), text below them */
+ .msg[data-m-done="1"]{display:grid!important;direction:ltr!important;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"av name tm" "text text text";grid-auto-rows:0;gap:0 9px!important;align-items:center;background:linear-gradient(135deg,#322a73,#251e5c)!important;border:1px solid #4c3fa3!important;border-radius:18px!important;padding:9px 12px 11px!important;box-shadow:0 8px 22px #00000038;text-align:left!important}
+ .msg[data-m-done="1"][data-role="moderator"],.msg[data-m-done="1"][data-role="manager"]{border-color:var(--mGold)!important;background:linear-gradient(135deg,#3a2c5e,#2a1e52)!important}
+ .msg[data-m-done="1"] .mAvatar{grid-area:av}
+ .msg[data-m-done="1"] .mBubble{display:contents}
+ #msgs .msg[data-m-done="1"] .mBubble b{grid-area:name;direction:rtl!important;text-align:left!important;margin:0!important;align-self:center;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+ .msg[data-m-done="1"] .mText{grid-area:text;direction:rtl;text-align:right;min-width:0;overflow-wrap:anywhere;margin-top:6px}
+ .msg[data-m-done="1"] .tm{grid-area:tm;margin:0!important;padding-top:0!important;align-self:center}
  .sys{align-self:center;background:var(--mPurple2)!important;color:var(--mLav)!important;border:1px solid var(--mLine)!important;border-radius:999px!important;padding:6px 16px!important;font-size:13px!important;font-weight:700;text-align:center!important}
  /* ---------- composer ---------- */
  #emojiBar{order:2;background:var(--mPurple2)!important;border-top:1px solid var(--mLine);padding:10px 12px!important;max-height:34vh;overflow:auto}
@@ -1669,6 +1677,14 @@ header button{background:#2d2766!important;color:#fff!important;border-radius:99
  .msg .mText{color:#fff!important;font-size:15.5px!important;line-height:1.6}
  .msg .mText img{max-width:220px!important;width:auto!important;height:auto!important;border-radius:14px!important}
  .msg .tm{margin-inline-start:auto;color:#8f87c9!important;font-size:11px!important;padding-top:8px;white-space:nowrap}
+ /* public msg: avatar first on LEFT, name beside it (fixed), text below them */
+ .msg[data-m-done="1"]{display:grid!important;direction:ltr!important;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"av name tm" "text text text";grid-auto-rows:0;gap:0 9px!important;align-items:center;background:linear-gradient(135deg,#322a73,#251e5c)!important;border:1px solid #4c3fa3!important;border-radius:18px!important;padding:9px 12px 11px!important;box-shadow:0 8px 22px #00000038;text-align:left!important}
+ .msg[data-m-done="1"][data-role="moderator"],.msg[data-m-done="1"][data-role="manager"]{border-color:var(--mGold)!important;background:linear-gradient(135deg,#3a2c5e,#2a1e52)!important}
+ .msg[data-m-done="1"] .mAvatar{grid-area:av}
+ .msg[data-m-done="1"] .mBubble{display:contents}
+ #msgs .msg[data-m-done="1"] .mBubble b{grid-area:name;direction:rtl!important;text-align:left!important;margin:0!important;align-self:center;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+ .msg[data-m-done="1"] .mText{grid-area:text;direction:rtl;text-align:right;min-width:0;overflow-wrap:anywhere;margin-top:6px}
+ .msg[data-m-done="1"] .tm{grid-area:tm;margin:0!important;padding-top:0!important;align-self:center}
  .sys{align-self:center;background:var(--mPurple2)!important;color:var(--mLav)!important;border:1px solid var(--mLine)!important;border-radius:999px!important;padding:6px 16px!important;font-size:13px!important;font-weight:700;text-align:center!important}
  /* ---------- composer ---------- */
  #emojiBar{order:2;background:var(--mPurple2)!important;border-top:1px solid var(--mLine);padding:10px 12px!important;max-height:34vh;overflow:auto}
