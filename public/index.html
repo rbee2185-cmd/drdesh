@@ -1150,7 +1150,7 @@ button{border-radius:12px}
 <button class="menuRow" onclick="toast('تواصل مع الإدارة بالخاص')">📞 الاتصال بالإدارة <span>›</span></button>
 <button class="menuRow" onclick="window.open('/privacy.html','_blank')">🔒 سياسة الخصوصية <span>›</span></button>
 <button class="menuRow" onclick="toast('احترم الجميع وممنوع الإساءة')">📜 شروط الاستخدام <span>›</span></button></div>
-<button class="menuRow" style="background:#fff;border-radius:14px;padding:14px" onclick="doLogout()">⏻ الخروج <span>›</span></button>
+<button class="menuRow" class="admCard" onclick="doLogout()">⏻ الخروج <span>›</span></button>
 <button class="ghost" style="color:var(--text);margin-top:10px" onclick="closeModal('menuModal')">عودة</button>
 </div></div>
 <div class="modal" id="upgradeModal"><div class="box" style="background:#eef2f7;max-width:760px">
@@ -1210,13 +1210,18 @@ button{border-radius:12px}
 </div></div>
 
 <!-- لوحة الإدارة -->
-<div class="modal" id="adminModal"><div class="box" style="width:min(860px,100%)">
-  <div style="display:flex;align-items:center"><h3 style="flex:1;margin:0">🛠️ لوحة الإدارة</h3>
-  <button class="small warn" onclick="closeModal('adminModal')">✖</button></div>
-  <div class="tabs" style="margin-top:12px">
-    <button onclick="adminTab('stats')">إحصائيات</button><button onclick="adminTab('rooms')">الغرف</button>
-    <button onclick="adminTab('users')">المستخدمون</button><button onclick="adminTab('reports')">البلاغات</button>
-    <button onclick="adminTab('control')">التحكم</button><button onclick="adminTab('economy')">العملات</button><button onclick="adminTab('settings')">الإعدادات</button><button onclick="adminTab('log')">سجل الإجراءات</button>
+<div class="modal" id="adminModal"><div class="box">
+  <div class="admHead"><h3>🛠️ لوحة الإدارة</h3>
+  <button class="small warn admClose" onclick="closeModal('adminModal')">✖</button></div>
+  <div class="tabs admTabs">
+    <button data-tab="stats" onclick="adminTab('stats')">📊 إحصائيات</button>
+    <button data-tab="users" onclick="adminTab('users')">👥 المستخدمون</button>
+    <button data-tab="rooms" onclick="adminTab('rooms')">🏠 الغرف</button>
+    <button data-tab="reports" onclick="adminTab('reports')">🚩 البلاغات</button>
+    <button data-tab="control" onclick="adminTab('control')">🎛️ التحكم</button>
+    <button data-tab="economy" onclick="adminTab('economy')">🪙 العملات</button>
+    <button data-tab="settings" onclick="adminTab('settings')">⚙️ الإعدادات</button>
+    <button data-tab="log" onclick="adminTab('log')">📜 سجل الإجراءات</button>
   </div>
   <div id="adminBody"></div>
 </div></div>
@@ -1516,22 +1521,26 @@ function saveProfile(){socket.emit('profile',{name:$('pName').value,status:$('pS
 function openAdmin(){openModal('adminModal');socket.emit('admin-data')}
 socket.on('admin-refresh',()=>socket.emit('admin-data'));
 socket.on('admin-data',d=>{adminData=d;adminTab(window._at||'stats')});
-function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=adminData;
-  if(t==='stats')b.innerHTML=`<p>المتواجدون الآن: <b>${d.stats.online}</b> · الأعضاء: <b>${d.stats.members}</b> · الرسائل: <b>${d.stats.messages}</b> · بلاغات مفتوحة: <b>${d.stats.reports}</b></p>`;
-  if(t==='rooms')b.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:10px"><input id="newRoom" placeholder="اسم غرفة جديدة"><button onclick="adminRoomAdd()">إضافة</button></div>`+
-    `<table><tr><th>الغرفة</th><th>حاضرون</th><th>تضخيم</th><th></th></tr>`+d.rooms.map(r=>`<tr><td>${esc(r.name)} ${r.locked?'🔒':''}</td><td>${r.online}</td><td><input type="number" id="fake_${r.id}" value="${(window._fakeRooms||{})[r.id]||0}" style="width:70px"> <button class="small" onclick="saveFakeRoom('${r.id}')">حفظ</button></td>
+function adminTab(t){window._at=t;document.querySelectorAll('#adminModal .admTabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));if(!adminData)return;const b=$('adminBody'),d=adminData;
+  if(t==='stats')b.innerHTML=`<div class="admSec"><h4>📊 إحصائيات الموقع</h4><div class="admStats">
+    <div class="admStat"><span>🟢</span><b>${d.stats.online}</b><small>المتواجدون الآن</small></div>
+    <div class="admStat"><span>👥</span><b>${d.stats.members}</b><small>الأعضاء</small></div>
+    <div class="admStat"><span>💬</span><b>${d.stats.messages}</b><small>الرسائل</small></div>
+    <div class="admStat"><span>🚩</span><b>${d.stats.reports}</b><small>بلاغات مفتوحة</small></div></div></div>`;
+  if(t==='rooms')b.innerHTML=`<div class="admSec"><h4>🏠 إدارة الغرف</h4><div class="admRow"><input id="newRoom" placeholder="اسم غرفة جديدة"><button onclick="adminRoomAdd()">➕ إضافة غرفة</button></div>`+
+    `<div class="admTableWrap"><table><tr><th>الغرفة</th><th>حاضرون</th><th>تضخيم</th><th></th></tr>`+d.rooms.map(r=>`<tr><td>${esc(r.name)} ${r.locked?'🔒':''}</td><td>${r.online}</td><td><input type="number" id="fake_${r.id}" value="${(window._fakeRooms||{})[r.id]||0}" style="width:70px"> <button class="small" onclick="saveFakeRoom('${r.id}')">حفظ</button></td>
     <td><button class="small" onclick="socket.emit('admin-room',{action:'move',room:{id:'${r.id}',dir:-1}})">⬆️</button>
     <button class="small" onclick="socket.emit('admin-room',{action:'move',room:{id:'${r.id}',dir:1}})">⬇️</button>
     <button class="small" onclick="adminRoomRename('${r.id}','${esc(r.name)}')">✏️ تغيير الاسم</button>
     <button class="small" onclick="adminRoomPassword('${r.id}',${!!r.hasPassword})">${r.hasPassword?'🔑 تغيير/حذف كلمة السر':'🔑 وضع كلمة سر'}</button>
     <button class="small" onclick="adminRoomLock('${r.id}',${!r.locked})">${r.locked?'🔓 فتح الغرفة':'🔒 إغلاق الغرفة'}</button>
-    <button class="small warn" onclick="if(confirm('حذف الغرفة؟'))socket.emit('admin-room',{action:'delete',room:{id:'${r.id}'}})">حذف</button></td></tr>`).join('')+'</table>';
-  if(t==='users')b.innerHTML=`<h4>المتواجدون</h4><table><tr><th>الاسم</th><th>الصلاحية</th><th>الآي بي</th><th>إجراءات</th></tr>`+
+    <button class="small warn" onclick="if(confirm('حذف الغرفة؟'))socket.emit('admin-room',{action:'delete',room:{id:'${r.id}'}})">حذف</button></td></tr>`).join('')+'</table></div></div>';
+  if(t==='users')b.innerHTML=`<div class="admSec"><h4>🟢 المتواجدون الآن</h4><div class="admTableWrap"><table><tr><th>الاسم</th><th>الصلاحية</th><th>الآي بي</th><th>إجراءات</th></tr>`+
     d.online.map(u=>`<tr><td>${esc(u.name)}</td><td>${u.roleAr}</td><td dir="ltr">${esc(u.ip||'—')}</td><td>
     <button class="small" onclick="socket.emit('admin-user',{action:'mute',targetId:'${u.id}'})">${u.muted?'فك كتم':'كتم'}</button>
     <button class="small" onclick="socket.emit('admin-user',{action:'kick',targetId:'${u.id}'})">طرد</button>
     <button class="small warn" onclick="if(confirm('حظر؟'))socket.emit('admin-user',{action:'ban',targetId:'${u.id}'})">حظر</button></td></tr>`).join('')+
-    `</table><h4>الأعضاء والصلاحيات</h4><table><tr><th>العضو</th><th>الصلاحية</th><th>العملات 🪙</th><th>تغيير</th></tr>`+
+    `</table></div></div><div class="admSec"><h4>👥 الأعضاء والصلاحيات</h4><div class="admTableWrap"><table><tr><th>العضو</th><th>الصلاحية</th><th>العملات 🪙</th><th>تغيير</th></tr>`+
     d.members.map(m=>`<tr><td>${esc(m.name)}${badge(m.role)}</td><td>${{member:'عضو',moderator:'مشرف',admin:'أدمن',manager:'مدير عام'}[m.role]||m.role}</td><td><b>${m.points||0} 🪙</b><br>
     <button class="small" onclick="socket.emit('admin-user',{action:'coins',targetId:'${m.id}',amount:100})">+100</button>
     <button class="small" onclick="socket.emit('admin-user',{action:'coins',targetId:'${m.id}',amount:500})">+500</button>
@@ -1545,47 +1554,48 @@ function adminTab(t){window._at=t;if(!adminData)return;const b=$('adminBody'),d=
     <button class="small" style="background:#1e88e5" onclick="socket.emit('admin-user',{action:'color',targetId:'${m.id}',role:'vip'})">VIP أزرق</button>
     <button class="small" style="background:#e91e9c" onclick="socket.emit('admin-user',{action:'color',targetId:'${m.id}',role:'pink'})">وردي</button>
     <button class="small ghost" style="color:var(--text)" onclick="socket.emit('admin-user',{action:'color',targetId:'${m.id}',role:''})">بدون لون</button></td></tr>`).join('')+
-    `</table><h4>المحظورون</h4>`+(d.bans.map(x=>`<p>${esc(x.name)} <button class="small" onclick="socket.emit('admin-user',{action:'unban',targetId:'${x.id}'})">فك الحظر</button></p>`).join('')||'<p>لا أحد</p>');
-  if(t==='reports')b.innerHTML=d.reports.map(r=>`<div class="card"><b>بلاغ من ${esc(r.by)} عن ${esc(r.about)}</b> (${r.status})<br>${esc(r.text)}<br><small>${esc(r.reason)}</small><br>
-    <button class="small" onclick="socket.emit('admin-report',{id:'${r.id}',status:'closed'})">إغلاق البلاغ</button></div>`).join('')||'<p>لا بلاغات</p>';
+    `</table></div></div><div class="admSec"><h4>⛔ المحظورون</h4>`+(d.bans.map(x=>`<p class="admBanRow"><b>${esc(x.name)}</b> <button class="small" onclick="socket.emit('admin-user',{action:'unban',targetId:'${x.id}'})">فك الحظر</button></p>`).join('')||'<p class="admEmpty">لا أحد محظور</p>')+'</div>';
+  if(t==='reports')b.innerHTML='<div class="admSec"><h4>🚩 البلاغات</h4>'+(d.reports.map(r=>`<div class="card admReport"><b>بلاغ من ${esc(r.by)} عن ${esc(r.about)}</b> (${r.status})<br>${esc(r.text)}<br><small>${esc(r.reason)}</small><br>
+    <button class="small" onclick="socket.emit('admin-report',{id:'${r.id}',status:'closed'})">إغلاق البلاغ</button></div>`).join('')||'<p class="admEmpty">لا بلاغات</p>')+'</div>';
   if(t==='control')b.innerHTML=`<div style="display:grid;gap:12px">
-   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>تحكم بالعام</b>
+   <div class="admCard"><b class="admCardTitle">تحكم بالعام</b>
    <label style="display:flex;justify-content:space-between">الوضع الهادئ (إيقاف العام) <input type="checkbox" id="cQuiet" ${d.settings.quietMode?'checked':''}></label>
    <label style="display:flex;justify-content:space-between">منع الروابط عن الزوار والأعضاء <input type="checkbox" id="cLinks" ${d.settings.linkBlock?'checked':''}></label>
    <label>رسالة مثبتة أعلى العام<input id="cPin" value="${esc(d.settings.pinnedMsg||'')}"></label>
    <button onclick="socket.emit('admin-settings',{quietMode:document.getElementById('cQuiet').checked,linkBlock:document.getElementById('cLinks').checked,pinnedMsg:document.getElementById('cPin').value})">حفظ التحكم</button></div>
-   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>المتواجدون والدخول</b>
+   <div class="admCard"><b class="admCardTitle">المتواجدون والدخول</b>
 <label>تضخيم عدد المتواجدين (+ رقم)<input id="cFake" type="number" value="${d.settings.fakeCount||0}"></label>
 <label>وضع الدخول<select id="cEntry"><option value="both" ${d.settings.entryMode==='both'?'selected':''}>زوار وأعضاء</option><option value="guests" ${d.settings.entryMode==='guests'?'selected':''}>الضيوف فقط</option><option value="members" ${d.settings.entryMode==='members'?'selected':''}>الأعضاء فقط</option></select></label>
 <label style="display:flex;justify-content:space-between">قفل التسجيل مؤقتًا <input type="checkbox" id="cLockReg" ${d.settings.lockRegister?'checked':''}></label>
 <button onclick="socket.emit('admin-settings',{fakeCount:+document.getElementById('cFake').value,entryMode:document.getElementById('cEntry').value,lockRegister:document.getElementById('cLockReg').checked})">حفظ</button></div>
-<div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>نقل مستخدم وإسكات غرفة</b>
+<div class="admCard"><b class="admCardTitle">نقل مستخدم وإسكات غرفة</b>
 <input id="mvName" placeholder="اسم المستخدم"><select id="mvRoom">${d.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
 <button onclick="socket.emit('admin-move',{name:document.getElementById('mvName').value,roomId:document.getElementById('mvRoom').value})">نقل المستخدم</button>
 <select id="muteRoomSel">${d.rooms.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select>
 <div style="display:flex;gap:8px"><button onclick="if(confirm('هل تريد إسكات العام في هذه الغرفة؟'))socket.emit('admin-settings',{mutedRooms:document.getElementById('muteRoomSel').value})">إسكات الغرفة</button>
 <button onclick="if(confirm('هل تريد فك إسكات العام؟'))socket.emit('admin-settings',{mutedRooms:''})">فك إسكات الكل</button></div></div>
-<div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>أدوات سريعة</b>
+<div class="admCard"><b class="admCardTitle">أدوات سريعة</b>
    <button onclick="socket.emit('admin-contest',{coins:50})">سحب جوائز</button>
    <button onclick="if(confirm('مسح رسائل العام؟'))socket.emit('admin-clear',{})">مسح رسائل العام</button>
    <button onclick="socket.emit('admin-backup')">نسخة احتياطية</button></div></div>`;
   else if(t==='economy')b.innerHTML=`<div style="display:grid;gap:12px">
-   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>تعديل عملات عضو</b>
+   <div class="admCard"><b class="admCardTitle">تعديل عملات عضو</b>
    <input id="coinName" placeholder="اسم المستخدم"><input id="coinAmt" type="number" placeholder="المبلغ (+ أو -)">
    <button onclick="socket.emit('admin-coins',{name:document.getElementById('coinName').value,amount:+document.getElementById('coinAmt').value})">تنفيذ</button></div>
-   <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>إعادة تعيين كلمة سر عضو</b>
+   <div class="admCard"><b class="admCardTitle">إعادة تعيين كلمة سر عضو</b>
    <input id="pwName" placeholder="اسم العضو"><input id="pwNew" placeholder="كلمة السر الجديدة">
    <button onclick="socket.emit('admin-resetpw',{name:document.getElementById('pwName').value,password:document.getElementById('pwNew').value})">تغيير</button></div></div>`;
-  else if(t==='settings')b.innerHTML=`<div style="display:grid;gap:10px">
+  else if(t==='settings')b.innerHTML=`<div style="display:grid;gap:12px">
+    <div class="admCard"><b class="admCardTitle">بيانات الموقع</b>
     <label>اسم الموقع<input id="sName" value="${esc(d.settings.siteName)}"></label>
     <label>إعلان عام<input id="sAnn" value="${esc(d.settings.announcement||'')}"></label>
     <label>القوانين<textarea id="sRules" rows="4">${esc(d.settings.rules||'')}</textarea></label>
     <label>رابط محطة راديو الإدارة<input id="sRadio" placeholder="https://..." value="${esc(d.settings.radioUrl||'')}"></label>
-    <label>لون ستايل الموقع<input type="color" id="sStyle" value="${esc(d.settings.styleColor||'#7b2d8b')}"></label>
-    <div style="background:#fff;border-radius:14px;padding:14px"><b>التحكم بالمزايا</b>
-${[['camera','الكاميرا'],['live','البث المباشر'],['mic','المايك الصوتي'],['images','إرسال الصور'],['calls','مكالمات الخاص']].map(([k,label])=>`<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #e5e7eb">${label} <input type="checkbox" id="feat-${k}" ${(!d.settings.features||d.settings.features[k]!==false)?'checked':''} style="width:48px;height:26px;accent-color:#0284c7"></label>`).join('')}
+    <label>لون ستايل الموقع<input type="color" id="sStyle" value="${esc(d.settings.styleColor||'#7b2d8b')}"></label></div>
+    <div class="admCard"><b class="admCardTitle">التحكم بالمزايا</b>
+${[['camera','الكاميرا'],['live','البث المباشر'],['mic','المايك الصوتي'],['images','إرسال الصور'],['calls','مكالمات الخاص']].map(([k,label])=>`<label class="admFeatRow">${label} <input type="checkbox" id="feat-${k}" ${(!d.settings.features||d.settings.features[k]!==false)?'checked':''} style="width:48px;height:26px;accent-color:#0284c7"></label>`).join('')}
 <small>إطفاء أي ميزة بيغلقها عن الجميع فورًا بعد الحفظ</small></div>
-    <div style="background:#fff;border-radius:14px;padding:14px;display:grid;gap:10px"><b>خصائص إضافية</b>
+    <div class="admCard"><b class="admCardTitle">خصائص إضافية</b>
 <label style="display:flex;justify-content:space-between">وضع الصيانة <input type="checkbox" id="sMaint" ${d.settings.maintenance?'checked':''}></label>
 <label style="display:flex;justify-content:space-between">منع الزوار من الصور <input type="checkbox" id="sGuestImg" ${d.settings.guestNoImages?'checked':''}></label>
 <label>شريط إعلان متحرك<input id="sTicker" value="${esc(d.settings.ticker||'')}"></label>
@@ -1596,8 +1606,8 @@ ${[['camera','الكاميرا'],['live','البث المباشر'],['mic','ال
 <button onclick="socket.emit('toggle-bots')">🤖 تشغيل/إيقاف المستخدمين الوهميين</button>
     <div style="display:flex;gap:8px"><input id="rocketText" placeholder="🚀 رسالة صاروخية للجميع"><button class="warn" onclick="socket.emit('rocket',document.getElementById('rocketText').value)">إرسال صاروخي</button></div>
     <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value,radioUrl:document.getElementById('sRadio').value,maintenance:document.getElementById('sMaint').checked,guestNoImages:document.getElementById('sGuestImg').checked,ticker:document.getElementById('sTicker').value,badWords:document.getElementById('sBad').value,features:{camera:document.getElementById('feat-camera').checked,live:document.getElementById('feat-live').checked,mic:document.getElementById('feat-mic').checked,images:document.getElementById('feat-images').checked,calls:document.getElementById('feat-calls').checked},styleColor:document.getElementById('sStyle').value})">حفظ الإعدادات</button></div>`;
-  if(t==='log')b.innerHTML='<table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+
-    d.log.map(l=>`<tr><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${new Date(l.at).toLocaleString('ar')}</td></tr>`).join('')+'</table>'}
+  if(t==='log')b.innerHTML='<div class="admSec"><h4>📜 سجل الإجراءات</h4><div class="admTableWrap"><table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+
+    d.log.map(l=>`<tr><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${new Date(l.at).toLocaleString('ar')}</td></tr>`).join('')+'</table></div></div>'}
 function adminRename(id,old){const n=prompt('الاسم الجديد:',old);if(n)socket.emit('admin-user',{action:'rename',targetId:id,role:n})}
 function adminCoins(id){const a=prompt('كم عملة؟ اكتب رقم موجب للشحن أو سالب للخصم:','100');if(a)socket.emit('admin-user',{action:'coins',targetId:id,amount:parseInt(a)||0})}
 function adminRoomRename(id,old){const name=prompt('اسم الغرفة الجديد:',old);if(name)socket.emit('admin-room',{action:'edit',room:{id,name}})}
@@ -2574,5 +2584,78 @@ function revealPubImg(el,ev){
   if(img&&typeof openLightbox==='function')openLightbox(img.src);
 }
 </script>
+
+<style id="adminNavyCss">
+/* ===== لوحة الإدارة: كحلي/ذهبي مثل باقي الموقع ===== */
+#adminModal{background:rgba(10,7,32,.78)!important;backdrop-filter:blur(4px)}
+#adminModal .box{background:linear-gradient(180deg,#1e1950,#19143d)!important;color:#fff!important;border:1.5px solid #3d3480!important;border-radius:24px!important;box-shadow:0 24px 70px rgba(0,0,0,.65)!important;width:min(1100px,96vw)!important;max-height:94dvh!important;overflow-y:auto!important;padding:0 18px 22px!important;font-family:inherit!important}
+body.adminPage{background:#19143d!important}
+body.adminPage #adminModal{background:#19143d!important}
+body.adminPage #adminModal .box{width:100%!important;max-width:1100px!important;height:100dvh!important;max-height:none!important;border-radius:0!important;border:none!important;margin:0 auto}
+#adminModal .admHead{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#241d5e,#1e1950)!important;margin:0 -18px 14px;padding:16px 20px;border-bottom:2px solid #ffd83d}
+#adminModal .admHead h3{flex:1;margin:0!important;padding:0!important;background:none!important;border:none!important;color:#ffd83d!important;font-size:23px;font-weight:900;letter-spacing:0}
+#adminModal .admClose{background:#c0392b!important;color:#fff!important;border:none!important;border-radius:999px!important;width:40px;height:40px;font-size:17px;font-weight:900;cursor:pointer;flex:none}
+#adminModal .admTabs{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px;padding:0 0 14px!important;margin:0!important}
+#adminModal .admTabs button{background:#2a2266!important;color:#e9e4ff!important;border:1.5px solid #453a96!important;border-radius:999px!important;padding:10px 18px!important;font-size:15.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-align:center}
+#adminModal .admTabs button:hover{border-color:#ffd83d!important;color:#fff!important}
+#adminModal .admTabs button.on{background:#ffd83d!important;color:#19143d!important;border-color:#ffd83d!important}
+#adminModal .admTabs button svg{stroke:currentColor}
+#adminBody{color:#fff!important;padding:0!important;display:grid;gap:14px}
+#adminBody .admSec{background:linear-gradient(135deg,#2d2766,#221b57)!important;border:1px solid #3d3480;border-radius:20px;padding:16px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#adminBody .admSec>h4,#adminBody h4{color:#ffd83d!important;font-size:18px;font-weight:900;margin:0 0 12px!important}
+#adminBody .admCard{background:linear-gradient(135deg,#2d2766,#221b57)!important;border:1px solid #3d3480;border-radius:18px;padding:16px;display:grid;gap:11px;color:#fff!important;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+#adminBody .admCardTitle{color:#ffd83d;font-size:16.5px;font-weight:900}
+#adminBody .admStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+#adminBody .admStat{background:#1a1445;border:1px solid #453a96;border-radius:18px;padding:16px 10px;text-align:center;display:grid;gap:3px}
+#adminBody .admStat span{font-size:26px}
+#adminBody .admStat b{color:#ffd83d;font-size:28px;line-height:1.15}
+#adminBody .admStat small{color:#cfc8ff!important;font-size:13.5px}
+#adminBody .admRow{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+#adminBody .admRow input{flex:1;min-width:180px}
+#adminBody .admTableWrap{overflow-x:auto;border:1px solid #3d3480;border-radius:14px}
+#adminBody table{width:100%;border-collapse:collapse;color:#fff!important;background:#1e1950;min-width:560px}
+#adminBody th{background:#171238!important;color:#ffd83d!important;font-weight:900;padding:11px 10px;text-align:right;border-bottom:2px solid #ffd83d!important;white-space:nowrap}
+#adminBody td{color:#fff!important;padding:10px;border-bottom:1px solid #3d3480!important;vertical-align:middle;line-height:1.9}
+#adminBody tr:nth-child(even) td{background:#241d5e}
+#adminBody tr:hover td{background:#2c2470}
+#adminBody td b{color:#ffd83d}
+#adminBody p{color:#fff}
+#adminBody .admEmpty{color:#cfc8ff!important;text-align:center;padding:8px}
+#adminBody .admBanRow{display:flex;align-items:center;gap:10px;background:#1a1445;border:1px solid #453a96;border-radius:14px;padding:10px 14px;margin:0 0 8px}
+#adminBody .admBanRow b{flex:1;color:#fff}
+#adminBody .admReport{background:#1a1445!important;border:1px solid #453a96;border-radius:16px;padding:14px;margin-bottom:10px;color:#fff!important;line-height:1.9}
+#adminBody .admReport b{color:#ffd83d}
+#adminBody .admReport small{color:#cfc8ff!important}
+#adminModal button{background:#3a2f8f!important;color:#fff!important;border:1px solid #5a4da8!important;border-radius:999px!important;padding:9px 16px;font-weight:800;cursor:pointer;font-size:14.5px}
+#adminModal button:hover{border-color:#ffd83d!important}
+#adminModal button.warn{background:#c0392b!important;border-color:#e74c3c!important;color:#fff!important}
+#adminModal button.small{padding:6px 12px!important;font-size:13.5px;margin:2px}
+#adminModal button.ghost{background:transparent!important;color:#fff!important;border:1.5px solid #8f83d8!important}
+#adminModal input,#adminModal select,#adminModal textarea{background:#1a1445!important;border:1.5px solid #5a4da8!important;color:#fff!important;border-radius:12px!important;padding:10px 12px;font-size:15px;box-sizing:border-box}
+#adminModal input::placeholder,#adminModal textarea::placeholder{color:#a99fe0}
+#adminModal input:focus,#adminModal select:focus,#adminModal textarea:focus{border-color:#ffd83d!important;outline:none}
+#adminModal select option{background:#1e1950;color:#fff}
+#adminModal input[type=checkbox]{width:24px;height:24px;accent-color:#ffd83d;flex:none;cursor:pointer}
+#adminModal input[type=color]{width:70px;height:42px;padding:3px;cursor:pointer}
+#adminBody label{color:#e9e4ff!important;display:grid;gap:6px;font-weight:700}
+#adminBody label[style*="space-between"],#adminBody .admFeatRow{display:flex!important;justify-content:space-between;align-items:center;gap:10px}
+#adminBody .admFeatRow{padding:10px 2px;border-bottom:1px solid #3d3480}
+#adminBody small{color:#cfc8ff!important}
+#adminBody .rank{vertical-align:middle}
+#createAccBox{background:linear-gradient(135deg,#2d2766,#221b57)!important;border:1px solid #3d3480!important;border-radius:20px;padding:16px!important;margin-top:14px;display:grid;gap:9px}
+#createAccBox h3{color:#ffd83d!important;background:none!important;margin:0 0 4px!important;padding:0!important;border:none!important;font-size:18px;font-weight:900}
+#createAccBox input,#createAccBox select{width:100%!important;margin:0!important}
+#createAccBox button{background:#ffd83d!important;color:#19143d!important;border:none!important;border-radius:999px!important;padding:13px!important;font-weight:900;font-size:16px;width:100%}
+@media(max-width:760px){
+ #adminModal .box{width:100vw!important;max-height:100dvh!important;border-radius:0!important;padding:0 12px 18px!important}
+ #adminModal .admHead{margin:0 -12px 12px;padding:14px 16px}
+ #adminModal .admHead h3{font-size:20px}
+ #adminModal .admTabs{display:grid!important;grid-template-columns:1fr 1fr}
+ #adminModal .admTabs button{justify-content:center;padding:11px 8px!important;font-size:14.5px}
+ #adminBody .admSec,#adminBody .admCard{padding:13px;border-radius:16px}
+ #adminBody table{min-width:520px}
+ #adminBody .admStats{grid-template-columns:1fr 1fr}
+}
+</style>
 </body>
 </html>
