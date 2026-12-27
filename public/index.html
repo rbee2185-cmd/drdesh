@@ -937,6 +937,23 @@ button{border-radius:12px}
  #msgs{width:100%!important;box-sizing:border-box!important}
  #msgs .msg{max-width:100%!important;box-sizing:border-box!important}
 }
+/* desktop fix 2026-12-27b: send fully inside, no yellow belt on staff names, wider msg spacing */
+@media(min-width:761px){
+ #msgs{gap:30px!important}
+ #chatBox{overflow:hidden!important}
+ #msgs{order:1!important}
+ #emojiBar{order:2!important}
+ #bottomNav{order:4!important}
+ #composer{order:3!important;position:relative!important;inset:auto!important;right:auto!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;direction:rtl!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important;margin:0!important}
+ #composer #msgInput{order:1!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
+ #composer .mSend{order:2!important;flex:0 0 auto!important;margin:0!important;transform:none!important;position:static!important}
+ #composer .mTool{order:4!important;flex:0 0 50px!important}
+ .msg[data-role="moderator"] .mBubble,.msg[data-role="manager"] .mBubble{border-color:#4c3fa3!important}
+ .msg[data-m-done="1"][data-role="moderator"],.msg[data-m-done="1"][data-role="manager"]{border-color:#4c3fa3!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager{color:var(--mGold)!important;background:none!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important;text-shadow:none!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank,#msgs .msg[data-role="moderator"] .mBubble b .rank{border:none!important;background:transparent!important;color:var(--mGold)!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager svg{fill:var(--mGold)!important;stroke:var(--mGold)!important}
+}
 </style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
@@ -1205,7 +1222,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)}
 function closeModal(id){$(id).style.display='none'}
 function openModal(id){$(id).style.display='flex'}
-function toggleUsers(){const u=$('users');const hide=u.style.display!=='none';u.style.display=hide?'none':'block';if(window.innerWidth>760){const c=document.getElementById('composer');if(c){c.style.setProperty('right',hide?'8px':'246px','important')}}}
+function toggleUsers(){const u=$('users');const hide=u.style.display!=='none';u.style.display=hide?'none':'block';const c=document.getElementById('composer');if(c){c.style.removeProperty('right');c.style.removeProperty('left');c.style.removeProperty('bottom')}}
 document.addEventListener('focusin',e=>{if(e.target.id==='msgInput')$('bottomNav').style.display='none'});
 document.addEventListener('focusout',e=>{if(e.target.id==='msgInput')$('bottomNav').style.display=''});
 function toggleDark(){document.body.classList.toggle('dark');localStorage.drdeshDark=document.body.classList.contains('dark')?'1':''}
@@ -1716,12 +1733,12 @@ el.style.position=el.style.position||'relative';el.appendChild(h);
 h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);e.preventDefault();const sy=e.clientY,sx=e.clientX,sh=el.offsetHeight,sw=el.offsetWidth;
 const mv=ev=>{if(mode==='w')el.style.width=Math.max(160,sw-(ev.clientX-sx))+'px';
 else{const nh=Math.max(28,sh-(ev.clientY-sy));el.style.height=nh+'px';el.style.minHeight=nh+'px';const ta=el.querySelector('textarea,input[type=text]');if(ta)ta.style.height=Math.max(18,nh-16)+'px';ta.style.minHeight='0';
-if(el.id==='bottomNav'){const c=document.getElementById('composer');if(c)c.style.bottom=nh+'px'}}};
+}};
 const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);try{localStorage.setItem('qaadtnaSize_'+el.id,mode==='w'?el.style.width:el.style.height)}catch(e){}};
 addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
 setTimeout(()=>{const c=document.getElementById('composer'),n=document.getElementById('bottomNav'),u=document.querySelector('.users, #users, .usersPanel');
 [c,n].forEach(el=>{if(el){const v=localStorage.getItem('qaadtnaSize_'+el.id);if(v)el.style.height=v}});
-if(n&&c&&localStorage.getItem('qaadtnaSize_bottomNav'))c.style.bottom=localStorage.getItem('qaadtnaSize_bottomNav');
+if(c){c.style.removeProperty('right');c.style.removeProperty('left');c.style.removeProperty('bottom')}
 if(c)drag(c,'h');if(n)drag(n,'h');if(u)drag(u,'w')},800)}</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const m=document.getElementById('menuCoins');if(m)m.textContent=me.points}},600);
 function installApp(){if(window._deferredPrompt){window._deferredPrompt.prompt()}else toast('من متصفحك: القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»')}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._deferredPrompt=e});</script><script>setTimeout(()=>{const u=document.getElementById('users');if(!u||document.getElementById('panelTabs'))return;
@@ -2354,6 +2371,23 @@ setInterval(applyMode,700);
  #composer>select,#composer>span{display:none!important}
  #msgs{width:100%!important;box-sizing:border-box!important}
  #msgs .msg{max-width:100%!important;box-sizing:border-box!important}
+}
+/* desktop fix 2026-12-27b: send fully inside, no yellow belt on staff names, wider msg spacing */
+@media(min-width:761px){
+ #msgs{gap:30px!important}
+ #chatBox{overflow:hidden!important}
+ #msgs{order:1!important}
+ #emojiBar{order:2!important}
+ #bottomNav{order:4!important}
+ #composer{order:3!important;position:relative!important;inset:auto!important;right:auto!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;direction:rtl!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important;margin:0!important}
+ #composer #msgInput{order:1!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
+ #composer .mSend{order:2!important;flex:0 0 auto!important;margin:0!important;transform:none!important;position:static!important}
+ #composer .mTool{order:4!important;flex:0 0 50px!important}
+ .msg[data-role="moderator"] .mBubble,.msg[data-role="manager"] .mBubble{border-color:#4c3fa3!important}
+ .msg[data-m-done="1"][data-role="moderator"],.msg[data-m-done="1"][data-role="manager"]{border-color:#4c3fa3!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager{color:var(--mGold)!important;background:none!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important;text-shadow:none!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank,#msgs .msg[data-role="moderator"] .mBubble b .rank{border:none!important;background:transparent!important;color:var(--mGold)!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager svg{fill:var(--mGold)!important;stroke:var(--mGold)!important}
 }
 </style><script id="desktopNavyJs">/* keep users-panel drag-resize working with the navy width var */
 (function(){var u=document.getElementById('users');if(!u)return;
