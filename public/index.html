@@ -639,6 +639,12 @@ button{border-radius:12px}
  #msgs .msg[data-m-done="1"] .mBubble b{grid-area:name;direction:rtl!important;text-align:left!important;margin:0!important;align-self:center;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
  .msg[data-m-done="1"] .mText{grid-area:text;direction:rtl;text-align:right;min-width:0;overflow-wrap:anywhere;margin-top:6px}
  .msg[data-m-done="1"] .tm{grid-area:tm;margin:0!important;padding-top:0!important;align-self:center}
+ /* general manager name: black in gold frame (public + users list) */
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager,#userList .user b.role-manager{color:#000!important;background:linear-gradient(180deg,#ffe98a,var(--mGold))!important;border:2px solid var(--mGold)!important;border-radius:999px!important;padding:1px 10px!important;box-shadow:0 0 0 1px #8a6d00,0 4px 14px #ffd83d40;text-shadow:none!important}
+ #msgs .msg[data-m-done="1"][data-role="manager"] .mBubble b.role-manager{justify-self:start;max-width:100%}
+ #userList .user b.role-manager{display:inline-block;margin:1px 0}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank,#userList .user b.role-manager .rank{color:#000!important;border-color:#000!important;background:transparent!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager svg,#userList .user b.role-manager svg{fill:#000!important;stroke:#000!important}
  .sys{align-self:center;background:var(--mPurple2)!important;color:var(--mLav)!important;border:1px solid var(--mLine)!important;border-radius:999px!important;padding:6px 16px!important;font-size:13px!important;font-weight:700;text-align:center!important}
  /* ---------- composer ---------- */
  #emojiBar{order:2;background:var(--mPurple2)!important;border-top:1px solid var(--mLine);padding:10px 12px!important;max-height:34vh;overflow:auto}
@@ -1685,6 +1691,12 @@ header button{background:#2d2766!important;color:#fff!important;border-radius:99
  #msgs .msg[data-m-done="1"] .mBubble b{grid-area:name;direction:rtl!important;text-align:left!important;margin:0!important;align-self:center;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
  .msg[data-m-done="1"] .mText{grid-area:text;direction:rtl;text-align:right;min-width:0;overflow-wrap:anywhere;margin-top:6px}
  .msg[data-m-done="1"] .tm{grid-area:tm;margin:0!important;padding-top:0!important;align-self:center}
+ /* general manager name: black in gold frame (public + users list) */
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager,#userList .user b.role-manager{color:#000!important;background:linear-gradient(180deg,#ffe98a,var(--mGold))!important;border:2px solid var(--mGold)!important;border-radius:999px!important;padding:1px 10px!important;box-shadow:0 0 0 1px #8a6d00,0 4px 14px #ffd83d40;text-shadow:none!important}
+ #msgs .msg[data-m-done="1"][data-role="manager"] .mBubble b.role-manager{justify-self:start;max-width:100%}
+ #userList .user b.role-manager{display:inline-block;margin:1px 0}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank,#userList .user b.role-manager .rank{color:#000!important;border-color:#000!important;background:transparent!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager svg,#userList .user b.role-manager svg{fill:#000!important;stroke:#000!important}
  .sys{align-self:center;background:var(--mPurple2)!important;color:var(--mLav)!important;border:1px solid var(--mLine)!important;border-radius:999px!important;padding:6px 16px!important;font-size:13px!important;font-weight:700;text-align:center!important}
  /* ---------- composer ---------- */
  #emojiBar{order:2;background:var(--mPurple2)!important;border-top:1px solid var(--mLine);padding:10px 12px!important;max-height:34vh;overflow:auto}
