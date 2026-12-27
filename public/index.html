@@ -1313,7 +1313,7 @@ function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emi
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
 function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
-  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px;${m.bold?'font-weight:900;':''}${m.italic?'font-style:italic;':''}">${m.voice?'<br><audio controls src="'+m.voice+'" style="max-width:260px"></audio>':m.image?'<br><img src="'+m.image+'" style="max-width:260px;max-height:260px;border-radius:12px;cursor:pointer" onclick="openLightbox(this.src)">':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
+  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px;${m.bold?'font-weight:900;':''}${m.italic?'font-style:italic;':''}">${m.voice?'<br><audio controls src="'+m.voice+'" style="max-width:260px"></audio>':m.image?'<br><a class="pubImgWrap" onclick="revealPubImg(this,event)" title="انقر للفتح"><img class="pubImgBlur" src="'+m.image+'" alt="صورة"><i class="pubImgCover"><b>🖼️</b>انقر للفتح</i></a>':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
 socket.on('admin-notice',t=>{const d=document.createElement('div');d.className='msg';d.style.cssText='background:#fde8e8;color:#b00020;font-weight:800;text-align:center;border:1px solid #f3b3b3';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
@@ -2550,6 +2550,26 @@ new MutationObserver(function(){if(u.style.width)u.style.setProperty('--dUsersW'
   open(pmTarget);
  };
 })();
+</script>
+
+<style id="pubImgCoverCss">
+/* صورة العام مغطاة ومموهة و«انقر للفتح» بنصها */
+#msgs .msg .pubImgWrap{position:relative!important;display:inline-block!important;max-width:min(270px,74vw)!important;border-radius:14px!important;overflow:hidden!important;cursor:pointer!important;border:2px solid rgba(255,216,61,.55)!important;background:#241b52!important;vertical-align:top!important;line-height:0!important}
+#msgs .msg .pubImgWrap img.pubImgBlur{display:block!important;width:250px!important;max-width:100%!important;height:auto!important;max-height:260px!important;min-height:150px!important;object-fit:cover!important;border-radius:0!important;filter:blur(20px) brightness(.65)!important;transform:scale(1.18)!important;transition:filter .35s ease,transform .35s ease!important}
+#msgs .msg .pubImgCover{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;font-style:normal!important;color:#ffd83d!important;font-weight:900!important;font-size:18px!important;line-height:1.3!important;background:rgba(25,20,61,.45)!important;text-shadow:0 2px 8px rgba(0,0,0,.8)!important;text-align:center!important;padding:10px!important}
+#msgs .msg .pubImgCover b{font-size:34px!important;line-height:1!important}
+#msgs .msg .pubImgWrap.open{cursor:zoom-in!important}
+#msgs .msg .pubImgWrap.open img.pubImgBlur{filter:none!important;transform:none!important;min-height:0!important}
+#msgs .msg .pubImgWrap.open .pubImgCover{display:none!important}
+@media(max-width:760px){#msgs .msg .pubImgWrap{max-width:min(230px,70vw)!important}#msgs .msg .pubImgWrap img.pubImgBlur{width:215px!important;max-height:230px!important;min-height:130px!important}#msgs .msg .pubImgCover{font-size:16px!important}}
+</style>
+<script>
+function revealPubImg(el,ev){
+  if(ev)ev.stopPropagation();
+  if(!el.classList.contains('open')){el.classList.add('open');return}
+  var img=el.querySelector('img');
+  if(img&&typeof openLightbox==='function')openLightbox(img.src);
+}
 </script>
 </body>
 </html>
