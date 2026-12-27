@@ -950,9 +950,11 @@ button{border-radius:12px}
  #composer .mTool{order:4!important;flex:0 0 50px!important}
  .msg[data-role="moderator"] .mBubble,.msg[data-role="manager"] .mBubble{border-color:#4c3fa3!important}
  .msg[data-m-done="1"][data-role="moderator"],.msg[data-m-done="1"][data-role="manager"]{border-color:#4c3fa3!important}
- #msgs .msg[data-role="manager"] .mBubble b.role-manager{color:var(--mGold)!important;background:none!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important;text-shadow:none!important}
- #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank,#msgs .msg[data-role="moderator"] .mBubble b .rank{border:none!important;background:transparent!important;color:var(--mGold)!important}
- #msgs .msg[data-role="manager"] .mBubble b.role-manager svg{fill:var(--mGold)!important;stroke:var(--mGold)!important}
+ /* general manager name restored: gold pill, black text (supervisor belt stays removed) */
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager{color:#000!important;background:linear-gradient(180deg,#ffe98a,var(--mGold))!important;border:2px solid var(--mGold)!important;border-radius:999px!important;padding:1px 11px!important;box-shadow:0 0 0 1px #8a6d00,0 4px 14px #ffd83d40;text-shadow:none!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank{color:#000!important;border:1px solid #000!important;background:transparent!important}
+ #msgs .msg[data-role="moderator"] .mBubble b .rank{border:none!important;background:transparent!important;color:var(--mGold)!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager svg{fill:#000!important;stroke:#000!important}
 }
 
 /* desktop send final 2026-12-27c: viewport-locked chat column, composer cannot overflow */
@@ -2398,9 +2400,11 @@ setInterval(applyMode,700);
  #composer .mTool{order:4!important;flex:0 0 50px!important}
  .msg[data-role="moderator"] .mBubble,.msg[data-role="manager"] .mBubble{border-color:#4c3fa3!important}
  .msg[data-m-done="1"][data-role="moderator"],.msg[data-m-done="1"][data-role="manager"]{border-color:#4c3fa3!important}
- #msgs .msg[data-role="manager"] .mBubble b.role-manager{color:var(--mGold)!important;background:none!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important;text-shadow:none!important}
- #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank,#msgs .msg[data-role="moderator"] .mBubble b .rank{border:none!important;background:transparent!important;color:var(--mGold)!important}
- #msgs .msg[data-role="manager"] .mBubble b.role-manager svg{fill:var(--mGold)!important;stroke:var(--mGold)!important}
+ /* general manager name restored: gold pill, black text (supervisor belt stays removed) */
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager{color:#000!important;background:linear-gradient(180deg,#ffe98a,var(--mGold))!important;border:2px solid var(--mGold)!important;border-radius:999px!important;padding:1px 11px!important;box-shadow:0 0 0 1px #8a6d00,0 4px 14px #ffd83d40;text-shadow:none!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank{color:#000!important;border:1px solid #000!important;background:transparent!important}
+ #msgs .msg[data-role="moderator"] .mBubble b .rank{border:none!important;background:transparent!important;color:var(--mGold)!important}
+ #msgs .msg[data-role="manager"] .mBubble b.role-manager svg{fill:#000!important;stroke:#000!important}
 }
 
 /* desktop send final 2026-12-27c: viewport-locked chat column, composer cannot overflow */
