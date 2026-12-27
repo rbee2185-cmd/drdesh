@@ -923,6 +923,20 @@ button{border-radius:12px}
  #myAvatar{width:42px!important;height:42px!important}
  #users{width:clamp(220px,var(--dUsersW,252px),300px)!important;max-width:min(300px,38vw)!important}
 }
+
+/* composer robust fix 2026-12-27: old height:86px!important clipped tools row; grid areas overflowed */
+@media(min-width:761px){
+ #users{flex:0 0 clamp(240px,var(--dUsersW,308px),360px)!important}
+ #chatBox{flex:1 1 0!important;width:auto!important;min-width:0!important}
+ #composer{order:3;position:relative!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;right:auto!important;left:auto!important;bottom:auto!important;gap:9px 10px!important;padding:10px 4px 2px!important;margin:0!important;background:transparent!important;border:none!important}
+ #composer::after{content:"";order:3;flex:0 0 100%;height:0}
+ #composer #msgInput{order:1;flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important}
+ #composer .mSend{order:2;flex:0 0 auto!important}
+ #composer .mTool{order:4;flex:0 0 50px!important;margin:0 4px 17px!important}
+ #composer>select,#composer>span{display:none!important}
+ #msgs{width:100%!important;box-sizing:border-box!important}
+ #msgs .msg{max-width:100%!important;box-sizing:border-box!important}
+}
 </style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
@@ -1568,7 +1582,7 @@ ib.onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else{alert('م
 document.body.appendChild(ib);setInterval(()=>{ib.style.display=$('chatWrap').style.display==='none'?'block':'none'},500);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 </script>
-<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script><script>setInterval(()=>{const e=document.getElementById('entry');const b=document.getElementById('bubbles');if(b)b.style.display=e&&e.style.display!=='none'?'block':'none';if(e&&e.style.display==='none')document.body.style.setProperty('background','#19143d','important')},500)</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const n=document.getElementById('myName');if(n)n.textContent=me.name;const c=document.getElementById('myCoins');if(c)c.textContent=me.points;const a=document.getElementById('myAvatar');if(a)a.src=me.avatar||DEFAULT_AVATAR}},600)</script><script>setInterval(()=>{const r=document.getElementById('radioBar');['liveBtn'].forEach(id=>{const b=document.getElementById(id);if(r&&b&&b.parentElement!==r)r.appendChild(b)})},800)</script><script>function roomsBtn(){if(typeof me!=='undefined'&&me&&['admin','manager'].includes(me.role)){const l=document.getElementById('lobby');if(l){l.style.display=l.style.display==='none'?'block':'none';l.style.position='fixed';l.style.inset='60px 10px auto 10px';l.style.zIndex='120';l.style.background='#fff';l.style.borderRadius='16px';l.style.padding='12px';l.style.boxShadow='0 18px 50px #0003';l.style.maxHeight='70vh';l.style.overflow='auto'}}else leaveRoom()}</script><script>setInterval(()=>{const h=document.querySelector('header'),r=document.getElementById('roomHead'),c=document.getElementById('chatWrap'),n=document.getElementById('siteName');if(!h||!r||!c)return;const inRoom=c.style.display&&c.style.display!=='none';if(r.parentElement!==h){const anchor=n?n.parentElement:null;if(anchor&&anchor.parentElement===h)anchor.after(r);else h.prepend(r)}r.style.display=inRoom?'flex':'none'},400)</script><script>
+<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script><script>setInterval(()=>{const e=document.getElementById('entry');const b=document.getElementById('bubbles');if(b)b.style.display=e&&e.style.display!=='none'?'block':'none';if(e&&e.style.display==='none')document.body.style.setProperty('background','#19143d','important')},500)</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const n=document.getElementById('myName');if(n)n.textContent=me.name;const c=document.getElementById('myCoins');if(c)c.textContent=me.points;const a=document.getElementById('myAvatar');if(a)a.src=me.avatar||DEFAULT_AVATAR}},600)</script><script>setInterval(()=>{const r=document.getElementById('radioBar');['liveBtn'].forEach(id=>{const b=document.getElementById(id);if(r&&b&&b.parentElement!==r)r.appendChild(b)})},800)</script><script>function roomsBtn(){if(typeof me!=='undefined'&&me&&['admin','manager'].includes(me.role)){const l=document.getElementById('lobby');if(l){l.style.display=l.style.display==='none'?'block':'none';l.style.position='fixed';l.style.inset='60px 10px auto 10px';l.style.zIndex='120';l.style.background='#fff';l.style.borderRadius='16px';l.style.padding='12px';l.style.boxShadow='0 18px 50px #0003';l.style.maxHeight='70vh';l.style.overflow='auto'}}else leaveRoom()}</script><script>setInterval(()=>{const h=document.querySelector('header'),r=document.getElementById('roomHead'),c=document.getElementById('chatWrap'),n=document.getElementById('siteName');if(!h||!r||!c)return;const inRoom=c.style.display&&c.style.display!=='none';if(r.parentElement!==h){const anchor=n?n.parentElement:null;if(anchor&&anchor.parentElement===h)anchor.after(r);else h.prepend(r)}var _rd=inRoom?'flex':'none';if(r.style.display!==_rd)r.style.display=_rd},400)</script><script>
 setInterval(function(){
  var labels={radioBtn:'تشغيل أو إيقاف الراديو',tabGuest:'دخول كزائر',tabMember:'دخول كعضو',tabRegister:'إنشاء حساب',tabManager:'دخول المدير',micBtn:'المايك الصوتي',usersArrow:'إظهار أو إخفاء المتواجدين',recBtn:'تسجيل رسالة صوتية',radioStation:'اختيار محطة الراديو',guestToggle:'الدخول كزائر',name:'الاسم المستعار',gender:'الجنس',password:'كلمة السر',roomSearch:'ابحث عن غرفة',userSearch:'ابحث عن مستخدم',msgInput:'اكتب رسالتك هنا',fontColor:'لون الخط',pmImg:'إرسال صورة خاصة',pmInput:'رسالة خاصة',pName:'الاسم',pStatus:'نبذة عني',newRoom:'اسم غرفة جديدة',rocketText:'رسالة صاروخية',myAvatar:'صورتي الشخصية',pAvatar:'الصورة الشخصية'};
  Object.keys(labels).forEach(function(id){var e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',labels[id]);if(e&&e.tagName==='IMG'&&!e.alt)e.alt=labels[id];});
@@ -1721,7 +1735,7 @@ document.getElementById('tabUsers').onclick=()=>{document.getElementById('tabUse
 tr.onclick=()=>{tr.classList.add('on');tu.classList.remove('on');let b=document.getElementById('panelRooms');if(!b){b=document.createElement('div');b.id='panelRooms';document.getElementById('users').appendChild(b)}
 document.querySelectorAll('#users .userRow,#userList').forEach(e=>e.style.display='none');b.style.display='block';
 b.innerHTML=rooms.map(r=>'<div class="room" style="display:flex;align-items:center;gap:8px;padding:8px;margin:6px;border-radius:14px;cursor:pointer" onclick="joinRoom(\''+r.id+'\')"><span style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:#f2f2f7;border-radius:10px;overflow:hidden">'+flagImg(r.name)+'</span><b style="flex:1">'+r.name+'</b><small>'+(r.online+((window._fakeRooms||{})[r.id]||0))+'/'+r.capacity+'</small></div>').join('')};
-tu.onclick=()=>{tu.classList.add('on');tr.classList.remove('on');const b=document.getElementById('panelRooms');if(b)b.style.display='none';document.querySelectorAll('#users .userRow,#userList').forEach(e=>e.style.display='')}},800)</script><script>setInterval(()=>{const b=document.getElementById('hiddenBtn');if(b&&typeof me!=='undefined'&&me&&me.role==='manager'){b.style.display='inline-flex';b.title='الدخول المخفي';const h=document.querySelector('header');if(h&&b.parentElement!==h)h.appendChild(b)}},700)</script><script>setInterval(()=>{const m=document.getElementById('adminModal');if(!m||document.getElementById('createAccBox'))return;const box=m.querySelector('.box');if(!box)return;
+tu.onclick=()=>{tu.classList.add('on');tr.classList.remove('on');const b=document.getElementById('panelRooms');if(b)b.style.display='none';document.querySelectorAll('#users .userRow,#userList').forEach(e=>e.style.display='')}},800)</script><script>setInterval(()=>{const b=document.getElementById('hiddenBtn');if(b&&typeof me!=='undefined'&&me&&me.role==='manager'){if(b.style.display!=='inline-flex')b.style.display='inline-flex';b.title='الدخول المخفي'}},700)</script><script>setInterval(()=>{const m=document.getElementById('adminModal');if(!m||document.getElementById('createAccBox'))return;const box=m.querySelector('.box');if(!box)return;
 const d=document.createElement('div');d.id='createAccBox';d.style.cssText='padding:12px;border-top:2px solid #eee';
 d.innerHTML='<h3>إضافة سوبر إداري / أدمن / مشرف</h3><input id="caName" placeholder="الاسم" style="width:100%;padding:10px;margin:4px 0"><input id="caPass" type="password" placeholder="كلمة السر" style="width:100%;padding:10px;margin:4px 0"><select id="caRole" style="width:100%;padding:10px;margin:4px 0"><option value="manager">سوبر إداري (مدير عام)</option><option value="admin">أدمن (إداري)</option><option value="moderator">مشرف</option><option value="pink">🌸 وردة القعدة (زهري للبنات، بدون صلاحيات)</option></select><button style="width:100%;padding:12px;background:#0a84ff;color:#fff;border:0;border-radius:12px;font-weight:800" onclick="socket.emit(\'admin-create-account\',{name:document.getElementById(\'caName\').value,password:document.getElementById(\'caPass\').value,role:document.getElementById(\'caRole\').value})">إنشاء الحساب</button>';
 box.appendChild(d)},900)</script><script>setInterval(()=>{if(document.getElementById('aboutBtn'))return;const a=document.querySelector('a[href="/privacy.html"]');if(!a)return;
@@ -2105,32 +2119,32 @@ function applyMode(){
   var pt=$('panelTabs');if(pt&&users&&pt.parentElement!==users){var s=$('userSearch');if(s)s.before(pt);else users.appendChild(pt)}
   var sn=$('siteName'),addr=header?header.querySelector('.addr'):null;
   if(sn&&(!sn.querySelector('.mGold')||sn.textContent.indexOf('💬')>-1)){sn.dataset.mDone='1';sn.innerHTML='شات <span class="mGold">قعدتنا</span>'}
-  if(addr)addr.textContent='💛 مكان يجمعنا .. وحديث يدفينا';
+  if(addr&&addr.textContent!=='💛 مكان يجمعنا .. وحديث يدفينا')addr.textContent='💛 مكان يجمعنا .. وحديث يدفينا';
   var live=$('liveBtn');
   if(live&&live.textContent.indexOf('تشغيل البث المباشر')===-1){live.dataset.mDone='1';live.innerHTML='((•)) تشغيل البث المباشر'}
   var rspan=$('mRadioPill')?$('mRadioPill').querySelector('span'):null;
-  if(rspan)rspan.textContent='الراديو';
+  if(rspan&&rspan.textContent!=='الراديو')rspan.textContent='الراديو';
   var ua=$('usersArrow');
   if(ua&&!ua.querySelector('.mMembersLabel')){
     var lab=el('span','','الأعضاء');lab.className='mMembersLabel';ua.appendChild(lab);
     var cnt=el('span','','0');cnt.className='mCount mMembersLabel';ua.appendChild(cnt);
   }
   var send=document.querySelector('#composer .mSend');
-  if(send)send.textContent='إرسال ➤';
+  if(send&&send.textContent!=='إرسال ➤')send.textContent='إرسال ➤';
   document.body.classList.toggle('mEntered',typeof me!=='undefined'&&!!me);
   document.body.classList.toggle('mInRoom',!!(typeof me!=='undefined'&&me&&$('chatWrap')&&$('chatWrap').style.display&&$('chatWrap').style.display!=='none'));
   var oc=$('onlineCount'),mc=ua?ua.querySelector('.mCount'):null;
-  if(oc&&mc){var n=(oc.textContent||'').match(/\d+/);if(n)mc.textContent=n[0]}
+  if(oc&&mc){var n=(oc.textContent||'').match(/\d+/);if(n&&mc.textContent!==n[0])mc.textContent=n[0]}
   var ro=$('mRoomOnline');if(!ro&&$('roomTitle')){ro=el('span','mRoomOnline','');$('roomTitle').appendChild(ro)}
-  if(ro&&oc){var n2=(oc.textContent||'').match(/\d+/);ro.textContent=n2?('● '+n2[0]+' متصل الآن ⭐'):''}
+  if(ro&&oc){var n2=(oc.textContent||'').match(/\d+/);var _rt=n2?('● '+n2[0]+' متصل الآن ⭐'):'';if(ro.textContent!==_rt)ro.textContent=_rt}
   var eye=$('hiddenBtn'),rh=$('roomHead');if(eye&&rh&&eye.parentElement!==rh)rh.appendChild(eye);
   var uh=usersBox?usersBox.querySelector('h3'):null;if(uh){var t=mobile?'المستخدمون المتصلون':'الأعضاء';if(uh.dataset.mT!==t){uh.dataset.mT=t;uh.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent=t})}}
-  var us=$('userSearch');if(us)us.placeholder=mobile?'ابحث عن مستخدم...':'ابحث عن عضو...';
+  var us=$('userSearch');if(us){var _ph=mobile?'ابحث عن مستخدم...':'ابحث عن عضو...';if(us.placeholder!==_ph)us.placeholder=_ph}
   tagComposer();
 }
 applyMode();
 if(window.__mBootReveal)window.__mBootReveal();
-setInterval(function(){document.body.style.setProperty('background','#19143d','important')},700);
+setInterval(function(){if(document.body.style.getPropertyValue('background')!=='rgb(25, 20, 61)')document.body.style.setProperty('background','#19143d','important')},700);
 if(mq.addEventListener)mq.addEventListener('change',applyMode);
 setInterval(applyMode,700);
 })();
@@ -2326,6 +2340,20 @@ setInterval(applyMode,700);
  #myName{max-width:64px;font-size:13px}
  #myAvatar{width:42px!important;height:42px!important}
  #users{width:clamp(220px,var(--dUsersW,252px),300px)!important;max-width:min(300px,38vw)!important}
+}
+
+/* composer robust fix 2026-12-27: old height:86px!important clipped tools row; grid areas overflowed */
+@media(min-width:761px){
+ #users{flex:0 0 clamp(240px,var(--dUsersW,308px),360px)!important}
+ #chatBox{flex:1 1 0!important;width:auto!important;min-width:0!important}
+ #composer{order:3;position:relative!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;right:auto!important;left:auto!important;bottom:auto!important;gap:9px 10px!important;padding:10px 4px 2px!important;margin:0!important;background:transparent!important;border:none!important}
+ #composer::after{content:"";order:3;flex:0 0 100%;height:0}
+ #composer #msgInput{order:1;flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important}
+ #composer .mSend{order:2;flex:0 0 auto!important}
+ #composer .mTool{order:4;flex:0 0 50px!important;margin:0 4px 17px!important}
+ #composer>select,#composer>span{display:none!important}
+ #msgs{width:100%!important;box-sizing:border-box!important}
+ #msgs .msg{max-width:100%!important;box-sizing:border-box!important}
 }
 </style><script id="desktopNavyJs">/* keep users-panel drag-resize working with the navy width var */
 (function(){var u=document.getElementById('users');if(!u)return;
