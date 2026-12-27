@@ -778,8 +778,8 @@ button{border-radius:12px}
  #announce:empty{display:none!important}
  #tickerBar,#pinnedBar{background:var(--mPurple2)!important;color:var(--mGold)!important}
  /* ---------- layout ---------- */
- #chatWrap{position:static!important;inset:auto!important;flex:1!important;min-height:0!important;height:auto!important;width:100%!important;max-width:100%!important;margin:0!important;padding:14px 16px!important;gap:14px!important;align-items:stretch!important;background:#19143d!important}
- #chatBox{order:2;margin:0!important;flex:1!important;min-width:0!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;background:#19143d!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+ #chatWrap{position:static!important;inset:auto!important;flex:1!important;min-height:0!important;min-width:0!important;height:auto!important;width:100%!important;max-width:100%!important;margin:0!important;padding:14px 16px!important;gap:14px!important;align-items:stretch!important;background:#19143d!important;overflow:hidden!important;box-sizing:border-box!important}
+ #chatBox{order:2;margin:0!important;flex:1 1 0!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;background:#19143d!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
  /* room card */
  #roomHead{position:relative!important;flex:none!important;flex-wrap:nowrap!important;display:flex!important;align-items:center!important;gap:10px!important;background:linear-gradient(135deg,#2d2766,#201a52)!important;border:1px solid var(--mLine);border-radius:22px!important;padding:12px 16px!important;margin:0!important}
  #roomHead .sp{display:block!important;flex:1}
@@ -792,7 +792,7 @@ button{border-radius:12px}
  #hiddenBtn svg{stroke:#4da3ff}
  #liveBar{flex:none;background:#0d0a26!important;border:1px solid var(--mLine);border-radius:18px!important;margin:10px 0 0!important;color:#fff!important}
  /* ---------- messages ---------- */
- #msgs{border:none!important;flex:1!important;min-height:0!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:13px!important;background:#19143d!important;border-radius:0!important;padding:16px 8px!important;margin:0!important;direction:rtl!important;text-align:right!important;max-height:none!important}
+ #msgs{border:none!important;flex:1 1 0!important;min-height:0!important;min-width:0!important;max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;gap:13px!important;background:#19143d!important;border-radius:0!important;padding:16px 8px!important;margin:0!important;direction:rtl!important;text-align:right!important;max-height:none!important}
  .msg{display:flex!important;align-items:flex-start!important;gap:9px!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;width:auto!important;max-width:100%!important;float:none!important;clear:none!important;direction:rtl!important;text-align:right!important;font-size:16px!important;line-height:1.55!important}
  .mAvatar{line-height:1;padding:0;font-size:14px;position:relative;width:34px;height:34px;flex:none;border-radius:50%;display:grid!important;place-items:center;color:#fff;font-weight:900;border:2px solid #ffffff2e;overflow:visible}
  .mAvatar img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover;display:block!important}
@@ -821,11 +821,11 @@ button{border-radius:12px}
  .sys{align-self:center;background:var(--mPurple2)!important;color:var(--mLav)!important;border:1px solid var(--mLine)!important;border-radius:999px!important;padding:6px 16px!important;font-size:13.5px!important;font-weight:700;text-align:center!important}
  /* ---------- composer (height left free for drag-resize) ---------- */
  #emojiBar{flex:none;background:var(--mPurple2)!important;border:1px solid var(--mLine);border-radius:18px;padding:10px 14px!important;max-height:34vh;overflow:auto;margin-top:8px}
- #composer{position:static!important;flex:none;display:grid!important;grid-template-columns:1fr 1fr 1fr auto;grid-template-areas:"input input input send" "emoji image voice font";gap:9px 8px!important;align-items:center;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:10px 4px 2px!important;margin:0!important;width:100%!important;right:auto!important;left:auto!important;bottom:auto!important}
- #composer #msgInput{grid-area:input;width:100%!important;min-width:0!important;height:54px!important;background:#1a1445!important;border:2px solid #7c6cff!important;border-radius:999px!important;color:#fff!important;font-size:16.5px!important;padding:0 22px!important;box-shadow:none!important}
+ #composer{position:static!important;flex:none;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"input input input send" "emoji image voice font";gap:9px 8px!important;align-items:center;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:10px 4px 2px!important;margin:0!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;right:auto!important;left:auto!important;bottom:auto!important}
+ #composer #msgInput{grid-area:input;width:100%!important;min-width:0!important;max-width:100%!important;flex:1 1 auto;box-sizing:border-box!important;height:54px!important;background:#1a1445!important;border:2px solid #7c6cff!important;border-radius:999px!important;color:#fff!important;font-size:16.5px!important;padding:0 22px!important;box-shadow:none!important}
  #msgInput::placeholder{color:#9a92d6}
- #composer .mSend{grid-area:send;height:54px!important;width:auto!important;background:linear-gradient(180deg,#ffe066,var(--mGold))!important;color:var(--mNavy)!important;border:none!important;border-radius:999px!important;padding:0 34px!important;font-weight:900!important;font-size:17px!important;box-shadow:0 8px 22px #ffd83d33}
- #composer .mTool{position:relative;justify-self:center;width:50px!important;height:50px!important;border-radius:50%!important;background:var(--mPurple)!important;border:1px solid var(--mLine)!important;color:#fff!important;font-size:22px!important;padding:0!important;display:grid!important;place-items:center;margin-bottom:17px}
+ #composer .mSend{grid-area:send;height:54px!important;width:auto!important;flex:none;white-space:nowrap;max-width:100%!important;box-sizing:border-box!important;background:linear-gradient(180deg,#ffe066,var(--mGold))!important;color:var(--mNavy)!important;border:none!important;border-radius:999px!important;padding:0 34px!important;font-weight:900!important;font-size:17px!important;box-shadow:0 8px 22px #ffd83d33}
+ #composer .mTool{position:relative;justify-self:center;width:50px!important;height:50px!important;flex:none;max-width:100%!important;box-sizing:border-box!important;border-radius:50%!important;background:var(--mPurple)!important;border:1px solid var(--mLine)!important;color:#fff!important;font-size:22px!important;padding:0!important;display:grid!important;place-items:center;margin-bottom:17px}
  #composer .mTool::after{content:attr(data-label);position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:12.5px;font-weight:700;color:#d9d4ff;white-space:nowrap}
  #composer .mTool svg{width:25px;height:25px;stroke:#c4b5fd}
  #composer .mToolEmoji{grid-area:emoji}#composer .mToolImage{grid-area:image}#composer .mToolVoice{grid-area:voice}#composer .mToolFont{grid-area:font}
@@ -833,14 +833,14 @@ button{border-radius:12px}
  #fontPop button{background:var(--mPurple)!important;color:#fff!important;border:1px solid var(--mLine)!important}
  #fontPop select{background:#1a1445!important;color:#fff!important;border:1px solid var(--mLine)!important;border-radius:10px!important}
  /* ---------- bottom nav (height left free for drag-resize) ---------- */
- #bottomNav{position:static!important;flex:none!important;display:flex!important;justify-content:center!important;align-items:center;background:#140f38!important;border:1px solid var(--mLine)!important;border-radius:24px!important;padding:9px 14px!important;gap:10px!important;box-shadow:0 -10px 30px #00000040!important;margin-top:8px}
- #bottomNav button{flex:0 1 190px;background:var(--mPurple)!important;color:#cfc9f5!important;border:1px solid var(--mLine)!important;border-radius:999px!important;font-size:15px!important;font-weight:800!important;padding:10px 18px!important;line-height:1.25;display:flex!important;align-items:center;justify-content:center;gap:8px}
+ #bottomNav{position:static!important;flex:none!important;display:flex!important;flex-wrap:wrap!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;justify-content:center!important;align-items:center;background:#140f38!important;border:1px solid var(--mLine)!important;border-radius:24px!important;padding:9px 14px!important;gap:10px!important;box-shadow:0 -10px 30px #00000040!important;margin-top:8px}
+ #bottomNav button{flex:0 1 190px;min-width:0!important;background:var(--mPurple)!important;color:#cfc9f5!important;border:1px solid var(--mLine)!important;border-radius:999px!important;font-size:15px!important;font-weight:800!important;padding:10px 18px!important;line-height:1.25;display:flex!important;align-items:center;justify-content:center;gap:8px}
  #bottomNav button br{display:none}
  #bottomNav button svg{width:23px;height:23px;stroke:currentColor}
  #bottomNav button small{font-size:15px;font-weight:800;color:inherit!important}
  #bottomNav button.mActive{background:linear-gradient(180deg,#ffe066,var(--mGold))!important;color:var(--mNavy)!important;border-color:var(--mGold)!important;box-shadow:0 8px 22px #ffd83d33}
  /* ---------- users panel (width via var so drag-resize still works) ---------- */
- #users{order:1;position:relative!important;width:var(--dUsersW,308px)!important;max-width:38vw!important;flex:none!important;height:auto!important;overflow-y:auto!important;background:linear-gradient(180deg,#1e1950,#17123f)!important;border:1px solid var(--mLine)!important;border-radius:24px!important;padding:16px 14px!important;margin:0!important;color:#fff!important;box-shadow:0 18px 44px #00000040!important}
+ #users{order:1;position:relative!important;width:clamp(240px,var(--dUsersW,308px),360px)!important;max-width:min(360px,38vw)!important;min-width:0!important;flex:0 1 auto!important;box-sizing:border-box!important;height:auto!important;overflow-y:auto!important;background:linear-gradient(180deg,#1e1950,#17123f)!important;border:1px solid var(--mLine)!important;border-radius:24px!important;padding:16px 14px!important;margin:0!important;color:#fff!important;box-shadow:0 18px 44px #00000040!important}
  #users h3{background:transparent!important;text-align:right!important;color:#fff!important;font-size:20px!important;white-space:nowrap;font-weight:900;margin:2px 0 2px!important;padding:0!important}
  #users h3 svg{stroke:var(--mGold)!important}
  #mUsersSub,#mUsersClose,#mFilters{display:none!important}
@@ -921,7 +921,7 @@ button{border-radius:12px}
  #mRadioPill>span{font-size:13.5px}
  #myName{max-width:64px;font-size:13px}
  #myAvatar{width:42px!important;height:42px!important}
- #users{width:var(--dUsersW,252px)!important}
+ #users{width:clamp(220px,var(--dUsersW,252px),300px)!important;max-width:min(300px,38vw)!important}
 }
 </style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
@@ -2182,8 +2182,8 @@ setInterval(applyMode,700);
  #announce:empty{display:none!important}
  #tickerBar,#pinnedBar{background:var(--mPurple2)!important;color:var(--mGold)!important}
  /* ---------- layout ---------- */
- #chatWrap{position:static!important;inset:auto!important;flex:1!important;min-height:0!important;height:auto!important;width:100%!important;max-width:100%!important;margin:0!important;padding:14px 16px!important;gap:14px!important;align-items:stretch!important;background:#19143d!important}
- #chatBox{order:2;margin:0!important;flex:1!important;min-width:0!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;background:#19143d!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+ #chatWrap{position:static!important;inset:auto!important;flex:1!important;min-height:0!important;min-width:0!important;height:auto!important;width:100%!important;max-width:100%!important;margin:0!important;padding:14px 16px!important;gap:14px!important;align-items:stretch!important;background:#19143d!important;overflow:hidden!important;box-sizing:border-box!important}
+ #chatBox{order:2;margin:0!important;flex:1 1 0!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;background:#19143d!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
  /* room card */
  #roomHead{position:relative!important;flex:none!important;flex-wrap:nowrap!important;display:flex!important;align-items:center!important;gap:10px!important;background:linear-gradient(135deg,#2d2766,#201a52)!important;border:1px solid var(--mLine);border-radius:22px!important;padding:12px 16px!important;margin:0!important}
  #roomHead .sp{display:block!important;flex:1}
@@ -2196,7 +2196,7 @@ setInterval(applyMode,700);
  #hiddenBtn svg{stroke:#4da3ff}
  #liveBar{flex:none;background:#0d0a26!important;border:1px solid var(--mLine);border-radius:18px!important;margin:10px 0 0!important;color:#fff!important}
  /* ---------- messages ---------- */
- #msgs{border:none!important;flex:1!important;min-height:0!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:13px!important;background:#19143d!important;border-radius:0!important;padding:16px 8px!important;margin:0!important;direction:rtl!important;text-align:right!important;max-height:none!important}
+ #msgs{border:none!important;flex:1 1 0!important;min-height:0!important;min-width:0!important;max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;gap:13px!important;background:#19143d!important;border-radius:0!important;padding:16px 8px!important;margin:0!important;direction:rtl!important;text-align:right!important;max-height:none!important}
  .msg{display:flex!important;align-items:flex-start!important;gap:9px!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;width:auto!important;max-width:100%!important;float:none!important;clear:none!important;direction:rtl!important;text-align:right!important;font-size:16px!important;line-height:1.55!important}
  .mAvatar{line-height:1;padding:0;font-size:14px;position:relative;width:34px;height:34px;flex:none;border-radius:50%;display:grid!important;place-items:center;color:#fff;font-weight:900;border:2px solid #ffffff2e;overflow:visible}
  .mAvatar img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover;display:block!important}
@@ -2225,11 +2225,11 @@ setInterval(applyMode,700);
  .sys{align-self:center;background:var(--mPurple2)!important;color:var(--mLav)!important;border:1px solid var(--mLine)!important;border-radius:999px!important;padding:6px 16px!important;font-size:13.5px!important;font-weight:700;text-align:center!important}
  /* ---------- composer (height left free for drag-resize) ---------- */
  #emojiBar{flex:none;background:var(--mPurple2)!important;border:1px solid var(--mLine);border-radius:18px;padding:10px 14px!important;max-height:34vh;overflow:auto;margin-top:8px}
- #composer{position:static!important;flex:none;display:grid!important;grid-template-columns:1fr 1fr 1fr auto;grid-template-areas:"input input input send" "emoji image voice font";gap:9px 8px!important;align-items:center;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:10px 4px 2px!important;margin:0!important;width:100%!important;right:auto!important;left:auto!important;bottom:auto!important}
- #composer #msgInput{grid-area:input;width:100%!important;min-width:0!important;height:54px!important;background:#1a1445!important;border:2px solid #7c6cff!important;border-radius:999px!important;color:#fff!important;font-size:16.5px!important;padding:0 22px!important;box-shadow:none!important}
+ #composer{position:static!important;flex:none;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"input input input send" "emoji image voice font";gap:9px 8px!important;align-items:center;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:10px 4px 2px!important;margin:0!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;right:auto!important;left:auto!important;bottom:auto!important}
+ #composer #msgInput{grid-area:input;width:100%!important;min-width:0!important;max-width:100%!important;flex:1 1 auto;box-sizing:border-box!important;height:54px!important;background:#1a1445!important;border:2px solid #7c6cff!important;border-radius:999px!important;color:#fff!important;font-size:16.5px!important;padding:0 22px!important;box-shadow:none!important}
  #msgInput::placeholder{color:#9a92d6}
- #composer .mSend{grid-area:send;height:54px!important;width:auto!important;background:linear-gradient(180deg,#ffe066,var(--mGold))!important;color:var(--mNavy)!important;border:none!important;border-radius:999px!important;padding:0 34px!important;font-weight:900!important;font-size:17px!important;box-shadow:0 8px 22px #ffd83d33}
- #composer .mTool{position:relative;justify-self:center;width:50px!important;height:50px!important;border-radius:50%!important;background:var(--mPurple)!important;border:1px solid var(--mLine)!important;color:#fff!important;font-size:22px!important;padding:0!important;display:grid!important;place-items:center;margin-bottom:17px}
+ #composer .mSend{grid-area:send;height:54px!important;width:auto!important;flex:none;white-space:nowrap;max-width:100%!important;box-sizing:border-box!important;background:linear-gradient(180deg,#ffe066,var(--mGold))!important;color:var(--mNavy)!important;border:none!important;border-radius:999px!important;padding:0 34px!important;font-weight:900!important;font-size:17px!important;box-shadow:0 8px 22px #ffd83d33}
+ #composer .mTool{position:relative;justify-self:center;width:50px!important;height:50px!important;flex:none;max-width:100%!important;box-sizing:border-box!important;border-radius:50%!important;background:var(--mPurple)!important;border:1px solid var(--mLine)!important;color:#fff!important;font-size:22px!important;padding:0!important;display:grid!important;place-items:center;margin-bottom:17px}
  #composer .mTool::after{content:attr(data-label);position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);font-size:12.5px;font-weight:700;color:#d9d4ff;white-space:nowrap}
  #composer .mTool svg{width:25px;height:25px;stroke:#c4b5fd}
  #composer .mToolEmoji{grid-area:emoji}#composer .mToolImage{grid-area:image}#composer .mToolVoice{grid-area:voice}#composer .mToolFont{grid-area:font}
@@ -2237,14 +2237,14 @@ setInterval(applyMode,700);
  #fontPop button{background:var(--mPurple)!important;color:#fff!important;border:1px solid var(--mLine)!important}
  #fontPop select{background:#1a1445!important;color:#fff!important;border:1px solid var(--mLine)!important;border-radius:10px!important}
  /* ---------- bottom nav (height left free for drag-resize) ---------- */
- #bottomNav{position:static!important;flex:none!important;display:flex!important;justify-content:center!important;align-items:center;background:#140f38!important;border:1px solid var(--mLine)!important;border-radius:24px!important;padding:9px 14px!important;gap:10px!important;box-shadow:0 -10px 30px #00000040!important;margin-top:8px}
- #bottomNav button{flex:0 1 190px;background:var(--mPurple)!important;color:#cfc9f5!important;border:1px solid var(--mLine)!important;border-radius:999px!important;font-size:15px!important;font-weight:800!important;padding:10px 18px!important;line-height:1.25;display:flex!important;align-items:center;justify-content:center;gap:8px}
+ #bottomNav{position:static!important;flex:none!important;display:flex!important;flex-wrap:wrap!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;justify-content:center!important;align-items:center;background:#140f38!important;border:1px solid var(--mLine)!important;border-radius:24px!important;padding:9px 14px!important;gap:10px!important;box-shadow:0 -10px 30px #00000040!important;margin-top:8px}
+ #bottomNav button{flex:0 1 190px;min-width:0!important;background:var(--mPurple)!important;color:#cfc9f5!important;border:1px solid var(--mLine)!important;border-radius:999px!important;font-size:15px!important;font-weight:800!important;padding:10px 18px!important;line-height:1.25;display:flex!important;align-items:center;justify-content:center;gap:8px}
  #bottomNav button br{display:none}
  #bottomNav button svg{width:23px;height:23px;stroke:currentColor}
  #bottomNav button small{font-size:15px;font-weight:800;color:inherit!important}
  #bottomNav button.mActive{background:linear-gradient(180deg,#ffe066,var(--mGold))!important;color:var(--mNavy)!important;border-color:var(--mGold)!important;box-shadow:0 8px 22px #ffd83d33}
  /* ---------- users panel (width via var so drag-resize still works) ---------- */
- #users{order:1;position:relative!important;width:var(--dUsersW,308px)!important;max-width:38vw!important;flex:none!important;height:auto!important;overflow-y:auto!important;background:linear-gradient(180deg,#1e1950,#17123f)!important;border:1px solid var(--mLine)!important;border-radius:24px!important;padding:16px 14px!important;margin:0!important;color:#fff!important;box-shadow:0 18px 44px #00000040!important}
+ #users{order:1;position:relative!important;width:clamp(240px,var(--dUsersW,308px),360px)!important;max-width:min(360px,38vw)!important;min-width:0!important;flex:0 1 auto!important;box-sizing:border-box!important;height:auto!important;overflow-y:auto!important;background:linear-gradient(180deg,#1e1950,#17123f)!important;border:1px solid var(--mLine)!important;border-radius:24px!important;padding:16px 14px!important;margin:0!important;color:#fff!important;box-shadow:0 18px 44px #00000040!important}
  #users h3{background:transparent!important;text-align:right!important;color:#fff!important;font-size:20px!important;white-space:nowrap;font-weight:900;margin:2px 0 2px!important;padding:0!important}
  #users h3 svg{stroke:var(--mGold)!important}
  #mUsersSub,#mUsersClose,#mFilters{display:none!important}
@@ -2325,7 +2325,7 @@ setInterval(applyMode,700);
  #mRadioPill>span{font-size:13.5px}
  #myName{max-width:64px;font-size:13px}
  #myAvatar{width:42px!important;height:42px!important}
- #users{width:var(--dUsersW,252px)!important}
+ #users{width:clamp(220px,var(--dUsersW,252px),300px)!important;max-width:min(300px,38vw)!important}
 }
 </style><script id="desktopNavyJs">/* keep users-panel drag-resize working with the navy width var */
 (function(){var u=document.getElementById('users');if(!u)return;
