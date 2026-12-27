@@ -331,7 +331,8 @@ io.on('connection', (socket) => {
     io.to(to.socketId).emit('points', to.points);
     add('gifts', { id: uid(), from: me.name, to: to.name, gift: String(gift || '🎁').slice(0, 8), cost, at: now() });
     if (me.roomId) io.to(me.roomId).emit('system', `${me.name} أهدى ${gift || '🎁'} إلى ${to.name}`);
-    if (cost >= 100) io.emit('luxury-gift', { from: me.name, to: to.name, gift: String(gift || '🎁').slice(0, 8), cost });
+    const giftAnim = { from: me.name, to: to.name, gift: String(gift || '🎁').slice(0, 8), cost };
+    if (me.roomId) io.to(me.roomId).emit('gift-anim', giftAnim); else { socket.emit('gift-anim', giftAnim); io.to(to.socketId).emit('gift-anim', giftAnim); }
     privateMsg(toId, { kind: 'text', text: `أهديتك ${gift || '🎁'} (${cost} نقطة)` });
   });
   socket.on('pm-list', () => { if (!me) return; const map = new Map();

@@ -2422,5 +2422,46 @@ setInterval(applyMode,700);
 </style><script id="desktopNavyJs">/* keep users-panel drag-resize working with the navy width var */
 (function(){var u=document.getElementById('users');if(!u)return;
 try{var v=localStorage.getItem('qaadtnaSize_users');if(v)u.style.setProperty('--dUsersW',v)}catch(e){}
-new MutationObserver(function(){if(u.style.width)u.style.setProperty('--dUsersW',u.style.width)}).observe(u,{attributes:true,attributeFilter:['style']});function cleanComposer(){if(innerWidth<=760)return;var c=document.getElementById('composer'),i=document.getElementById('msgInput');if(c)['width','right','left','transform','margin-left','margin-right'].forEach(function(k){c.style.removeProperty(k)});if(i)i.style.removeProperty('width')}cleanComposer();setInterval(cleanComposer,1000);})();</script></body>
+new MutationObserver(function(){if(u.style.width)u.style.setProperty('--dUsersW',u.style.width)}).observe(u,{attributes:true,attributeFilter:['style']});function cleanComposer(){if(innerWidth<=760)return;var c=document.getElementById('composer'),i=document.getElementById('msgInput');if(c)['width','right','left','transform','margin-left','margin-right'].forEach(function(k){c.style.removeProperty(k)});if(i)i.style.removeProperty('width')}cleanComposer();setInterval(cleanComposer,1000);})();</script>
+<style id="giftAnimCss">
+#giftAnim{position:fixed;inset:0;z-index:100000;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:inherit}
+#giftAnim .gaGlow{position:absolute;width:min(72vw,520px);height:min(72vw,520px);border-radius:50%;background:radial-gradient(circle,rgba(255,216,61,.55),rgba(124,58,237,.28) 45%,transparent 70%);animation:gaGlow 3.6s ease forwards}
+#giftAnim .gaIcon{position:relative;font-size:min(34vw,190px);line-height:1;filter:drop-shadow(0 0 34px rgba(255,216,61,.95)) drop-shadow(0 18px 28px rgba(0,0,0,.45));animation:gaBurst 3.6s cubic-bezier(.2,1.6,.35,1) forwards}
+#giftAnim .gaBanner{position:relative;margin-top:18px;max-width:92vw;text-align:center;background:linear-gradient(135deg,#241b63,#19143d);border:2px solid #ffd83d;color:#fff;font-size:clamp(18px,4.5vw,30px);font-weight:900;padding:14px 30px;border-radius:999px;box-shadow:0 14px 44px rgba(0,0,0,.55),0 0 26px rgba(255,216,61,.45);animation:gaBanner 3.6s ease forwards}
+#giftAnim .gaBanner b{color:#ffd83d}
+#giftAnim .gaCost{position:relative;margin-top:10px;color:#ffd83d;font-size:clamp(15px,3.5vw,21px);font-weight:900;text-shadow:0 2px 10px #000;animation:gaBanner 3.6s ease forwards}
+#giftAnim .gaP{position:absolute;left:50%;top:46%;font-size:26px;will-change:transform,opacity;animation:gaFly 3.2s ease-out forwards}
+@keyframes gaBurst{0%{transform:scale(0) rotate(-24deg);opacity:0}16%{transform:scale(1.28) rotate(7deg);opacity:1}28%{transform:scale(1) rotate(0)}45%{transform:scale(1.12) rotate(-4deg)}62%{transform:scale(1) rotate(3deg)}82%{transform:scale(1.06);opacity:1}100%{transform:scale(.72) translateY(-46px);opacity:0}}
+@keyframes gaGlow{0%{transform:scale(.3);opacity:0}22%{opacity:1}70%{transform:scale(1.25);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+@keyframes gaBanner{0%{transform:translateY(44px) scale(.85);opacity:0}18%{transform:none;opacity:1}82%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+@keyframes gaFly{0%{transform:translate(-50%,-50%) scale(.4) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));opacity:0}}
+</style>
+<script id="giftAnimJs">
+(function(){
+ var NAMES={'🌹':'وردة','🎁':'هدية','💎':'ألماسة','👑':'تاج','🏆':'كأس','🚗':'سيارة','🏰':'قصر','💍':'خاتم'};
+ var queue=[],busy=false;
+ function show(d){
+  var old=document.getElementById('giftAnim');if(old)old.remove();
+  var el=document.createElement('div');el.id='giftAnim';
+  var parts=['✨','💛','❤️','🌹','⭐','🎉','💖','🌸','🪙','✨','💛','❤️','🌹','⭐','🎉','💖','🌸','🪙','✨','⭐','💛','❤️','🎊','🌹'];
+  var ph='';
+  for(var i=0;i<parts.length;i++){var a=(i/parts.length)*Math.PI*2+Math.random()*.5,r=170+Math.random()*330;
+   ph+='<span class="gaP" style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r-90)+'px;--rot:'+Math.round(Math.random()*540-270)+'deg;animation-delay:'+(Math.random()*.45).toFixed(2)+'s;font-size:'+(20+Math.random()*22)+'px">'+parts[i]+'</span>';}
+  var name=NAMES[d.gift]||'هدية';
+  el.innerHTML='<div class="gaGlow"></div>'+ph+'<div class="gaIcon">'+esc(d.gift||'🎁')+'</div>'+
+   '<div class="gaBanner">🎁 <b>'+esc(d.from)+'</b> أرسل '+esc(name)+' '+esc(d.gift||'🎁')+' إلى <b>'+esc(d.to)+'</b></div>'+
+   (d.cost?'<div class="gaCost">'+esc(d.cost)+' 🪙</div>':'');
+  document.body.appendChild(el);
+  setTimeout(function(){el.remove();busy=false;next()},3650);
+ }
+ function next(){if(busy||!queue.length)return;busy=true;show(queue.shift())}
+ window.playGiftAnim=function(d){if(!d)return;queue.push(d);next()};
+ var tries=0;
+ (function hook(){tries++;
+   if(typeof socket!=='undefined'&&socket&&socket.on){socket.on('gift-anim',window.playGiftAnim);socket.on('luxury-gift',window.playGiftAnim);return}
+   if(tries<50)setTimeout(hook,200);
+ })();
+})();
+</script>
+</body>
 </html>
