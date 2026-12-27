@@ -14,6 +14,41 @@ const io = new Server(server, { maxHttpBufferSize: 8 * 1024 * 1024, pingInterval
 app.disable('x-powered-by');
 app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(self), microphone=(self)','Strict-Transport-Security':'max-age=31536000; includeSubDomains'});next()});
 app.use(express.json({ limit: '8mb' }));
+// إعدادات WebRTC ICE: بيانات TURN الخاصة بالموقع تأتي من متغيرات البيئة فقط
+// (TURN_USERNAME / TURN_CREDENTIAL / TURN_URLS اختيارية) ولا تُكتب في الكود أبدًا.
+// بدونها نرجع لبديل Open Relay العام (staticauth) بسرّه المشترك الموثّق رسميًا.
+const STUN_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+];
+const DEFAULT_TURN_URLS = [
+  'turn:standard.relay.metered.ca:80',
+  'turn:standard.relay.metered.ca:443',
+  'turn:standard.relay.metered.ca:443?transport=tcp',
+  'turns:standard.relay.metered.ca:443?transport=tcp',
+];
+function rtcConfig() {
+  const username = (process.env.TURN_USERNAME || '').trim();
+  const credential = (process.env.TURN_CREDENTIAL || '').trim();
+  if (username && credential) {
+    const urls = (process.env.TURN_URLS || '').split(',').map(s => s.trim()).filter(Boolean);
+    return { source: 'env', iceServers: [...STUN_SERVERS, { urls: urls.length ? urls : DEFAULT_TURN_URLS, username, credential }] };
+  }
+  // coturn REST: username = وقت الانتهاء، credential = base64(HMAC-SHA1(secret, username))
+  const user = Math.floor(Date.now() / 1000) + 6 * 3600 + ':qaadtna';
+  const cred = crypto.createHmac('sha1', 'openrelayprojectsecret').update(user).digest('base64');
+  const turn = u => ({ urls: u, username: user, credential: cred });
+  return { source: 'fallback', iceServers: [...STUN_SERVERS,
+    turn('turn:staticauth.openrelay.metered.ca:80'),
+    turn('turn:staticauth.openrelay.metered.ca:443'),
+    turn('turn:staticauth.openrelay.metered.ca:443?transport=tcp'),
+    turn('turns:staticauth.openrelay.metered.ca:443?transport=tcp')] };
+}
+app.get('/api/rtc-config', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(rtcConfig());
+});
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/admin',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 app.get('/health', (req, res) => res.json({ ok: true, up: process.uptime(), }));

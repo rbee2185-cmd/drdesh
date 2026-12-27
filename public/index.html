@@ -932,12 +932,19 @@ function sendGift(){if(!pmTarget)return;menuUser=pmTarget;$('userTitle').textCon
 
 // ---------- المكالمات WebRTC ----------
 let pc=null,localStream=null,callPeer=null,callVideo=false,callStart=0,incomingOffer=null;
-// خوادم ICE: STUN + TURN مجاني (Open Relay). بيانات TURN القديمة الثابتة أُلغيت وصار
-// المضيف القديم openrelay.metered.ca لا يرد، فبدون TURN لا يصل الصوت/الصورة عبر NAT.
-// البديل الموثّق رسميًا: staticauth.openrelay.metered.ca بسرّ مشترك (coturn REST):
-// username = وقت الانتهاء، credential = base64(HMAC-SHA1(secret, username)) — تُحسب طازجة.
+// خوادم ICE: تُجلب من الخادم (/api/rtc-config) الذي يقرأ بيانات TURN الخاصة بالموقع
+// من متغيرات البيئة TURN_USERNAME/TURN_CREDENTIAL/TURN_URLS، وبدونها يرجع لبديل
+// Open Relay العام (staticauth). إن فشل الجلب نحسب البديل العام هنا محليًا.
 let RTC={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]},rtcExpiry=0;
 async function ensureRtc(){if(Date.now()<rtcExpiry-60000)return RTC;
+  try{const r=await fetch('/api/rtc-config',{cache:'no-store'});
+    if(!r.ok)throw new Error('rtc-config '+r.status);
+    const cfg=await r.json();
+    if(!cfg||!Array.isArray(cfg.iceServers)||!cfg.iceServers.length)throw new Error('rtc-config empty');
+    RTC={iceServers:cfg.iceServers};
+    rtcExpiry=Date.now()+3600*1000;
+    return RTC;
+  }catch(e){console.warn('rtc-config fetch failed, using public fallback',e)}
   try{const user=Math.floor(Date.now()/1000)+6*3600+':qaadtna';
     const key=await crypto.subtle.importKey('raw',new TextEncoder().encode('openrelayprojectsecret'),{name:'HMAC',hash:'SHA-1'},false,['sign']);
     const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(user));
