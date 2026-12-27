@@ -1505,10 +1505,9 @@ socket.on('manager-entry',d=>{const el=document.createElement('div');
   el.innerHTML='<div style="font-size:70px;animation:giftPop 0.8s ease infinite alternate">👑</div><div>المدير العام '+esc(d.name)+' دخل الغرفة</div>';
   el.style.cssText='position:fixed;top:50%;right:50%;transform:translate(50%,-50%);background:linear-gradient(135deg,#d40000,#7b2d8b);color:#fff;font-size:26px;font-weight:900;padding:28px 42px;border-radius:22px;z-index:9999;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.45)';
   document.body.appendChild(el);setTimeout(()=>el.remove(),4000)});
-socket.on('rocket',d=>{const el=document.createElement('div');
-  el.innerHTML='<div style="font-size:18px;opacity:.95">🚀 '+esc(d.from)+'</div><div>'+esc(d.text)+'</div><button style="margin-top:12px;background:#fff;color:#d40000" onclick="this.parentElement.remove()">✖ إلغاء</button>';
-  el.style.cssText='position:fixed;top:50%;right:50%;transform:translate(50%,-50%);background:linear-gradient(90deg,#d40000,#f28c28);color:#fff;font-size:24px;font-weight:900;padding:24px 32px;border-radius:18px;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center;max-width:92vw';
-  document.body.appendChild(el);setTimeout(()=>el.remove(),5000)});
+socket.on('rocket',d=>{const el=document.createElement('div');el.className='rocketMsg';
+  el.innerHTML='<div class="rocketIcon">🚀</div><div class="rocketFrom">رسالة صاروخية من <b>'+esc(d.from)+'</b></div><div class="rocketText">'+esc(d.text)+'</div><button class="rocketClose" onclick="this.parentElement.remove()">✖ إلغاء</button>';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),6000)});
 function openPmList(){unreadPm=0;$('pmBadge').style.display='none';socket.emit('pm-list');openModal('pmListModal')}
 socket.on('pm-list',list=>{$('pmListBody').innerHTML=list.length?list.map(c=>`<button class="ghost" style="color:var(--text);border-color:var(--border);text-align:start" onclick="closeModal('pmListModal');openPm({id:'${c.id}',name:'${esc(c.name)}'})"><b>${esc(c.name)}</b><br><small>${esc(String(c.last||'').slice(0,60))}</small></button>`).join(''):'<p>ما عندك محادثات خاصة بعد. اكبس على اسم أي شخص واختار محادثة خاصة.</p>'});
 function openProfile(){avatarData='';const av=me.avatar;$('pAvatar').style.display=av?'inline-block':'none';if(av)$('pAvatar').src=av;$('pAvatar').src=av||DEFAULT_AVATAR;$('pAvatar').style.display='inline-block';$('pAvatarEmpty').style.display='none';$('pName').value=me.name;$('pStatus').value=me.status||'';
@@ -1604,7 +1603,7 @@ ${[['camera','الكاميرا'],['live','البث المباشر'],['mic','ال
 <button onclick="if(confirm('مسح كل رسائل العام؟'))socket.emit('admin-clear',{})">🧹 مسح رسائل العام</button>
 <button onclick="socket.emit('admin-backup')">💾 نسخة احتياطية</button></div></div>
 <button onclick="socket.emit('toggle-bots')">🤖 تشغيل/إيقاف المستخدمين الوهميين</button>
-    <div style="display:flex;gap:8px"><input id="rocketText" placeholder="🚀 رسالة صاروخية للجميع"><button class="warn" onclick="socket.emit('rocket',document.getElementById('rocketText').value)">إرسال صاروخي</button></div>
+    <div style="display:flex;gap:8px"><input id="rocketText" placeholder="🚀 رسالة صاروخية للجميع"><button style="background:linear-gradient(135deg,#ffe873,#ffd83d);color:#19143d;font-weight:900;border:0;border-radius:999px;padding:8px 20px" onclick="socket.emit('rocket',document.getElementById('rocketText').value)">إرسال صاروخي</button></div>
     <button onclick="socket.emit('admin-settings',{siteName:document.getElementById('sName').value,announcement:document.getElementById('sAnn').value,rules:document.getElementById('sRules').value,radioUrl:document.getElementById('sRadio').value,maintenance:document.getElementById('sMaint').checked,guestNoImages:document.getElementById('sGuestImg').checked,ticker:document.getElementById('sTicker').value,badWords:document.getElementById('sBad').value,features:{camera:document.getElementById('feat-camera').checked,live:document.getElementById('feat-live').checked,mic:document.getElementById('feat-mic').checked,images:document.getElementById('feat-images').checked,calls:document.getElementById('feat-calls').checked},styleColor:document.getElementById('sStyle').value})">حفظ الإعدادات</button></div>`;
   if(t==='log')b.innerHTML='<div class="admSec"><h4>📜 سجل الإجراءات</h4><div class="admTableWrap"><table><tr><th>الإداري</th><th>الإجراء</th><th>الهدف</th><th>الوقت</th></tr>'+
     d.log.map(l=>`<tr><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td>${new Date(l.at).toLocaleString('ar')}</td></tr>`).join('')+'</table></div></div>'}
@@ -2656,6 +2655,17 @@ body.adminPage #adminModal .box{width:100%!important;max-width:1100px!important;
  #adminBody table{min-width:520px}
  #adminBody .admStats{grid-template-columns:1fr 1fr}
 }
+</style>
+<style id="rocketNavyCss">
+.rocketMsg{position:fixed;top:50%;right:50%;transform:translate(50%,-50%);z-index:99999;width:min(92vw,560px);box-sizing:border-box;text-align:center;color:#fff;background:linear-gradient(150deg,#2a1e5c,#19143d 55%,#241b63);border:2px solid #ffd83d;border-radius:26px;padding:26px 30px 22px;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 34px rgba(255,216,61,.4),inset 0 0 40px rgba(124,58,237,.25);font-family:inherit;animation:rocketIn .55s cubic-bezier(.2,1.5,.35,1)}
+.rocketIcon{font-size:clamp(52px,12vw,84px);line-height:1;filter:drop-shadow(0 0 22px rgba(255,216,61,.9));animation:rocketFly 1s ease-in-out infinite alternate}
+.rocketFrom{margin-top:10px;font-size:clamp(15px,3.6vw,19px);font-weight:800;color:#d9d2ff}
+.rocketFrom b{display:inline-block;background:linear-gradient(135deg,#ffe873,#ffd83d);color:#19143d;border-radius:999px;padding:2px 14px;font-weight:900}
+.rocketText{margin-top:12px;font-size:clamp(21px,5vw,32px);font-weight:900;line-height:1.5;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5);word-break:break-word}
+.rocketClose{margin-top:18px;background:linear-gradient(135deg,#ffe873,#ffd83d);color:#19143d;border:0;border-radius:999px;padding:9px 30px;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 6px 20px rgba(255,216,61,.4)}
+.rocketClose:active{transform:scale(.96)}
+@keyframes rocketIn{from{opacity:0;transform:translate(50%,-38%) scale(.8)}to{opacity:1;transform:translate(50%,-50%) scale(1)}}
+@keyframes rocketFly{from{transform:translateY(4px) rotate(-6deg)}to{transform:translateY(-10px) rotate(6deg)}}
 </style>
 </body>
 </html>
