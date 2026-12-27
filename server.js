@@ -82,6 +82,8 @@ setInterval(() => { if (!botsOn) return; const bots = botParticipants(); if (!bo
   const row = add('messages', { id: uid(), roomId: bot.roomId, fromId: bot.id, from: bot.name, role: bot.role, text: BOT_MSGS[Math.floor(Math.random() * BOT_MSGS.length)], color: '', at: now() });
   io.to(bot.roomId).emit('message', row); }, 25000);
 function participants() { return [...online.values(), ...botParticipants()]; }
+function liveInRoom(roomId) { const h = [...online.values()].find(p => p.live && p.roomId === roomId);
+  return h ? { fromId: h.id, from: h.name, fromSocket: h.socketId, live: true } : null; }
 function publicUser(p) { return { id: p.id, name: p.name, role: p.role, roleAr: ROLE_AR[p.role], gender: p.gender, status: p.status || '', avatar: p.avatar || '', points: p.points, color: p.color || '', roomId: p.roomId, muted: !!p.muted }; }
 function roomCounts() { const c = {}; for (const p of participants()) if (p.roomId && !p.hidden) c[p.roomId] = (c[p.roomId] || 0) + 1; return c; }
 function roomsPayload() { const c = roomCounts(); return [...db.rooms].sort((a,b)=>(a.sort||0)-(b.sort||0)).map(r => ({ id:r.id, name:r.name, desc:r.desc, capacity:r.capacity, locked:!!r.locked, voice:!!r.voice, sort:r.sort||0, hasPassword:!!r.password, online: c[r.id] || 0 })); }
@@ -121,7 +123,7 @@ io.on('connection', (socket) => {
     if (adminOnly) { me={...saved,socketId:socket.id,roomId:null}; socket.emit('entered',{me:publicUser(me),rooms:roomsPayload(),settings:db.site_settings[0]}); return; }
     const roomId = saved.roomId; enter(saved);
     if (roomId) { const room = db.rooms.find(r => r.id === roomId); if (room) { socket.join(roomId); me.roomId = roomId;
-      socket.emit('room-joined', { room: { id: room.id, name: room.name, voice: !!room.voice }, messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
+      socket.emit('room-joined', { room: { id: room.id, name: room.name, voice: !!room.voice }, messages: db.messages.filter(m => m.roomId === roomId).slice(-100), live: liveInRoom(roomId) });
       broadcastUsers(roomId); } }
     broadcastRooms(); });
   socket.on('hello', () => socket.emit('hello', { settings: db.site_settings[0], rooms: roomsPayload(), managerExists: db.members.some(m => m.role === 'manager') }));
@@ -169,7 +171,7 @@ io.on('connection', (socket) => {
     if (room.password && !needRole('moderator') && roomPass !== room.password) return socket.emit('room-password', { roomId });
     if (me.roomId && !['admin','manager'].includes(me.role)) { socket.leave(me.roomId); const old = me.roomId; me.roomId = null; broadcastUsers(old); }
     me.roomId = roomId; socket.join(roomId);
-    socket.emit('room-joined', { room: roomsPayload().find(r=>r.id===roomId), messages: db.messages.filter(m => m.roomId === roomId).slice(-100) });
+    socket.emit('room-joined', { room: roomsPayload().find(r=>r.id===roomId), messages: db.messages.filter(m => m.roomId === roomId).slice(-100), live: liveInRoom(roomId) });
     if (!me.hidden && me._announcedRoom !== roomId) { io.to(roomId).emit('system', `${me.name} دخل الغرفة`); me._announcedRoom = roomId;
       if (me.role === 'manager') io.to(roomId).emit('manager-entry', { name: me.name }); }
     broadcastUsers(roomId); broadcastRooms();
@@ -207,7 +209,7 @@ io.on('connection', (socket) => {
     text = String(text || '').slice(0, 300); if (!text) return;
     io.emit('rocket', { from: me.name, text }); logAdmin(me, 'رسالة صاروخية', text); });
   socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
-  socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
+  socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; if (me.live) { me.live = false; io.to(old).emit('live-state', { fromId: me.id, from: me.name, fromSocket: socket.id, live: false }); } socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
   const BAD_WORDS = ['كس','طيز','زب','شرموط','قحبة','منيوك','خول','عرص','كلب','حمار','غبي','حقير','وسخ','قذر','لعنة','اخرس','انقلع','تفو'];
   socket.on('message', ({ text, color, size, bold, italic }) => {
@@ -447,17 +449,23 @@ socket.on('admin-report', ({ id, status }) => {
   });
 
   // ---------- البث المباشر في الغرف ----------
-  socket.on('live-start', () => { if ((db.site_settings[0].features||{}).live===false) return fail('البث المباشر مغلق من الإدارة'); if (!me?.roomId) return; me.live = true; io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, live: true }); io.to(me.roomId).emit('system', `🔴 ${me.name} بدأ بثًا مباشرًا في الغرفة`); });
-  socket.on('live-stop', () => { if (!me?.roomId) return; me.live = false; io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, live: false }); });
-  socket.on('live-watch', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-watch', { fromId: me.id, from: me.name }); });
-  socket.on('live-offer', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-offer', { offer: d.offer, fromId: me.id, from: me.name }); });
-  socket.on('live-answer', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-answer', { answer: d.answer, fromId: me.id }); });
-  socket.on('live-ice', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('live-ice', { candidate: d.candidate, fromId: me.id }); });
+  // التوجيه برقم المقبس (socket) لا برقم المستخدم فقط: نفس الحساب قد يكون مفتوحًا
+  // على جهازين، والتوجيه بالمعرّف وحده قد يوصل طلب المشاهدة للجهاز الخطأ فلا يأتي عرض.
+  const liveRelay = (ev, d, extra) => { if (!me) return;
+    const dest = d.toSocket && io.sockets.sockets.has(d.toSocket) ? d.toSocket : targetSocket(d.toId)?.socketId;
+    if (dest) io.to(dest).emit(ev, { ...extra, fromId: me.id, from: me.name, fromSocket: socket.id }); };
+  socket.on('live-start', () => { if ((db.site_settings[0].features||{}).live===false) return fail('البث المباشر مغلق من الإدارة'); if (!me?.roomId) return; me.live = true; io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, fromSocket: socket.id, live: true }); io.to(me.roomId).emit('system', `🔴 ${me.name} بدأ بثًا مباشرًا في الغرفة`); });
+  socket.on('live-stop', () => { if (!me) return; me.live = false; if (me.roomId) io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, fromSocket: socket.id, live: false }); });
+  socket.on('live-watch', (d) => liveRelay('live-watch', d, {}));
+  socket.on('live-offer', (d) => liveRelay('live-offer', d, { offer: d.offer }));
+  socket.on('live-answer', (d) => liveRelay('live-answer', d, { answer: d.answer }));
+  socket.on('live-ice', (d) => liveRelay('live-ice', d, { candidate: d.candidate }));
 
   socket.on('disconnect', () => {
     if (me) { for (const m of [...db.messages]) if (m.fromId === me.id) remove('messages', m.id);
       for (const m of [...db.private_messages]) if (m.fromId === me.id || m.toId === me.id) remove('private_messages', m.id);
       io.emit('user-left-clean', me.id); }
+    if (me?.live && me.roomId) io.to(me.roomId).emit('live-state', { fromId: me.id, from: me.name, fromSocket: socket.id, live: false });
     if (me?.roomId) { const old = me.roomId; online.delete(socket.id); broadcastUsers(old); }
     else online.delete(socket.id);
     broadcastRooms();
