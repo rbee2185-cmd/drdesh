@@ -954,6 +954,19 @@ button{border-radius:12px}
  #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank,#msgs .msg[data-role="moderator"] .mBubble b .rank{border:none!important;background:transparent!important;color:var(--mGold)!important}
  #msgs .msg[data-role="manager"] .mBubble b.role-manager svg{fill:var(--mGold)!important;stroke:var(--mGold)!important}
 }
+
+/* desktop send final 2026-12-27c: viewport-locked chat column, composer cannot overflow */
+@media(min-width:761px){
+ html,body{width:100%!important;max-width:100vw!important;overflow-x:hidden!important}
+ body>main{width:100%!important;max-width:100vw!important;box-sizing:border-box!important;overflow:hidden!important}
+ #chatWrap{position:relative!important;left:0!important;right:0!important;width:100%!important;max-width:100vw!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;direction:rtl!important}
+ #chatWrap>#users{flex:0 0 clamp(240px,var(--dUsersW,308px),360px)!important;max-width:360px!important;min-width:0!important;box-sizing:border-box!important}
+ #chatWrap>#chatBox{flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ #chatBox>#composer{position:relative!important;inset:auto!important;transform:none!important;direction:rtl!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;align-self:stretch!important;width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;margin:0!important;padding:10px 8px 2px!important;gap:9px 10px!important}
+ #chatBox>#composer>#msgInput{order:1!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
+ #chatBox>#composer>.mSend{order:2!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:150px!important;box-sizing:border-box!important;margin:0!important;padding:0 26px!important;position:static!important;transform:none!important;white-space:nowrap!important}
+ #chatBox>#composer>.mTool{order:4!important;flex:0 0 50px!important;margin:0 4px 17px!important}
+}
 </style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
@@ -2389,8 +2402,21 @@ setInterval(applyMode,700);
  #msgs .msg[data-role="manager"] .mBubble b.role-manager .rank,#msgs .msg[data-role="moderator"] .mBubble b .rank{border:none!important;background:transparent!important;color:var(--mGold)!important}
  #msgs .msg[data-role="manager"] .mBubble b.role-manager svg{fill:var(--mGold)!important;stroke:var(--mGold)!important}
 }
+
+/* desktop send final 2026-12-27c: viewport-locked chat column, composer cannot overflow */
+@media(min-width:761px){
+ html,body{width:100%!important;max-width:100vw!important;overflow-x:hidden!important}
+ body>main{width:100%!important;max-width:100vw!important;box-sizing:border-box!important;overflow:hidden!important}
+ #chatWrap{position:relative!important;left:0!important;right:0!important;width:100%!important;max-width:100vw!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;direction:rtl!important}
+ #chatWrap>#users{flex:0 0 clamp(240px,var(--dUsersW,308px),360px)!important;max-width:360px!important;min-width:0!important;box-sizing:border-box!important}
+ #chatWrap>#chatBox{flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ #chatBox>#composer{position:relative!important;inset:auto!important;transform:none!important;direction:rtl!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;align-self:stretch!important;width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;margin:0!important;padding:10px 8px 2px!important;gap:9px 10px!important}
+ #chatBox>#composer>#msgInput{order:1!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}
+ #chatBox>#composer>.mSend{order:2!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:150px!important;box-sizing:border-box!important;margin:0!important;padding:0 26px!important;position:static!important;transform:none!important;white-space:nowrap!important}
+ #chatBox>#composer>.mTool{order:4!important;flex:0 0 50px!important;margin:0 4px 17px!important}
+}
 </style><script id="desktopNavyJs">/* keep users-panel drag-resize working with the navy width var */
 (function(){var u=document.getElementById('users');if(!u)return;
 try{var v=localStorage.getItem('qaadtnaSize_users');if(v)u.style.setProperty('--dUsersW',v)}catch(e){}
-new MutationObserver(function(){if(u.style.width)u.style.setProperty('--dUsersW',u.style.width)}).observe(u,{attributes:true,attributeFilter:['style']});})();</script></body>
+new MutationObserver(function(){if(u.style.width)u.style.setProperty('--dUsersW',u.style.width)}).observe(u,{attributes:true,attributeFilter:['style']});function cleanComposer(){if(innerWidth<=760)return;var c=document.getElementById('composer'),i=document.getElementById('msgInput');if(c)['width','right','left','transform','margin-left','margin-right'].forEach(function(k){c.style.removeProperty(k)});if(i)i.style.removeProperty('width')}cleanComposer();setInterval(cleanComposer,1000);})();</script></body>
 </html>
