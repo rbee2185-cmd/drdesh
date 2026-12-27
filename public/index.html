@@ -1863,7 +1863,9 @@ function transformMsg(d){
   var name=b.textContent.replace(/:\s*$/,'').replace(/(SUPER|ADMIN|MOD)\s*$/,'').trim();
   var av=el('div','', '');av.className='mAvatar';av.style.background=grad(name||'؟');
   var u=(typeof users!=='undefined'?users:[]).find(function(x){return x.id===d.dataset.from});
-  if(u&&u.avatar){var img=document.createElement('img');img.src=u.avatar;img.alt=name;av.appendChild(img)}
+  var defAv=(typeof DEFAULT_AVATAR!=='undefined'?DEFAULT_AVATAR:'');
+  var avSrc=(u&&u.avatar)||defAv;
+  if(avSrc){var img=document.createElement('img');img.src=avSrc;img.alt=name;if(defAv&&avSrc!==defAv)img.onerror=function(){img.onerror=null;img.src=defAv};av.appendChild(img)}
   else av.textContent=(name||'؟').charAt(0);
   var bubble=el('div','','');bubble.className='mBubble';
   var tm=d.querySelector('.tm');
