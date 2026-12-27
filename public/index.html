@@ -620,7 +620,10 @@ button{border-radius:12px}
       </div>
       <div id="liveBar" style="display:none;background:#111;color:#fff;border-radius:10px;padding:8px;margin:8px 0;text-align:center">
         <div id="liveTitle" style="font-weight:700;margin-bottom:6px"></div>
-        <video id="liveVideo" autoplay playsinline style="max-height:320px"></video>
+        <div id="liveVideoWrap" style="position:relative;display:none;max-width:640px;margin:0 auto">
+          <video id="liveVideo" autoplay playsinline style="display:block;width:100%;max-height:320px;background:#000;border-radius:12px"></video>
+          <button type="button" id="liveCloseBtn" onclick="closeLiveWatch()" aria-label="إغلاق البث" title="إغلاق البث" style="display:none;position:absolute;top:8px;inset-inline-start:8px;z-index:6;min-height:40px;background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 16px;font-weight:900;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)">✕ إغلاق</button>
+        </div>
         <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
           <button class="small" id="liveWatchBtn" onclick="watchLive()" style="display:none">▶️ مشاهدة البث</button>
           <button class="small warn" id="liveStopBtn" onclick="stopLive()" style="display:none">⏹️ إيقاف البث</button>
@@ -861,7 +864,7 @@ socket.on('room-password',d=>{const pw=prompt('🔑 هذه الغرفة محمي
 socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.display='flex';
   $('roomTitle').textContent=flagOf(d.room.name)+' '+d.room.name;$('msgs').innerHTML='';d.messages.forEach(addMsg);scrollMsgs();
   if(d.live&&!liveStream)showLiveHost(d.live)});
-function leaveRoom(){if(liveStream)stopLive();else if(watchPc){watchPc.close();watchPc=null;liveHost=null;$('liveBar').style.display='none'}socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
+function leaveRoom(){if(liveStream)stopLive();else{liveWatchWanted=false;watchPc?.close();watchPc=null;liveHost=null;$('liveVideo').srcObject=null;$('liveCloseBtn').style.display='none';$('liveVideoWrap').style.display='none';$('liveBar').style.display='none'}socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
 socket.on('users',u=>{users=u;renderUsers()});
 const badge=r=>r==='manager'?' <svg width="26" height="22" viewBox="0 0 24 24" fill="#000" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="m3 8 4 4 5-6 5 6 4-4-1.5 10h-15z"/></svg><span class="rank rank-super">SUPER</span>':r==='admin'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/></svg><span class="rank rank-admin">ADMIN</span>':r==='moderator'?' <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span class="rank rank-mod">MOD</span>':'';
 function renderUsers(){const oc=document.getElementById('onlineCount');if(oc)oc.textContent='متصل الان '+(users.length+(window._fake||0));const q=($('userSearch')?.value||'').trim();
@@ -990,7 +993,7 @@ function toggleCam(){localStream?.getVideoTracks().forEach(t=>t.enabled=!t.enabl
 
 
 // ---------- البث المباشر ----------
-let liveStream=null,livePeers={},liveHost=null,watchPc=null;
+let liveStream=null,livePeers={},liveHost=null,watchPc=null,liveWatchWanted=false;
 let micStream=null,micPeers={};
 async function toggleMic(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;Object.values(micPeers).forEach(p=>p.close());micPeers={};socket.emit('voice-leave');$('micBtn').textContent='🎙️';return}
   try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('اسمح بالميكروفون أولًا')}
@@ -1006,17 +1009,23 @@ socket.on('voice-ice',d=>queueIce(micPeers[d.fromId],d.candidate));
 socket.on('voice-users',list=>{toast(list.length?'🎙️ على المايك: '+list.map(u=>u.name).join('، '):'ما حدا على المايك')});
 async function startLive(){try{liveStream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:true})}catch(e){return toast('اسمح بالكاميرا والميكروفون أولًا')}
   await ensureRtc();
-  $('liveBar').style.display='block';$('liveTitle').textContent='🔴 أنت تبث مباشرة الآن';$('liveVideo').srcObject=liveStream;$('liveVideo').muted=true;$('liveVideo').play().catch(()=>{});
+  liveWatchWanted=false;$('liveBar').style.display='block';$('liveTitle').textContent='🔴 أنت تبث مباشرة الآن';$('liveVideoWrap').style.display='block';$('liveCloseBtn').style.display='none';$('liveVideo').srcObject=liveStream;$('liveVideo').muted=true;$('liveVideo').play().catch(()=>{});
   $('liveStopBtn').style.display='inline-block';$('liveWatchBtn').style.display='none';$('liveBtn').style.display='none';socket.emit('live-start')}
-function stopLive(){socket.emit('live-stop');liveStream?.getTracks().forEach(t=>t.stop());liveStream=null;
+function stopLive(){socket.emit('live-stop');liveStream?.getTracks().forEach(t=>t.stop());liveStream=null;liveWatchWanted=false;
   Object.values(livePeers).forEach(pc=>pc.close());livePeers={};watchPc?.close();watchPc=null;liveHost=null;
-  $('liveBar').style.display='none';$('liveVideo').srcObject=null;$('liveBtn').style.display='inline-block';$('liveStopBtn').style.display='none'}
-function showLiveHost(d){liveHost=d;$('liveBar').style.display='block';$('liveTitle').textContent='🔴 بث مباشر من '+d.from;$('liveWatchBtn').style.display='inline-block';$('liveStopBtn').style.display='none';if(!watchPc)$('liveVideo').srcObject=null}
+  $('liveBar').style.display='none';$('liveVideo').srcObject=null;$('liveCloseBtn').style.display='none';$('liveVideoWrap').style.display='none';$('liveBtn').style.display='inline-block';$('liveStopBtn').style.display='none'}
+function showLiveHost(d){liveHost=d;$('liveBar').style.display='block';$('liveTitle').textContent='🔴 بث مباشر من '+d.from;$('liveStopBtn').style.display='none';
+  if(watchPc||liveWatchWanted){$('liveWatchBtn').style.display='none';$('liveVideoWrap').style.display='block';$('liveCloseBtn').style.display='inline-block'}
+  else{$('liveWatchBtn').style.display='inline-block';$('liveCloseBtn').style.display='none';$('liveVideoWrap').style.display='none';$('liveVideo').srcObject=null}}
+function closeLiveWatch(){if(liveStream)return;liveWatchWanted=false;watchPc?.close();watchPc=null;
+  const v=$('liveVideo');try{v.pause()}catch(e){}v.srcObject=null;v.onclick=null;
+  $('liveCloseBtn').style.display='none';$('liveVideoWrap').style.display='none';$('liveStopBtn').style.display='none';
+  if(liveHost){$('liveBar').style.display='block';$('liveWatchBtn').style.display='inline-block'}else{$('liveBar').style.display='none';$('liveWatchBtn').style.display='none'}}
 socket.on('live-state',d=>{
   if(d.live){if(liveStream)return;showLiveHost(d)}
-  else if(liveHost&&(liveHost.fromSocket?liveHost.fromSocket===d.fromSocket:liveHost.fromId===d.fromId)){liveHost=null;watchPc?.close();watchPc=null;$('liveBar').style.display='none';$('liveVideo').srcObject=null;toast('انتهى البث المباشر')}});
-async function watchLive(){if(!liveHost)return;$('liveWatchBtn').style.display='none';
-  const v=$('liveVideo');v.muted=false;v.volume=1;await ensureRtc();
+  else if(liveHost&&(liveHost.fromSocket?liveHost.fromSocket===d.fromSocket:liveHost.fromId===d.fromId)){liveHost=null;liveWatchWanted=false;watchPc?.close();watchPc=null;$('liveBar').style.display='none';$('liveVideo').srcObject=null;$('liveCloseBtn').style.display='none';$('liveVideoWrap').style.display='none';toast('انتهى البث المباشر')}});
+async function watchLive(){if(!liveHost||liveStream)return;liveWatchWanted=true;$('liveWatchBtn').style.display='none';$('liveStopBtn').style.display='none';$('liveVideoWrap').style.display='block';$('liveCloseBtn').style.display='inline-block';
+  const v=$('liveVideo');v.muted=false;v.volume=1;await ensureRtc();if(!liveWatchWanted||!liveHost)return;
   socket.emit('live-watch',{toId:liveHost.fromId,toSocket:liveHost.fromSocket})}
 socket.on('live-watch',async d=>{if(!liveStream)return;livePeers[d.fromSocket||d.fromId]?.close();
   const pc=new RTCPeerConnection(await ensureRtc());livePeers[d.fromSocket||d.fromId]=pc;
@@ -1024,17 +1033,17 @@ socket.on('live-watch',async d=>{if(!liveStream)return;livePeers[d.fromSocket||d
   pc.onicecandidate=e=>{if(e.candidate)socket.emit('live-ice',{toId:d.fromId,toSocket:d.fromSocket,candidate:e.candidate})};
   pc.oniceconnectionstatechange=()=>console.log('[live] broadcaster ICE',pc.iceConnectionState);
   const offer=await pc.createOffer();await pc.setLocalDescription(offer);socket.emit('live-offer',{toId:d.fromId,toSocket:d.fromSocket,offer})});
-socket.on('live-offer',async d=>{watchPc?.close();watchPc=new RTCPeerConnection(await ensureRtc());
+socket.on('live-offer',async d=>{if(!liveWatchWanted||liveStream)return;watchPc?.close();watchPc=new RTCPeerConnection(await ensureRtc());if(!liveWatchWanted){watchPc.close();watchPc=null;return}
   const remote=new MediaStream();
   watchPc.ontrack=e=>{const v=$('liveVideo');
     (e.streams[0]?e.streams[0].getTracks():[e.track]).forEach(t=>{if(!remote.getTracks().includes(t))remote.addTrack(t)});
-    if(v.srcObject!==remote)v.srcObject=remote;
+    if(v.srcObject!==remote)v.srcObject=remote;$('liveVideoWrap').style.display='block';$('liveCloseBtn').style.display='inline-block';$('liveWatchBtn').style.display='none';
     v.muted=false;v.volume=1;
     v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});toast('اضغط على الفيديو لتشغيل الصوت')});
     v.onclick=()=>{v.muted=false;v.volume=1;v.play().catch(()=>{})}};
   watchPc.onicecandidate=e=>{if(e.candidate)socket.emit('live-ice',{toId:d.fromId,toSocket:d.fromSocket,candidate:e.candidate})};
   watchPc.oniceconnectionstatechange=()=>{console.log('[live] viewer ICE',watchPc.iceConnectionState);
-    if(watchPc.iceConnectionState==='failed'){toast('تعذّر الاتصال بالبث، اضغط مشاهدة مرة ثانية');$('liveWatchBtn').style.display='inline-block'}};
+    if(watchPc.iceConnectionState==='failed'){toast('تعذّر الاتصال بالبث، اضغط مشاهدة مرة ثانية');closeLiveWatch()}};
   await watchPc.setRemoteDescription(d.offer);await flushIce(watchPc);
   const ans=await watchPc.createAnswer();await watchPc.setLocalDescription(ans);
   socket.emit('live-answer',{toId:d.fromId,toSocket:d.fromSocket,answer:ans})});
