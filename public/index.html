@@ -1149,28 +1149,46 @@ function queueIce(pc,cand){if(!pc||!cand)return;
   else (pc._iceQ=pc._iceQ||[]).push(cand)}
 async function flushIce(pc){const q=pc?._iceQ||[];if(pc)pc._iceQ=[];
   for(const c of q)try{await pc.addIceCandidate(c)}catch(e){}}
-async function getMedia(video){localStream=await navigator.mediaDevices.getUserMedia({audio:true,video});$('localVideo').srcObject=localStream;return localStream}
+async function getMedia(video){localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{width:{ideal:1280},height:{ideal:720}}:false});$('localVideo').srcObject=localStream;$('localVideo').muted=true;$('localVideo').play().catch(()=>{});return localStream}
+// مرشحات ICE من المتصل تصل قبل قبول المكالمة وإنشاء pc عند الطرف الثاني —
+// كانت تضيع (queueIce على pc فارغ) فلا يصل صوت ولا صورة. نطابورها هنا ونفرغها عند القبول.
+let pendingCallIce=[],callPeerSocket=null,remoteCallStream=null;
+function playRemoteCall(){const v=$('remoteVideo');v.muted=false;v.volume=1;
+  v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});toast('اضغط على نافذة المكالمة لتشغيل الصوت')});
+  v.onclick=()=>{v.muted=false;v.volume=1;v.play().catch(()=>{})}}
 async function newPc(peerId){pc=new RTCPeerConnection(await ensureRtc());
-  pc.ontrack=e=>{const v=$('remoteVideo');v.srcObject=e.streams[0];v.muted=false;v.volume=1;v.play().catch(()=>{})};
-  pc.onicecandidate=e=>{if(e.candidate)socket.emit('call-ice',{toId:peerId,candidate:e.candidate})};
-  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));return pc}
-async function startCall(video){if(!pmTarget)return;callPeer=pmTarget;callVideo=video;
+  remoteCallStream=new MediaStream();
+  pc.ontrack=e=>{const v=$('remoteVideo');
+    (e.streams&&e.streams[0]?e.streams[0].getTracks():[e.track]).forEach(t=>{if(!remoteCallStream.getTracks().includes(t))remoteCallStream.addTrack(t)});
+    if(v.srcObject!==remoteCallStream)v.srcObject=remoteCallStream;
+    playRemoteCall()};
+  pc.onicecandidate=e=>{if(e.candidate)socket.emit('call-ice',{toId:peerId,toSocket:callPeerSocket,candidate:e.candidate})};
+  pc.oniceconnectionstatechange=()=>{console.log('[call] ICE',pc.iceConnectionState);
+    if(pc.iceConnectionState==='failed')toast('تعذّر وصل الصوت بالمكالمة، جرّب تنهي وتتصل مرة ثانية')};
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pendingCallIce.forEach(c=>queueIce(pc,c));pendingCallIce=[];
+  return pc}
+async function startCall(video){if(!pmTarget)return;if(pc)cleanupCall();callPeer=pmTarget;callPeerSocket=null;callVideo=video;pendingCallIce=[];
   try{await getMedia(video)}catch(e){return toast('اسمح بالميكروفون/الكاميرا أولًا')}
   openModal('callModal');$('callTitle').textContent='اتصال بـ '+callPeer.name+'...';$('acceptBtn').style.display='none';
   await newPc(callPeer.id);const offer=await pc.createOffer();await pc.setLocalDescription(offer);callStart=Date.now();
   socket.emit('call',{toId:callPeer.id,offer,video})}
-socket.on('call',async d=>{callPeer={id:d.fromId,name:d.from};callVideo=d.video;incomingOffer=d.offer;
+socket.on('call',async d=>{if(pc)return;pendingCallIce=[];callPeer={id:d.fromId,name:d.from};callPeerSocket=d.fromSocket||null;callVideo=d.video;incomingOffer=d.offer;
   $('callTitle').textContent=`مكالمة ${d.video?'مرئية':'صوتية'} واردة من ${d.from}`;$('acceptBtn').style.display='inline-block';openModal('callModal')});
-async function acceptCall(){const v=$('remoteVideo');v.muted=false;v.play().catch(()=>{});try{await getMedia(callVideo)}catch(e){return toast('اسمح بالميكروفون/الكاميرا أولًا')}
+async function acceptCall(){const v=$('remoteVideo');v.muted=false;v.volume=1;try{await getMedia(callVideo)}catch(e){return toast('اسمح بالميكروفون/الكاميرا أولًا')}
   $('acceptBtn').style.display='none';await newPc(callPeer.id);
   await pc.setRemoteDescription(incomingOffer);await flushIce(pc);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
-  callStart=Date.now();socket.emit('call-answer',{toId:callPeer.id,answer:ans})}
-socket.on('call-answer',async d=>{if(pc){await pc.setRemoteDescription(d.answer);await flushIce(pc)}$('callTitle').textContent='مكالمة مع '+callPeer.name});
-socket.on('call-ice',d=>queueIce(pc,d.candidate));
+  $('callTitle').textContent='مكالمة مع '+callPeer.name;
+  callStart=Date.now();socket.emit('call-answer',{toId:callPeer.id,toSocket:callPeerSocket,answer:ans})}
+socket.on('call-answer',async d=>{callPeerSocket=d.fromSocket||callPeerSocket;if(pc){await pc.setRemoteDescription(d.answer);await flushIce(pc)}if(callPeer)$('callTitle').textContent='مكالمة مع '+callPeer.name});
+socket.on('call-ice',d=>{if(pc)queueIce(pc,d.candidate);else if(d.candidate)pendingCallIce.push(d.candidate)});
 socket.on('call-end',()=>{toast('انتهت المكالمة');cleanupCall()});
 function endCall(notify){if(notify&&callPeer){const s=Math.round((Date.now()-callStart)/1000);
-  socket.emit('call-end',{toId:callPeer.id,video:callVideo,duration:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')})}cleanupCall()}
-function cleanupCall(){pc?.close();pc=null;localStream?.getTracks().forEach(t=>t.stop());localStream=null;closeModal('callModal')}
+  socket.emit('call-end',{toId:callPeer.id,toSocket:callPeerSocket,video:callVideo,duration:Math.floor(s/60)+':'+String(s%60).padStart(2,'0')})}cleanupCall()}
+function cleanupCall(){pc?.close();pc=null;localStream?.getTracks().forEach(t=>t.stop());localStream=null;
+  pendingCallIce=[];incomingOffer=null;callPeerSocket=null;remoteCallStream=null;
+  const v=$('remoteVideo');try{v.pause()}catch(e){}v.srcObject=null;v.onclick=null;$('localVideo').srcObject=null;
+  $('acceptBtn').style.display='none';closeModal('callModal')}
 function toggleMute(){localStream?.getAudioTracks().forEach(t=>t.enabled=!t.enabled)}
 function toggleCam(){localStream?.getVideoTracks().forEach(t=>t.enabled=!t.enabled)}
 

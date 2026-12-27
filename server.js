@@ -343,10 +343,21 @@ io.on('connection', (socket) => {
   });
 
   // ---------- مكالمات WebRTC (إشارة فقط، الصوت/الصورة بين المتصفحين) ----------
-  socket.on('call', (d) => { if ((db.site_settings[0].features||{}).calls===false) return fail('المكالمات مغلقة من الإدارة'); const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call', { ...d, fromId: me.id, from: me.name }); });
-  socket.on('call-answer', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call-answer', { ...d, fromId: me.id }); });
-  socket.on('call-ice', (d) => { const to = targetSocket(d.toId); if (to && me) io.to(to.socketId).emit('call-ice', { ...d, fromId: me.id }); });
-  socket.on('call-end', (d) => { const to = targetSocket(d.toId); if (to && me) { io.to(to.socketId).emit('call-end', { fromId: me.id }); privateMsg(d.toId, { kind: 'text', text: `📞 مكالمة ${d.video ? 'مرئية' : 'صوتية'} · ${d.duration || '0:00'}` }); } });
+  // التوجيه برقم المقبس (toSocket) مثل البث: برقم المستخدم وحده قد تصل الإشارة
+  // لجهاز آخر لنفس الحساب. بدون toSocket (بداية المكالمة وICE المتصل قبل القبول)
+  // نرنّ كل أجهزة الطرف الآخر ما عدا جهاز المرسل نفسه.
+  function callRelay(ev, d, extra) {
+    if (!me || !d) return false;
+    const payload = { ...extra, fromId: me.id, from: me.name, fromSocket: socket.id };
+    if (d.toSocket && io.sockets.sockets.has(d.toSocket)) { io.to(d.toSocket).emit(ev, payload); return true; }
+    const dests = [...online.entries()].filter(([sid, p]) => p.id === d.toId && sid !== socket.id).map(([sid]) => sid);
+    dests.forEach(sid => io.to(sid).emit(ev, payload));
+    return dests.length > 0;
+  }
+  socket.on('call', (d) => { if ((db.site_settings[0].features||{}).calls===false) return fail('المكالمات مغلقة من الإدارة'); callRelay('call', d, { offer: d?.offer, video: !!d?.video }); });
+  socket.on('call-answer', (d) => callRelay('call-answer', d, { answer: d?.answer }));
+  socket.on('call-ice', (d) => callRelay('call-ice', d, { candidate: d?.candidate }));
+  socket.on('call-end', (d) => { if (callRelay('call-end', d, {}) && me && d.toId !== me.id) privateMsg(d.toId, { kind: 'text', text: `📞 مكالمة ${d.video ? 'مرئية' : 'صوتية'} · ${d.duration || '0:00'}` }); });
 
   socket.on('report', ({ messageId, reason }) => {
     if (!me) return;
