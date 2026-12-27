@@ -730,6 +730,7 @@ button{border-radius:12px}
  #pmSend{background:var(--mGold)!important;color:var(--mNavy)!important}
  #toast{background:var(--mGold)!important;color:var(--mNavy)!important;font-weight:900;border-radius:999px!important}
  #userModal .box button{display:block;width:100%;margin-bottom:8px;padding:13px!important;font-size:16px!important}
+ #pmModal{z-index:500!important}
 }
 </style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
@@ -1087,7 +1088,7 @@ $('emojiBar').innerHTML=[...EMOJIS].map(e=>`<span class="emojiPick" style="curso
 function toggleEmoji(){const e=$('emojiBar');e.style.display=e.style.display==='none'?'block':'none'}
 
 // ---------- الخاص ----------
-function openPm(u){unreadPm=0;const b=$('pmBadge');if(b)b.style.display='none';pmTarget=u;$('pmTitle').textContent='خاص مع '+u.name;$('pmMsgs').innerHTML='';openModal('pmModal');socket.emit('private-history',u.id)}
+function openPm(u){if(window.innerWidth<=760){const up=$('users');if(up)up.style.display='none';closeModal('userModal')}unreadPm=0;const b=$('pmBadge');if(b)b.style.display='none';pmTarget=u;$('pmTitle').textContent='خاص مع '+u.name;$('pmMsgs').innerHTML='';openModal('pmModal');socket.emit('private-history',u.id)}
 socket.on('private-history',d=>{if(pmTarget&&d.toId===pmTarget.id){$('pmMsgs').innerHTML='';d.items.forEach(addPm)}});
 function addPm(m){if(!pmTarget||(m.fromId!==pmTarget.id&&m.toId!==pmTarget.id))return;
   const d=document.createElement('div');d.className='pm'+(m.fromId===me.id?' me':'');
@@ -1800,6 +1801,7 @@ header button{background:#2d2766!important;color:#fff!important;border-radius:99
  #pmSend{background:var(--mGold)!important;color:var(--mNavy)!important}
  #toast{background:var(--mGold)!important;color:var(--mNavy)!important;font-weight:900;border-radius:999px!important}
  #userModal .box button{display:block;width:100%;margin-bottom:8px;padding:13px!important;font-size:16px!important}
+ #pmModal{z-index:500!important}
 }
 </style>
 <script id="mobileRebuildJs">
