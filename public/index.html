@@ -1287,7 +1287,7 @@ function renderRooms(){const q=($('roomSearch')?.value||'').trim();
    <div class="occ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5 6.5-5s6.5 1.5 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7"/></svg> ${r.online+((window._fakeRooms||{})[r.id]||0)}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
 function joinRoom(id){lastRoom=id;socket.emit('join-room',id)}
 socket.on('room-password',d=>{const pw=prompt('🔑 هذه الغرفة محمية بكلمة سر:');if(pw)socket.emit('join-room',{roomId:d.roomId,password:pw})});
-socket.on('room-joined',d=>{$('lobby').style.display='none';$('chatWrap').style.display='flex';
+socket.on('room-joined',d=>{if(d.room&&d.room.id)lastRoom=d.room.id;$('lobby').style.display='none';$('chatWrap').style.display='flex';
   $('roomTitle').textContent=flagOf(d.room.name)+' '+d.room.name;$('msgs').innerHTML='';d.messages.forEach(addMsg);scrollMsgs();
   if(d.live&&!liveStream)showLiveHost(d.live)});
 function leaveRoom(){if(liveStream)stopLive();else{liveWatchWanted=false;watchPc?.close();watchPc=null;liveHost=null;$('liveVideo').srcObject=null;$('liveCloseBtn').style.display='none';$('liveVideoWrap').style.display='none';$('liveBar').style.display='none'}socket.emit('leave-room');$('chatWrap').style.display='none';$('lobby').style.display='block'}
@@ -1730,7 +1730,7 @@ const vipBadge='<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-
 const greenBadge='<svg width="19" height="17" viewBox="0 0 24 24" style="vertical-align:-2px"><path fill="#16a34a" stroke="#15803d" stroke-width="1.4" d="m3 8 4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z"/></svg>';
 setInterval(()=>{document.querySelectorAll('.name-vip,.name-green').forEach(el=>{if(el.dataset.badged)return;el.dataset.badged=1;el.insertAdjacentHTML('beforeend',el.classList.contains('name-vip')?vipBadge:greenBadge)})},600);
 </script><script>
-socket.on('clear-messages',()=>{const m=document.getElementById('msgs');if(m)m.innerHTML=''});
+socket.on('clear-messages',d=>{if(d&&d.roomId&&typeof lastRoom!=='undefined'&&lastRoom&&d.roomId!==lastRoom)return;const m=document.getElementById('msgs');if(m)m.innerHTML=''});
 socket.on('admin-backup',d=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='qaadtna-backup.json';a.click()});
 setInterval(()=>{const st=window._settings;},1000);
 </script><script>setInterval(()=>{let bar=document.getElementById('tickerBar');
@@ -2667,5 +2667,35 @@ body.adminPage #adminModal .box{width:100%!important;max-width:1100px!important;
 @keyframes rocketIn{from{opacity:0;transform:translate(50%,-38%) scale(.8)}to{opacity:1;transform:translate(50%,-50%) scale(1)}}
 @keyframes rocketFly{from{transform:translateY(4px) rotate(-6deg)}to{transform:translateY(-10px) rotate(6deg)}}
 </style>
+<style id="clearPublicCss">
+#clearPublicBtn{align-items:center;gap:4px;flex:none;background:linear-gradient(135deg,#ffe873,#ffd83d)!important;color:#19143d!important;border:1px solid #ffd83d!important;border-radius:999px!important;padding:6px 12px!important;font-size:12.5px!important;font-weight:900!important;line-height:1.2;cursor:pointer;box-shadow:0 3px 12px rgba(255,216,61,.35);white-space:nowrap}
+#clearPublicBtn:active{transform:scale(.95)}
+@media(max-width:760px){#clearPublicBtn{padding:5px 9px!important;font-size:11.5px!important}}
+</style>
+<script>
+(function(){
+  function ensure(){
+    var rh=document.getElementById('roomHead');if(!rh)return;
+    var b=document.getElementById('clearPublicBtn');
+    if(!b){
+      b=document.createElement('button');b.type='button';b.id='clearPublicBtn';
+      b.textContent='🧹 مسح العام';b.title='مسح رسائل العام في هذه الغرفة';
+      b.style.display='none';
+      b.onclick=function(){
+        if(typeof me==='undefined'||!me||!['manager','admin'].includes(me.role))return;
+        if(confirm('مسح كل رسائل العام في هذه الغرفة؟'))socket.emit('clear-public');
+      };
+      rh.appendChild(b);
+    }
+    var cw=document.getElementById('chatWrap');
+    var inRoom=!!(cw&&cw.style.display&&cw.style.display!=='none');
+    var show=!!(typeof me!=='undefined'&&me&&['manager','admin'].includes(me.role)&&inRoom);
+    var want=show?'inline-flex':'none';
+    if(b.style.display!==want)b.style.display=want;
+    if(b.parentElement!==rh)rh.appendChild(b);
+  }
+  setInterval(ensure,700);ensure();
+})();
+</script>
 </body>
 </html>

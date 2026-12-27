@@ -243,6 +243,13 @@ io.on('connection', (socket) => {
   socket.on('rocket', (text) => { if (!me || me.role !== 'manager') return fail('الرسالة الصاروخية للمدير العام فقط');
     text = String(text || '').slice(0, 300); if (!text) return;
     io.emit('rocket', { from: me.name, text }); logAdmin(me, 'رسالة صاروخية', text); });
+  socket.on('clear-public', () => { if (!me || !['manager','admin'].includes(me.role)) return fail('مسح العام للمدير العام والأدمن فقط');
+    if (!me.roomId) return fail('ادخل غرفة أولًا');
+    const roomId = me.roomId; let cleared = 0;
+    for (const m of [...db.messages]) if (m.roomId === roomId) { remove('messages', m.id); cleared++; }
+    io.to(roomId).emit('clear-messages', { roomId, by: me.name });
+    io.to(roomId).emit('admin-notice', `🧹 تم مسح العام بواسطة ${me.name}`);
+    logAdmin(me, 'مسح العام', roomId + ' (' + cleared + ')'); });
   socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; if (me.live) { me.live = false; io.to(old).emit('live-state', { fromId: me.id, from: me.name, fromSocket: socket.id, live: false }); } socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
