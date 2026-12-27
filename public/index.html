@@ -2438,7 +2438,7 @@ new MutationObserver(function(){if(u.style.width)u.style.setProperty('--dUsersW'
 </style>
 <script id="giftAnimJs">
 (function(){
- var NAMES={'🌹':'وردة','🎁':'هدية','💎':'ألماسة','👑':'تاج','🏆':'كأس','🚗':'سيارة','🏰':'قصر','💍':'خاتم'};
+ var NAMES={'☕':'قهوة','🌹':'وردة','🍫':'شوكولاتة','❤️':'قلب','🎁':'هدية','⭐':'نجمة','🌸':'باقة ورد','💎':'ألماسة','🧸':'دبدوب','🎂':'كعكة','👑':'تاج','🎸':'غيتار','🏆':'كأس','🗝️':'مفتاح ذهبي','🦁':'أسد','🚗':'سيارة','🏰':'قصر','🛥️':'يخت','💍':'خاتم','✈️':'طائرة'};
  var queue=[],busy=false;
  function show(d){
   var old=document.getElementById('giftAnim');if(old)old.remove();
@@ -2461,6 +2461,94 @@ new MutationObserver(function(){if(u.style.width)u.style.setProperty('--dUsersW'
    if(typeof socket!=='undefined'&&socket&&socket.on){socket.on('gift-anim',window.playGiftAnim);socket.on('luxury-gift',window.playGiftAnim);return}
    if(tries<50)setTimeout(hook,200);
  })();
+})();
+</script>
+
+<style id="giftPanelCss">
+#giftPanel{position:fixed;left:14px;top:50%;transform:translate(-120%,-50%);width:min(330px,90vw);max-height:min(86vh,720px);z-index:99990;display:flex;flex-direction:column;background:linear-gradient(160deg,#241b63,#19143d 65%);border:2px solid #ffd83d;border-radius:22px;box-shadow:0 22px 60px rgba(0,0,0,.6),0 0 30px rgba(255,216,61,.25);color:#fff;font-family:inherit;transition:transform .32s cubic-bezier(.2,1.2,.35,1);overflow:hidden}
+#giftPanel.open{transform:translate(0,-50%)}
+#giftPanel .gpHead{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+#giftPanel .gpTitle{flex:1;font-size:18px;font-weight:900;color:#ffd83d;line-height:1.35}
+#giftPanel .gpTitle small{display:block;color:#fff;font-size:13px;font-weight:700}
+#giftPanel .gpClose{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,216,61,.6);background:#1c1650;color:#ffd83d;font-size:17px;font-weight:900;cursor:pointer;line-height:1}
+#giftPanel .gpNote{margin:2px 16px 8px;background:rgba(255,216,61,.13);border:1px solid rgba(255,216,61,.45);border-radius:14px;padding:8px 12px;font-size:13.5px;font-weight:800;text-align:center;color:#ffe98a}
+#giftPanel .gpBal{margin:0 16px 10px;font-size:13px;font-weight:800;color:#c4b5fd;text-align:center}
+#giftPanel .gpBal b{color:#ffd83d}
+#giftPanel .gpGrid{overflow-y:auto;padding:2px 14px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;scrollbar-width:thin}
+#giftPanel .gpItem{border:1px solid rgba(167,139,250,.45);background:linear-gradient(160deg,#2e2170,#1c1650);border-radius:16px;padding:10px 4px 8px;cursor:pointer;color:#fff;font-family:inherit;text-align:center;transition:transform .15s,border-color .15s,box-shadow .15s}
+#giftPanel .gpItem:hover{transform:translateY(-3px) scale(1.04);border-color:#ffd83d;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 14px rgba(255,216,61,.35)}
+#giftPanel .gpItem:active{transform:scale(.96)}
+#giftPanel .gpItem .gpIcon{display:block;font-size:32px;line-height:1.15;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+#giftPanel .gpItem .gpName{display:block;font-size:12.5px;font-weight:800;margin-top:2px}
+#giftPanel .gpItem .gpPrice{display:block;font-size:12.5px;font-weight:900;color:#ffd83d;margin-top:2px}
+#giftPanel .gpItem .gpHalf{display:block;font-size:10.5px;font-weight:700;color:#a7f3d0;margin-top:1px}
+#giftPanel .gpItem.gpPoor{opacity:.42;filter:grayscale(.6)}
+@media(max-width:760px){#giftPanel{left:8px;width:min(320px,92vw);max-height:88vh}#giftPanel .gpItem .gpIcon{font-size:29px}}
+</style>
+<script id="giftPanelJs">
+(function(){
+ var GIFTS=[
+  {g:'☕',n:'قهوة',c:4},{g:'🌹',n:'وردة',c:5},{g:'🍫',n:'شوكولاتة',c:6},
+  {g:'❤️',n:'قلب',c:8},{g:'🎁',n:'هدية',c:10},{g:'⭐',n:'نجمة',c:16},
+  {g:'🌸',n:'باقة ورد',c:20},{g:'💎',n:'ألماسة',c:25},{g:'🧸',n:'دبدوب',c:30},
+  {g:'🎂',n:'كعكة',c:40},{g:'👑',n:'تاج',c:50},{g:'🎸',n:'غيتار',c:60},
+  {g:'🏆',n:'كأس',c:100},{g:'🗝️',n:'مفتاح ذهبي',c:150},{g:'🦁',n:'أسد',c:200},
+  {g:'🚗',n:'سيارة',c:250},{g:'🏰',n:'قصر',c:500},{g:'🛥️',n:'يخت',c:750},
+  {g:'💍',n:'خاتم',c:1000},{g:'✈️',n:'طائرة',c:1500}
+ ];
+ var target=null,panel=null;
+ function build(){
+  if(panel)return panel;
+  panel=document.createElement('div');panel.id='giftPanel';
+  panel.innerHTML='<div class="gpHead"><div class="gpTitle">🎁 إرسال هدية<small id="gpTo"></small></div>'+
+   '<button type="button" class="gpClose" id="gpClose" aria-label="إغلاق">✕</button></div>'+
+   '<div class="gpNote">🪙 المستقبل يحصل على نصف قيمة الهدية</div>'+
+   '<div class="gpBal" id="gpBal"></div><div class="gpGrid" id="gpGrid"></div>';
+  document.body.appendChild(panel);
+  panel.querySelector('#gpClose').onclick=close;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  return panel;
+ }
+ function render(){
+  var bal=(typeof me!=='undefined'&&me&&typeof me.points==='number')?me.points:0;
+  panel.querySelector('#gpTo').textContent='إلى '+(target?target.name:'');
+  panel.querySelector('#gpBal').innerHTML='رصيدك: <b>'+bal+' 🪙</b>';
+  var grid=panel.querySelector('#gpGrid');grid.innerHTML='';
+  GIFTS.forEach(function(it){
+   var b=document.createElement('button');b.type='button';
+   b.className='gpItem'+(bal<it.c?' gpPoor':'');
+   b.innerHTML='<span class="gpIcon">'+it.g+'</span><span class="gpName">'+it.n+'</span>'+
+    '<span class="gpPrice">'+it.c+' 🪙</span><span class="gpHalf">يحصل على '+Math.floor(it.c/2)+' 🪙</span>';
+   b.onclick=function(){
+    if(!target)return;
+    if(typeof me!=='undefined'&&me&&me.points<it.c){if(typeof toast==='function')toast('نقاطك لا تكفي لهذه الهدية 🪙');return}
+    if(typeof socket!=='undefined'&&socket)socket.emit('gift',{toId:target.id,gift:it.g,cost:it.c});
+    close();
+   };
+   grid.appendChild(b);
+  });
+ }
+ function open(u){if(!u)return;target=u;build();render();
+  requestAnimationFrame(function(){panel.classList.add('open')});}
+ function close(){if(panel)panel.classList.remove('open')}
+ window.openGiftPanel=open;window.closeGiftPanel=close;
+ // كبسة اسم المستخدم ثم «إهداء» تفتح القائمة الجانبية بدل الشريط داخل النافذة
+ var origUserAction=window.userAction;
+ if(typeof origUserAction==='function'){
+  window.userAction=function(a){
+   if(a==='gift'&&typeof menuUser!=='undefined'&&menuUser){
+    window.pmTarget=menuUser;
+    if(typeof closeModal==='function')closeModal('userModal');
+    open(menuUser);return;
+   }
+   return origUserAction(a);
+  };
+ }
+ // زر الهدية داخل الخاص يفتح نفس القائمة الجانبية
+ window.sendGift=function(){
+  if(typeof pmTarget==='undefined'||!pmTarget)return;
+  open(pmTarget);
+ };
 })();
 </script>
 </body>

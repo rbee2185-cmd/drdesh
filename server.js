@@ -323,17 +323,20 @@ io.on('connection', (socket) => {
     if (!/^data:audio\//.test(dataUrl || '') || dataUrl.length > 6 * 1024 * 1024) return fail('تسجيل غير صالح أو طويل');
     privateMsg(toId, { kind: 'audio', dataUrl, duration: Math.min(120, Math.round(duration || 0)) });
   });
-  socket.on('gift', ({ toId, gift, cost }) => {
-    cost = [5,10,25,50,100,250,500,1000].includes(cost) ? cost : 10;
+  socket.on('gift', ({ toId, gift }) => {
+    const GIFTS = { '☕':4,'🌹':5,'🍫':6,'❤️':8,'🎁':10,'⭐':16,'🌸':20,'💎':25,'🧸':30,'🎂':40,'👑':50,'🎸':60,'🏆':100,'🗝️':150,'🦁':200,'🚗':250,'🏰':500,'🛥️':750,'💍':1000,'✈️':1500 };
+    const cost = GIFTS[gift]; if (!cost) return fail('هدية غير معروفة');
     if (!me || me.points < cost) return fail('نقاطك لا تكفي لهذه الهدية');
     const to = targetSocket(toId); if (!to) return fail('الطرف الآخر غير متواجد');
-    me.points -= cost; to.points += Math.floor(cost / 2); syncPoints();
+    const half = Math.floor(cost / 2);
+    me.points -= cost; to.points += half; syncPoints();
+    if (to.memberId) { const m = db.members.find(x => x.id === to.memberId); if (m) { m.points = to.points; save('members', m); } }
     io.to(to.socketId).emit('points', to.points);
     add('gifts', { id: uid(), from: me.name, to: to.name, gift: String(gift || '🎁').slice(0, 8), cost, at: now() });
     if (me.roomId) io.to(me.roomId).emit('system', `${me.name} أهدى ${gift || '🎁'} إلى ${to.name}`);
     const giftAnim = { from: me.name, to: to.name, gift: String(gift || '🎁').slice(0, 8), cost };
     if (me.roomId) io.to(me.roomId).emit('gift-anim', giftAnim); else { socket.emit('gift-anim', giftAnim); io.to(to.socketId).emit('gift-anim', giftAnim); }
-    privateMsg(toId, { kind: 'text', text: `أهديتك ${gift || '🎁'} (${cost} نقطة)` });
+    privateMsg(toId, { kind: 'text', text: `أهديتك ${gift || '🎁'} (${cost} 🪙) وحصلت على ${half} 🪙` });
   });
   socket.on('pm-list', () => { if (!me) return; const map = new Map();
     for (const m of db.private_messages) { if (m.fromId === me.id) map.set(m.toId, { id: m.toId, name: m.to, last: m.text || m.kind, at: m.at }); else if (m.toId === me.id) map.set(m.fromId, { id: m.fromId, name: m.from, last: m.text || m.kind, at: m.at }); }
