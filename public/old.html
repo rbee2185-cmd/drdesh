@@ -1695,7 +1695,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
 }
 @media(min-width:761px){#classicUsersBtn{display:none!important}}
 </style>
-<button id="classicUsersBtn" type="button" dir="rtl" onclick="toggleUsers()">👥 المتواجدون</button>
+<button id="classicUsersBtn" type="button" dir="rtl" title="المتواجدون" aria-label="المتواجدون" onclick="toggleUsers()">👥</button>
 <script id="classicMobileUsersBtnJs">
 (function(){
  var origToggle=window.toggleUsers;
@@ -1711,10 +1711,22 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
   if(!btn)return;
   var cw=document.getElementById('chatWrap');
   var inRoom=window.innerWidth<=760&&cw&&getComputedStyle(cw).display!=='none';
-  btn.classList.toggle('show',!!inRoom);
+  btn.classList.toggle('show',!!inRoom);document.body.classList.toggle('classicInRoom',!!inRoom);
   if(window.innerWidth>760){var u=document.getElementById('users');if(u)u.classList.remove('open')}
  },400);
 })();
 </script>
+<style id="classicUsersPlainTopBtn">
+/* قائمة المستخدمين بدون فقاعة: الاسم والسطر عاديين بدون خلفية/إطار/ظل (كمبيوتر وجوال) */
+#users .user,#userList .user{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #efeaff!important;border-radius:0!important;margin:0!important}
+#users .user:hover,#userList .user:hover{background:transparent!important;box-shadow:none!important}
+#users .user b,#userList .user b,#users .user .role-manager,#users .user .role-admin,#users .user .role-moderator,#users .user .role-member,#users .user .role-guest{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;text-shadow:none!important}
+#myCard{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+@media(max-width:760px){
+ /* زر المتواجدون براس الصفحة من فوق على اليمين، رمز لحالو بدون كلمة */
+ #classicUsersBtn{position:fixed!important;top:7px!important;right:10px!important;bottom:auto!important;left:auto!important;z-index:470!important;width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;font-size:20px!important;line-height:1!important;justify-content:center!important;align-items:center!important}
+ body.classicInRoom header{padding-right:60px!important}
+}
+</style>
 </body>
 </html>
