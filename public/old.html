@@ -1596,6 +1596,32 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
  .classicStats b,.classicStats span{display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important}
 }
 </style>
+<style id="classicTweaks">
+/* أسماء المستخدمين بالعام أعرض وأوضح */
+#msgs .msg b,#msgs .msg .name,#msgs .msg strong{font-weight:900!important;font-size:17px!important;color:#6d28d9!important;letter-spacing:.1px}
+/* فقاعات بنفسجية فاتحة جداً وخط واضح غامق */
+#msgs .msg>span:not(.tm){background:#f0eaff!important;color:#2e2452!important;font-weight:600!important;font-size:16px!important;line-height:1.7!important;border:1px solid #e2d8fb!important;box-shadow:0 3px 10px rgba(124,58,237,.08)!important}
+#msgs .msg>span:not(.tm) *{color:#2e2452!important}
+#msgs .msg.own>span:not(.tm){background:#e7deff!important;color:#2e2452!important;border:1px solid #d9ccfb!important;box-shadow:0 4px 14px rgba(124,58,237,.14)!important}
+#msgs .msg.own>span:not(.tm) *{color:#2e2452!important}
+@media(min-width:761px){
+ /* تصغير عمود البروفايل والإحصائيات على الشمال لصالح مربع العام بالنص */
+ #chatWrap>#classicSide{flex:0 0 238px!important;width:238px!important;max-width:238px!important;gap:12px!important}
+ #classicSide .classicCard{padding:16px 13px!important;border-radius:20px!important}
+ #classicAvatar{width:78px!important;height:78px!important;border-width:4px!important}
+ #classicName{font-size:19px!important;margin-top:7px!important}
+ .classicBio{font-size:12.5px!important;margin:4px 0 11px!important}
+ .classicStats{padding-top:10px!important;margin-bottom:11px!important}
+ .classicStats b{font-size:17px!important}
+ .classicStats span{font-size:12px!important}
+ .classicEdit{padding:10px!important;font-size:14px!important}
+ .classicCard h4{font-size:15.5px!important;margin-bottom:11px!important}
+ .bars{height:84px!important;gap:9px!important}
+ .bars i{width:18px!important}
+ .appCard h4{font-size:17px!important}
+ .appCard button{padding:9px 24px!important}
+}
+</style>
 <style id="switchNewCss">#switchNewBtn{position:fixed;bottom:14px;left:14px;z-index:9998;background:#ffd83d;color:#19143d;border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35)}</style>
 <button id="switchNewBtn" dir="rtl" onclick="try{sessionStorage.setItem('qaadtnaVersion','new')}catch(e){};location.href='/?v=new'">✨ النسخة الجديدة</button>
 <script id="oldRtcPatch">fetch("/api/rtc-config",{cache:"no-store"}).then(r=>r.json()).then(c=>{if(c&&Array.isArray(c.iceServers)&&c.iceServers.length&&typeof RTC!=="undefined")RTC.iceServers=c.iceServers}).catch(()=>{})</script>
