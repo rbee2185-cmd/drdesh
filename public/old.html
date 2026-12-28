@@ -1791,5 +1791,102 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
  }
 })();
 </script>
+
+<style id="classicPmDesignCss">
+/* مربع الخاص نفس الصورة: بنفسجي فاتح */
+#pmModal{align-items:center!important;justify-content:center!important;background:rgba(76,29,149,.28)!important;backdrop-filter:blur(3px)}
+#pmModal .box{width:430px!important;max-width:94vw!important;height:min(82dvh,760px)!important;max-height:92dvh!important;background:linear-gradient(180deg,#fff 0%,#faf8ff 55%,#f3efff 100%)!important;border:1px solid #e6defc!important;border-radius:30px!important;box-shadow:0 24px 70px rgba(91,33,182,.35)!important;padding:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+#pmHead{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid #eee7ff;flex:none}
+#pmHead .pmAvWrap{position:relative;flex:none}
+#pmHeadAv{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #ddd0ff;background:#ede9fe;display:block}
+#pmHead .pmDot{position:absolute;bottom:2px;inset-inline-end:0;width:15px;height:15px;border-radius:50%;background:#22c55e;border:3px solid #fff}
+#pmHead .pmWho{flex:1;min-width:0}
+#pmTitle{color:#6d28d9!important;font-size:21px!important;font-weight:900!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pmOnline{color:#16a34a;font-size:13px;font-weight:700}
+#pmHead .pmIcons{display:flex;gap:8px;align-items:center}
+#pmModal .pmIconBtn{width:44px!important;height:44px!important;border-radius:50%!important;background:#f1ebff!important;color:#7c3aed!important;border:0!important;box-shadow:none!important;font-size:20px!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer;padding:0!important;flex:none}
+#pmModal .pmIconBtn svg{stroke:#7c3aed!important;width:22px;height:22px}
+#pmModal #pmCloseBtn{background:#ef4444!important;color:#fff!important;font-size:19px!important;font-weight:900}
+#pmToday{align-self:center;background:#efe9ff;color:#6d28d9;font-weight:800;font-size:13px;border-radius:999px;padding:5px 22px;margin:12px 0 2px;flex:none}
+#pmMsgs{flex:1!important;overflow-y:auto!important;background:transparent!important;padding:14px 16px!important;border-radius:0!important}
+#pmMsgs .pmRow{display:flex;align-items:flex-end;gap:8px;margin:10px 0;direction:ltr}
+#pmMsgs .pmRow.me{flex-direction:row-reverse}
+#pmMsgs .pmAv{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #e6defc;background:#ede9fe;flex:none}
+#pmMsgs .pmCol{display:flex;flex-direction:column;max-width:78%}
+#pmMsgs .pm{width:fit-content!important;max-width:100%!important;margin:0!important;padding:11px 16px!important;border-radius:20px 20px 20px 6px!important;background:#efeaff!important;color:#2e2452!important;font-size:16px!important;font-weight:600!important;line-height:1.55!important;box-shadow:none!important;direction:rtl;text-align:right;word-break:break-word}
+#pmMsgs .pmRow.me .pm{background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;color:#fff!important;border-radius:20px 20px 6px 20px!important}
+#pmMsgs .pm img{max-width:220px!important;max-height:220px!important;border-radius:14px!important;display:block}
+#pmMsgs .pmTime{font-size:11px;color:#9a93ad;margin-top:4px;direction:rtl}
+#pmMsgs .pmRow.me .pmTime{text-align:right}
+#pmComposer{display:flex!important;align-items:center;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee7ff;flex:none;margin:0!important}
+#pmPill{flex:1;display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #e6defc;border-radius:999px;padding:5px 8px;min-width:0}
+#pmInput{flex:1!important;min-width:0;border:0!important;outline:0!important;background:transparent!important;font-size:15px!important;padding:8px 6px!important;color:#2e2452!important;box-shadow:none!important}
+#pmModal #pmPill .pmTool{width:38px!important;height:38px!important;border-radius:50%!important;background:#f5f1ff!important;color:#7c3aed!important;border:0!important;box-shadow:none!important;font-size:18px!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer;padding:0!important;flex:none}
+#pmModal #pmPill .pmTool svg{stroke:#7c3aed!important;width:21px;height:21px}
+#pmModal #pmSendBtn{width:52px!important;height:52px!important;border-radius:50%!important;background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(109,40,217,.4)!important;font-size:22px!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer;padding:0!important;flex:none}
+@media(max-width:760px){#pmModal .box{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}#pmHeadAv{width:50px;height:50px}#pmTitle{font-size:19px!important}#pmModal .pmIconBtn{width:40px!important;height:40px!important}}
+</style>
+<script id="classicPmDesignJs">
+(function(){
+ var modal=document.getElementById('pmModal');if(!modal)return;
+ var box=modal.querySelector('.box');if(!box||box._pmDesign)return;box._pmDesign=true;
+ var title=document.getElementById('pmTitle'),msgs=document.getElementById('pmMsgs'),input=document.getElementById('pmInput');
+ var headRow=title.parentElement, compRow=input.parentElement;
+ var btns=headRow.querySelectorAll('button'); /* call, video, close */
+ var compBtns=compRow.querySelectorAll('button'); /* image, mic, gift, emoji, send */
+ /* الهيدر نفس الصورة */
+ var head=document.createElement('div');head.id='pmHead';
+ head.innerHTML='<div class="pmAvWrap"><img id="pmHeadAv" alt=""><span class="pmDot"></span></div><div class="pmWho"></div><div class="pmIcons"></div>';
+ box.insertBefore(head,box.firstChild);
+ var who=head.querySelector('.pmWho'),icons=head.querySelector('.pmIcons');
+ who.appendChild(title);
+ var on=document.createElement('div');on.id='pmOnline';on.textContent='● متصل الآن';who.appendChild(on);
+ if(btns[0]){btns[0].className='pmIconBtn';btns[0].title='مكالمة صوتية';icons.appendChild(btns[0])}
+ if(btns[1]){btns[1].className='pmIconBtn';btns[1].title='مكالمة فيديو';icons.appendChild(btns[1])}
+ if(compBtns[2]){compBtns[2].className='pmIconBtn';compBtns[2].title='إرسال هدية';icons.appendChild(compBtns[2])}
+ if(btns[2]){btns[2].className='pmIconBtn';btns[2].id='pmCloseBtn';btns[2].textContent='✕';btns[2].title='إغلاق';icons.appendChild(btns[2])}
+ headRow.remove();
+ var today=document.createElement('div');today.id='pmToday';today.textContent='اليوم';box.insertBefore(today,msgs);
+ /* الكتابة نفس الصورة */
+ compRow.id='pmComposer';
+ var pill=document.createElement('div');pill.id='pmPill';
+ input.placeholder='اكتب رسالتك الخاصة...';
+ pill.appendChild(input);
+ [compBtns[3],compBtns[0],compBtns[1]].forEach(function(b){if(b){b.className='pmTool';pill.appendChild(b)}});
+ compRow.appendChild(pill);
+ if(compBtns[4]){compBtns[4].id='pmSendBtn';compBtns[4].innerHTML='➤';compBtns[4].title='إرسال';compRow.appendChild(compBtns[4])}
+ function avatarOf(id){try{if(typeof me!=='undefined'&&me&&id===me.id&&me.avatar)return me.avatar;if(typeof users!=='undefined'&&Array.isArray(users)){var u=users.find(function(x){return x.id===id});if(u&&u.avatar)return u.avatar}if(typeof pmTarget!=='undefined'&&pmTarget&&id===pmTarget.id&&pmTarget.avatar)return pmTarget.avatar}catch(e){}return (typeof DEFAULT_AVATAR!=='undefined')?DEFAULT_AVATAR:''}
+ /* الاسم والصورة بالهيدر */
+ var origOpen=window.openPm;
+ if(typeof origOpen==='function'&&!origOpen._pmDesign){
+  var w=function(u){var r=origOpen.apply(this,arguments);try{title.textContent='💜 '+(u&&u.name?u.name:'');document.getElementById('pmHeadAv').src=avatarOf(u&&u.id)}catch(e){}return r};
+  w._pmDesign=true;window.openPm=w;
+ }
+ /* فقاعات: صورة الطرف الثاني + وقت */
+ var origAdd=window.addPm;
+ if(typeof origAdd==='function'&&!origAdd._pmDesign){
+  var wa=function(m){
+   var before=msgs.children.length;var r=origAdd.apply(this,arguments);
+   try{
+    if(msgs.children.length>before){
+     var d=msgs.lastElementChild,mine=(typeof me!=='undefined'&&me&&m.fromId===me.id);
+     var row=document.createElement('div');row.className='pmRow'+(mine?' me':'');
+     var col=document.createElement('div');col.className='pmCol';
+     msgs.insertBefore(row,d);col.appendChild(d);
+     var t=document.createElement('div');t.className='pmTime';
+     var dt=m.ts?new Date(m.ts):new Date();
+     t.textContent=dt.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})+(mine?' ✓✓':'');
+     col.appendChild(t);
+     if(!mine){var img=document.createElement('img');img.className='pmAv';img.alt='';img.src=avatarOf(m.fromId);row.appendChild(img)}
+     row.appendChild(col);
+     msgs.scrollTop=msgs.scrollHeight;
+    }
+   }catch(e){}
+   return r;
+  };
+  wa._pmDesign=true;window.addPm=wa;
+ }
+})();
+</script>
 </body>
 </html>
