@@ -2076,5 +2076,55 @@ header button.ghost{padding:6px 12px!important;font-size:13px!important}
  .menuRow{padding:7px 9px!important;border-radius:12px!important;font-size:13px!important}
 }
 </style>
+
+<style id="classicFullHeightDesktopCss">
+/* الكلاسيكية كمبيوتر فقط: عمود الشات بكامل ارتفاع الشاشة، العام يملأ كل المساحة،
+   الكتابة والشريط السفلي ملزقين بآخر الشاشة بدون فراغ تحتهم — الجوال لا يتغير */
+@media(min-width:761px){
+ html,body{height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;zoom:1!important;box-sizing:border-box!important}
+ body{display:flex!important;flex-direction:column!important}
+ header{flex:none!important;height:36px!important;min-height:36px!important;max-height:36px!important}
+ #announce{flex:none!important}
+ #announce:empty{display:none!important}
+ /* main عمود مرن ياخد كل الارتفاع الباقي، وبدون تمرير صفحة */
+ main{flex:1 1 auto!important;min-height:0!important;height:auto!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important}
+ #entry,#lobby{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+ /* داخل الغرفة: ما في عناصر تحت الشات تسرق ارتفاع */
+ main:has(>#chatWrap[style*="flex"])>#loginRooms,main:has(>#chatWrap[style*="flex"])>#aboutDrdesh{display:none!important}
+ #loginRooms{flex:none!important}
+ /* الشات يملأ كل الارتفاع الباقي بدل height:100% مع عناصر بعده */
+ #chatWrap{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;gap:6px!important;align-items:stretch!important;box-sizing:border-box!important}
+ #chatWrap>#users,#chatWrap>#chatBox,#chatWrap>#classicSide{height:auto!important;min-height:0!important;align-self:stretch!important;box-sizing:border-box!important}
+ /* عمود الشات: رأس ثابت، عام يتمدد، كتابة وشريط سفلي بآخر العمود */
+ #chatWrap>#chatBox{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:6px!important}
+ #roomHead{flex:none!important}
+ #liveBar{flex:none!important}
+ #msgs{flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;width:100%!important;margin:0!important;padding:5px 3px!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important}
+ /* أيقونة المتواجدين ما تاخد سطر بين العام والكتابة على الكمبيوتر */
+ #chatBox>#usersArrow{display:none!important}
+ #composer{position:static!important;inset:auto!important;flex:none!important;width:100%!important;max-width:100%!important;height:auto!important;margin:4px 0 0!important;transform:none!important;box-sizing:border-box!important}
+ #emojiBar{flex:none!important;max-height:180px!important;overflow-y:auto!important}
+ #bottomNav{position:static!important;inset:auto!important;flex:none!important;width:100%!important;max-width:100%!important;margin:4px 0 0!important;box-sizing:border-box!important}
+ /* قائمة المستخدمين: بدون تمرير أفقي، والأسماء ما تلتف */
+ #chatWrap>#users{overflow-y:auto!important;overflow-x:hidden!important}
+ #userList{max-height:none!important;overflow-x:hidden!important;overflow-y:visible!important}
+ #users .user,#userList .user{width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important}
+ #users .user .av,#userList .user .av{width:27px!important;height:27px!important;min-width:27px!important;overflow:hidden!important;border-radius:50%!important}
+ #users .user .av img,#userList .user .av img,#users .user>img,#userList .user>img{width:27px!important;height:27px!important;max-width:27px!important;object-fit:cover!important;display:block!important}
+ #users .user b,#userList .user b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;flex:1 1 auto!important}
+ #users .user small,#userList .user small{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #myCard{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ #myName{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #userSearch{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ /* بحث الهيدر: النص ما ينقص */
+ #classicSearch{width:150px!important;flex:none!important;text-overflow:ellipsis!important}
+ /* عمود البروفايل: زر التعديل كامل بدون قص */
+ #chatWrap>#classicSide{overflow-y:auto!important;overflow-x:hidden!important}
+ #classicSide .classicCard{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ .classicEdit{width:100%!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.3!important}
+ #classicName{overflow-wrap:anywhere!important}
+ .appCard button{max-width:100%!important;box-sizing:border-box!important;white-space:normal!important}
+}
+</style>
 </body>
 </html>
