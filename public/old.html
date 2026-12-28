@@ -1576,6 +1576,26 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
  },700);
 })();
 </script>
+<style id="classicColumnsFix">
+@media(min-width:761px){
+ main{max-width:1560px!important;width:100%!important;box-sizing:border-box!important}
+ #chatWrap{flex-direction:row!important;direction:rtl!important;width:100%!important;max-width:100%!important;margin:0 auto!important;padding:0!important;gap:16px!important;align-items:stretch!important;box-sizing:border-box!important}
+ #chatWrap>#users{order:1!important;flex:0 0 300px!important;width:300px!important;max-width:300px!important;min-width:0!important;box-sizing:border-box!important}
+ #chatWrap>#chatBox{order:2!important;flex:1 1 0%!important;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;overflow:hidden!important}
+ #chatWrap>#classicSide{order:3!important;flex:0 0 300px!important;width:300px!important;max-width:300px!important;min-width:0!important;box-sizing:border-box!important}
+ #msgs{display:flex!important;flex-direction:column!important;align-items:stretch!important;direction:rtl!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ #msgs .msg{align-self:flex-start!important;width:fit-content!important;max-width:min(72%,640px)!important;margin-right:0!important;margin-left:0!important;text-align:right!important;box-sizing:border-box!important}
+ #msgs .msg.own{align-self:flex-end!important;margin-right:0!important;margin-left:0!important;text-align:left!important}
+ #msgs .sys{align-self:center!important}
+ #composer{position:static!important;inset:auto!important;right:auto!important;left:auto!important;bottom:auto!important;top:auto!important;transform:none!important;width:100%!important;max-width:100%!important;height:auto!important;margin:10px 0 0!important;box-sizing:border-box!important;flex:none!important}
+ #bottomNav{position:static!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ .classicCard{padding:20px 16px!important;box-sizing:border-box!important}
+ #classicName{overflow-wrap:anywhere!important;line-height:1.35!important}
+ .classicStats{flex-wrap:wrap!important;gap:10px!important}
+ .classicStats>div{flex:1 1 0!important;min-width:0!important}
+ .classicStats b,.classicStats span{display:block!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important}
+}
+</style>
 <style id="switchNewCss">#switchNewBtn{position:fixed;bottom:14px;left:14px;z-index:9998;background:#ffd83d;color:#19143d;border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35)}</style>
 <button id="switchNewBtn" dir="rtl" onclick="try{sessionStorage.setItem('qaadtnaVersion','new')}catch(e){};location.href='/?v=new'">✨ النسخة الجديدة</button>
 <script id="oldRtcPatch">fetch("/api/rtc-config",{cache:"no-store"}).then(r=>r.json()).then(c=>{if(c&&Array.isArray(c.iceServers)&&c.iceServers.length&&typeof RTC!=="undefined")RTC.iceServers=c.iceServers}).catch(()=>{})</script>
