@@ -1622,6 +1622,17 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
  .appCard button{padding:9px 24px!important}
 }
 </style>
+<style id="classicUsersRightEdge">
+@media(min-width:761px){
+ /* قائمة المستخدمين ملزقة بالجنب اليمين على الآخر بدون أي فراغ، وأصغر شوي لصالح مربع العام */
+ main{max-width:100%!important;width:100%!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+ #chatWrap{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;gap:14px!important;justify-content:flex-start!important;box-sizing:border-box!important}
+ #chatWrap>#users{order:1!important;flex:0 0 258px!important;width:258px!important;max-width:258px!important;min-width:0!important;margin:0!important;padding:14px 12px!important;box-sizing:border-box!important;border-radius:0 0 0 24px!important}
+ #chatWrap>#chatBox{order:2!important;flex:1 1 0%!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}
+ #chatWrap>#classicSide{order:3!important;margin:0!important}
+ #users .user{padding:8px 9px!important;gap:8px!important}
+}
+</style>
 <style id="switchNewCss">#switchNewBtn{position:fixed;bottom:14px;left:14px;z-index:9998;background:#ffd83d;color:#19143d;border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35)}</style>
 <button id="switchNewBtn" dir="rtl" onclick="try{sessionStorage.setItem('qaadtnaVersion','new')}catch(e){};location.href='/?v=new'">✨ النسخة الجديدة</button>
 <script id="oldRtcPatch">fetch("/api/rtc-config",{cache:"no-store"}).then(r=>r.json()).then(c=>{if(c&&Array.isArray(c.iceServers)&&c.iceServers.length&&typeof RTC!=="undefined")RTC.iceServers=c.iceServers}).catch(()=>{})</script>
