@@ -792,8 +792,8 @@ button{border-radius:12px}
  #hiddenBtn svg{stroke:#4da3ff}
  #liveBar{flex:none;background:#0d0a26!important;border:1px solid var(--mLine);border-radius:18px!important;margin:10px 0 0!important;color:#fff!important}
  /* ---------- messages ---------- */
- #msgs{border:none!important;flex:1 1 0!important;min-height:0!important;min-width:0!important;max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;gap:20px!important;background:#19143d!important;border-radius:0!important;padding:16px 8px!important;margin:0!important;direction:rtl!important;text-align:right!important;max-height:none!important}
- .msg{display:flex!important;align-items:flex-start!important;gap:9px!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;width:auto!important;max-width:100%!important;float:none!important;clear:none!important;direction:rtl!important;text-align:right!important;font-size:16px!important;line-height:1.55!important}
+ #msgs{border:none!important;flex:1 1 0!important;min-height:0!important;min-width:0!important;max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;gap:38px!important;background:#19143d!important;border-radius:0!important;padding:16px 8px!important;margin:0!important;direction:rtl!important;text-align:right!important;max-height:none!important}
+ .msg{display:flex!important;align-items:flex-start!important;gap:9px!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;width:auto!important;max-width:100%!important;float:none!important;clear:none!important;direction:rtl!important;text-align:right!important;font-size:16px!important;line-height:1.7!important}
  .mAvatar{line-height:1;padding:0;font-size:14px;position:relative;width:34px;height:34px;flex:none;border-radius:50%;display:grid!important;place-items:center;color:#fff;font-weight:900;border:2px solid #ffffff2e;overflow:visible}
  .mAvatar img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover;display:block!important}
  .mAvatar::after{content:"";position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:#12b76a;border:2px solid var(--mNavy)}
@@ -801,11 +801,11 @@ button{border-radius:12px}
  .msg[data-role="moderator"] .mBubble,.msg[data-role="manager"] .mBubble{border-color:var(--mGold);background:linear-gradient(135deg,#3a2c5e,#2a1e52)}
  #msgs .msg .mBubble b{display:block!important;direction:rtl!important;color:var(--mGold)!important;font-size:15px!important;font-weight:900!important;text-align:right!important;white-space:normal!important;margin:0 0 2px!important;cursor:pointer}
  .msg b .rank{background:transparent;border:1px solid var(--mGold);color:var(--mGold);border-radius:6px;padding:0 5px;font-size:10px;margin-inline-start:5px;vertical-align:2px}
- .msg .mText{color:#fff!important;font-size:16px!important;line-height:1.6;font-weight:600}
+ .msg .mText{color:#fff!important;font-size:16px!important;line-height:1.75;font-weight:600}
  .msg .mText img{max-width:300px!important;width:auto!important;height:auto!important;border-radius:14px!important}
  .msg .tm{margin-inline-start:auto;color:#8f87c9!important;font-size:11.5px!important;padding-top:8px;white-space:nowrap}
  /* public msg: small avatar first on LEFT, gold name fixed beside it, text below */
- .msg[data-m-done="1"]{display:grid!important;direction:ltr!important;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"av name tm" "text text text";grid-auto-rows:0;gap:0 8px!important;align-items:center;width:fit-content!important;max-width:min(680px,86%)!important;align-self:flex-start;background:linear-gradient(135deg,#322a73,#251e5c)!important;border:1px solid #4c3fa3!important;border-radius:20px 20px 20px 6px!important;padding:8px 13px 10px!important;box-shadow:0 8px 22px #00000038;text-align:left!important}
+ .msg[data-m-done="1"]{display:grid!important;direction:ltr!important;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"av name tm" "text text text";grid-auto-rows:auto;gap:0 8px!important;align-items:center;width:fit-content!important;max-width:min(680px,86%)!important;align-self:flex-start;background:linear-gradient(135deg,#322a73,#251e5c)!important;border:1px solid #4c3fa3!important;border-radius:20px 20px 20px 6px!important;padding:8px 13px 10px!important;box-shadow:0 8px 22px #00000038;text-align:left!important}
  .msg[data-m-done="1"][data-role="moderator"],.msg[data-m-done="1"][data-role="manager"]{border-color:var(--mGold)!important;background:linear-gradient(135deg,#3a2c5e,#2a1e52)!important}
  .msg[data-m-done="1"] .mAvatar{grid-area:av}
  .msg[data-m-done="1"] .mBubble{display:contents!important}
@@ -939,7 +939,7 @@ button{border-radius:12px}
 }
 /* desktop fix 2026-12-27b: send fully inside, no yellow belt on staff names, wider msg spacing */
 @media(min-width:761px){
- #msgs{gap:30px!important}
+ #msgs{gap:38px!important}
  #chatBox{overflow:hidden!important}
  #msgs{order:1!important}
  #emojiBar{order:2!important}
@@ -2251,8 +2251,8 @@ setInterval(applyMode,700);
  #hiddenBtn svg{stroke:#4da3ff}
  #liveBar{flex:none;background:#0d0a26!important;border:1px solid var(--mLine);border-radius:18px!important;margin:10px 0 0!important;color:#fff!important}
  /* ---------- messages ---------- */
- #msgs{border:none!important;flex:1 1 0!important;min-height:0!important;min-width:0!important;max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;gap:20px!important;background:#19143d!important;border-radius:0!important;padding:16px 8px!important;margin:0!important;direction:rtl!important;text-align:right!important;max-height:none!important}
- .msg{display:flex!important;align-items:flex-start!important;gap:9px!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;width:auto!important;max-width:100%!important;float:none!important;clear:none!important;direction:rtl!important;text-align:right!important;font-size:16px!important;line-height:1.55!important}
+ #msgs{border:none!important;flex:1 1 0!important;min-height:0!important;min-width:0!important;max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;display:flex!important;flex-direction:column!important;gap:38px!important;background:#19143d!important;border-radius:0!important;padding:16px 8px!important;margin:0!important;direction:rtl!important;text-align:right!important;max-height:none!important}
+ .msg{display:flex!important;align-items:flex-start!important;gap:9px!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;width:auto!important;max-width:100%!important;float:none!important;clear:none!important;direction:rtl!important;text-align:right!important;font-size:16px!important;line-height:1.7!important}
  .mAvatar{line-height:1;padding:0;font-size:14px;position:relative;width:34px;height:34px;flex:none;border-radius:50%;display:grid!important;place-items:center;color:#fff;font-weight:900;border:2px solid #ffffff2e;overflow:visible}
  .mAvatar img{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover;display:block!important}
  .mAvatar::after{content:"";position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;background:#12b76a;border:2px solid var(--mNavy)}
@@ -2260,11 +2260,11 @@ setInterval(applyMode,700);
  .msg[data-role="moderator"] .mBubble,.msg[data-role="manager"] .mBubble{border-color:var(--mGold);background:linear-gradient(135deg,#3a2c5e,#2a1e52)}
  #msgs .msg .mBubble b{display:block!important;direction:rtl!important;color:var(--mGold)!important;font-size:15px!important;font-weight:900!important;text-align:right!important;white-space:normal!important;margin:0 0 2px!important;cursor:pointer}
  .msg b .rank{background:transparent;border:1px solid var(--mGold);color:var(--mGold);border-radius:6px;padding:0 5px;font-size:10px;margin-inline-start:5px;vertical-align:2px}
- .msg .mText{color:#fff!important;font-size:16px!important;line-height:1.6;font-weight:600}
+ .msg .mText{color:#fff!important;font-size:16px!important;line-height:1.75;font-weight:600}
  .msg .mText img{max-width:300px!important;width:auto!important;height:auto!important;border-radius:14px!important}
  .msg .tm{margin-inline-start:auto;color:#8f87c9!important;font-size:11.5px!important;padding-top:8px;white-space:nowrap}
  /* public msg: small avatar first on LEFT, gold name fixed beside it, text below */
- .msg[data-m-done="1"]{display:grid!important;direction:ltr!important;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"av name tm" "text text text";grid-auto-rows:0;gap:0 8px!important;align-items:center;width:fit-content!important;max-width:min(680px,86%)!important;align-self:flex-start;background:linear-gradient(135deg,#322a73,#251e5c)!important;border:1px solid #4c3fa3!important;border-radius:20px 20px 20px 6px!important;padding:8px 13px 10px!important;box-shadow:0 8px 22px #00000038;text-align:left!important}
+ .msg[data-m-done="1"]{display:grid!important;direction:ltr!important;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"av name tm" "text text text";grid-auto-rows:auto;gap:0 8px!important;align-items:center;width:fit-content!important;max-width:min(680px,86%)!important;align-self:flex-start;background:linear-gradient(135deg,#322a73,#251e5c)!important;border:1px solid #4c3fa3!important;border-radius:20px 20px 20px 6px!important;padding:8px 13px 10px!important;box-shadow:0 8px 22px #00000038;text-align:left!important}
  .msg[data-m-done="1"][data-role="moderator"],.msg[data-m-done="1"][data-role="manager"]{border-color:var(--mGold)!important;background:linear-gradient(135deg,#3a2c5e,#2a1e52)!important}
  .msg[data-m-done="1"] .mAvatar{grid-area:av}
  .msg[data-m-done="1"] .mBubble{display:contents!important}
@@ -2398,7 +2398,7 @@ setInterval(applyMode,700);
 }
 /* desktop fix 2026-12-27b: send fully inside, no yellow belt on staff names, wider msg spacing */
 @media(min-width:761px){
- #msgs{gap:30px!important}
+ #msgs{gap:38px!important}
  #chatBox{overflow:hidden!important}
  #msgs{order:1!important}
  #emojiBar{order:2!important}
