@@ -1966,5 +1966,115 @@ header button.ghost{padding:6px 12px!important;font-size:13px!important}
 
 }
 </style>
+<style id="classicCompactMoreDesktopCss">
+/* ضغط أقوى للنسخة الكلاسيكية على الكمبيوتر فقط، لتناسب المتصفح عند 100% — الجوال لا يتغير */
+@media(min-width:761px){
+ html,body{zoom:1!important;height:100%!important}
+ body{display:flex!important;flex-direction:column!important;overflow:hidden!important;font-size:13px!important;line-height:1.35!important}
+ header{flex:none!important;height:36px!important;min-height:36px!important;max-height:36px!important;padding:2px 8px!important;gap:5px!important;box-sizing:border-box!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important}
+ header::-webkit-scrollbar{display:none!important}
+ #siteName{font-size:16px!important;line-height:1!important;white-space:nowrap!important}
+ #siteName .logoBubble{width:24px!important;height:24px!important;font-size:12px!important;vertical-align:-5px!important;margin-inline-end:3px!important}
+ #siteName small,header .addr{display:none!important}
+ #classicNav{margin-inline-start:4px!important;gap:1px!important}
+ #classicNav button{padding:3px 7px!important;font-size:11.5px!important;line-height:1.2!important}
+ #classicSearch{width:118px!important;height:26px!important;padding:3px 9px!important;font-size:11.5px!important;box-sizing:border-box!important}
+ #classicBell{width:28px!important;height:28px!important;font-size:13px!important}
+ #radioBar{gap:4px!important;padding:2px 5px!important;font-size:11px!important;line-height:1.2!important}
+ #radioBar select{max-width:112px!important;height:24px!important;padding:1px 5px!important;font-size:11px!important}
+ #radioBtn{width:24px!important;height:24px!important;font-size:11px!important}
+ #usersArrow{width:28px!important;height:28px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important}
+ #usersArrow svg{width:17px!important;height:17px!important}
+ header button.ghost{height:26px!important;padding:3px 8px!important;font-size:11.5px!important;line-height:1.2!important}
+ #meInfo{font-size:11.5px!important;max-width:180px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ #announce{flex:none!important;margin:2px auto!important;padding:2px 10px!important;font-size:11.5px!important;line-height:1.25!important;max-height:24px!important;overflow:hidden!important}
+ #announce:empty{display:none!important}
+ main{flex:1 1 auto!important;min-height:0!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;overflow-y:auto!important;box-sizing:border-box!important}
+ #chatWrap{height:100%!important;min-height:0!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;gap:6px!important;box-sizing:border-box!important}
+ #chatWrap>#users{order:1!important;flex:0 0 192px!important;width:192px!important;max-width:192px!important;height:100%!important;min-height:0!important;padding:6px 5px!important;border-radius:0 0 0 14px!important;overflow-y:auto!important;scrollbar-width:thin!important;box-sizing:border-box!important}
+ #chatWrap>#chatBox{order:2!important;flex:1 1 0%!important;width:auto!important;min-width:0!important;height:100%!important;min-height:0!important;padding:6px!important;border-radius:14px!important;overflow:hidden!important;box-sizing:border-box!important}
+ #chatWrap>#classicSide{order:3!important;flex:0 0 176px!important;width:176px!important;max-width:176px!important;height:100%!important;min-height:0!important;gap:6px!important;overflow-y:auto!important;scrollbar-width:thin!important;box-sizing:border-box!important}
+ #myCard{padding:4px!important;gap:5px!important;margin-bottom:4px!important;border-radius:10px!important}
+ #myAvatar{width:30px!important;height:30px!important;border-width:2px!important}
+ #myName{font-size:12px!important;line-height:1.25!important}
+ #myCard div{font-size:11px!important;line-height:1.25!important}
+ #users h3{font-size:13px!important;margin:2px 0 4px!important;line-height:1.25!important}
+ #users h3 svg{width:14px!important;height:14px!important}
+ #tabUsers,#tabRooms{padding:3px 8px!important;font-size:11.5px!important;line-height:1.25!important}
+ #users input,#userSearch{height:26px!important;padding:3px 8px!important;font-size:11.5px!important;box-sizing:border-box!important}
+ #onlineCount{padding:1px 8px!important;margin:2px 0!important;font-size:11px!important;line-height:1.3!important}
+ #users .user,#userList .user{padding:3px 4px!important;gap:5px!important;font-size:12px!important;line-height:1.25!important}
+ #users .user .av,#userList .user .av{width:27px!important;height:27px!important;flex:none!important}
+ #users .user small,#userList .user small{font-size:10px!important;line-height:1.2!important}
+ #users .user .gender svg,#userList .user .gender svg{width:12px!important;height:12px!important}
+ #users .user b svg,#userList .user b svg{width:13px!important;height:13px!important;vertical-align:-2px!important}
+ #panelRooms .room{padding:4px!important;margin:3px!important;gap:5px!important;border-radius:10px!important;font-size:12px!important}
+ #panelRooms .room>span:first-child{width:24px!important;height:24px!important;border-radius:7px!important}
+ #roomHead{flex:none!important;min-height:30px!important;padding-bottom:4px!important;gap:4px!important}
+ #roomTitle{font-size:14px!important;padding:2px 8px!important;line-height:1.25!important}
+ #roomHead .small{width:28px!important;height:28px!important;font-size:13px!important}
+ #roomHead .small svg{width:16px!important;height:16px!important}
+ #liveBtn,#inviteBtn{height:26px!important;padding:3px 9px!important;font-size:11.5px!important;line-height:1.1!important}
+ #liveBtn small{font-size:9px!important;line-height:1!important}
+ #msgs{flex:1 1 auto!important;min-height:0!important;padding:5px 3px!important;scrollbar-width:thin!important}
+ #msgs .msg{margin-bottom:7px!important;padding-left:34px!important;line-height:1.4!important;max-width:min(88%,720px)!important}
+ #msgs .msg b,#msgs .msg .name,#msgs .msg strong{font-size:13.5px!important;line-height:1.3!important}
+ #msgs .msg .msgAv{width:27px!important;height:27px!important;min-width:27px!important;border-width:1px!important}
+ #msgs .msg>span:not(.tm){padding:5px 9px!important;font-size:13px!important;line-height:1.45!important;margin-top:1px!important;border-radius:12px!important}
+ #msgs .msg>span:not(.tm) img{max-width:220px!important;max-height:220px!important;border-radius:12px!important}
+ #msgs .msg .tm{font-size:9.5px!important;margin-top:1px!important}
+ #msgs .sys{padding:2px 10px!important;margin:3px auto!important;font-size:10.5px!important;line-height:1.3!important}
+ .dayPill{margin:1px 0 5px!important}
+ .dayPill span{padding:1px 12px!important;font-size:10.5px!important}
+ #composer{flex:none!important;min-height:36px!important;padding:3px 5px!important;gap:4px!important;margin-top:4px!important;border-radius:999px!important;box-sizing:border-box!important}
+ #msgInput{height:28px!important;min-height:28px!important;font-size:13px!important;padding:3px 7px!important;box-sizing:border-box!important}
+ #composer button{width:30px!important;height:30px!important;font-size:14px!important}
+ #composer button svg{width:17px!important;height:17px!important}
+ #composer button[onclick*="sendMsg"]{width:auto!important;height:30px!important;padding:0 14px!important;font-size:13px!important}
+ #fontSize{width:42px!important;height:26px!important;padding:1px 3px!important;font-size:11px!important}
+ #composer>span{width:22px!important;height:22px!important;flex:none!important}
+ #composer>span>span{font-size:17px!important;line-height:22px!important}
+ #fontColor{width:22px!important;height:22px!important}
+ #bottomNav{flex:none!important;padding:2px!important;margin-top:4px!important;gap:28px!important;font-size:11px!important;border-radius:0 0 14px 14px!important}
+ #bottomNav button{padding:1px 5px!important;font-size:11px!important;line-height:1.1!important}
+ #bottomNav button svg{width:17px!important;height:17px!important}
+ #bottomNav button small{font-size:10px!important;line-height:1.1!important}
+ #emojiBar{flex:none!important;padding:5px!important;margin-top:4px!important;font-size:24px!important;line-height:1.35!important;border-radius:14px!important}
+ #classicSide .classicCard{padding:8px 7px!important;border-radius:14px!important}
+ #classicAvatar{width:44px!important;height:44px!important;border-width:2px!important}
+ #classicName{font-size:14px!important;margin-top:3px!important;line-height:1.3!important}
+ .vipPill{padding:0 6px!important;font-size:9px!important;vertical-align:2px!important}
+ .classicBio{font-size:10px!important;margin:2px 0 5px!important;line-height:1.35!important}
+ .classicStats{padding-top:5px!important;margin-bottom:5px!important;gap:5px!important}
+ .classicStats b{font-size:13px!important;line-height:1.25!important}
+ .classicStats span{font-size:9.5px!important;line-height:1.25!important}
+ .classicEdit{padding:5px!important;font-size:11.5px!important}
+ .classicCard h4{font-size:12px!important;margin-bottom:5px!important;line-height:1.3!important}
+ .bars{height:42px!important;gap:5px!important}
+ .bars i{width:11px!important}
+ .appCard h4{font-size:13px!important}
+ .appCard p{font-size:10.5px!important;margin:1px 0 5px!important;line-height:1.35!important}
+ .appCard button{padding:4px 12px!important;font-size:11px!important}
+ #switchNewBtn{padding:5px 10px!important;font-size:11px!important;bottom:6px!important;left:6px!important}
+ .rooms{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important;gap:7px!important}
+ .room{padding:7px!important;gap:7px!important;border-radius:13px!important}
+ .room .ic{width:34px!important;height:34px!important;font-size:16px!important;border-radius:10px!important}
+ .room .ic img{width:24px!important;height:24px!important}
+ .room b{font-size:13.5px!important;line-height:1.3!important}
+ .room small{font-size:11px!important;line-height:1.3!important}
+ .room .occ{font-size:11px!important}
+ .room::after{padding:3px 9px!important;font-size:11px!important}
+ #lobby .card{padding:10px!important;border-radius:16px!important}
+ #entry{max-width:460px!important;padding:14px!important;margin:10px auto!important;border-radius:18px!important}
+ #entry img{width:76px!important;height:76px!important;border-radius:18px!important}
+ #entry h2{font-size:18px!important;margin-bottom:8px!important}
+ #entry label{font-size:13px!important;margin-bottom:7px!important;gap:6px!important}
+ #entry input,#entry select,#entry button{font-size:13px!important;padding:7px 11px!important}
+ .modal .box{padding:14px!important;border-radius:18px!important}
+ .modal .box h2,.modal .box h3{font-size:17px!important;margin:0 0 8px!important}
+ .modal .box button,.modal .box input,.modal .box select{font-size:13px!important;padding:7px 10px!important}
+ .menuRow{padding:7px 9px!important;border-radius:12px!important;font-size:13px!important}
+}
+</style>
 </body>
 </html>
