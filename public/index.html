@@ -753,6 +753,38 @@ button{border-radius:12px}
  #mGift,#mStats,#mDots{width:32px;height:32px;border-radius:11px;font-size:16px}
  #hiddenBtn{width:26px;height:26px;top:-9px}
  #msgs{padding-top:8px!important}
+
+ /* room strip merged into header 2026-12-28b: display:contents, no separate row, public grows */
+ body.mInRoom header{gap:4px 2px!important;padding:5px 6px!important}
+ body.mInRoom #roomHead{display:contents!important}
+ body.mInRoom header>div:first-child{order:1!important;flex:none!important;gap:5px!important}
+ body.mInRoom #mLogo{width:26px;height:26px;font-size:14px}
+ body.mInRoom #siteName{font-size:14px!important}
+ body.mInRoom #mTent{display:none!important}
+ body.mInRoom #roomTitle{order:3!important;flex:1 1 0!important;min-width:0!important;font-size:13px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ body.mInRoom #mRoomOnline{display:block!important;font-size:10px!important;margin:0!important;white-space:nowrap!important}
+ body.mInRoom #clearPublicBtn{order:4!important;padding:4px 7px!important;font-size:10.5px!important}
+ body.mInRoom #myCard{order:5!important;flex:none!important;gap:4px!important;margin-inline-start:0!important}
+ body.mInRoom #myName{display:none!important}
+ body.mInRoom #myAvatar{width:32px!important;height:32px!important}
+ body.mInRoom #myCard>div>div{font-size:11px!important;padding:2px 7px!important;margin-top:0!important}
+ body.mInRoom #mBreak{order:6!important}
+ body.mInRoom #logoutBtn{order:7!important;padding:5px!important;font-size:10.5px!important}
+ body.mInRoom #usersArrow{order:8!important;padding:4px 5px!important;font-size:11px!important;gap:3px!important}
+ body.mInRoom #usersArrow svg{width:14px;height:14px}
+ body.mInRoom #usersArrow .mMembersLabel:not(.mCount){display:none!important}
+ body.mInRoom #usersArrow .mCount{font-size:10px;padding:0 4px}
+ body.mInRoom #radioBar{order:9!important;gap:3px!important;flex:none!important}
+ body.mInRoom #liveBtn{padding:5px 4px!important;font-size:9px!important}
+ body.mInRoom #mRadioPill{padding:2px!important;gap:0!important}
+ body.mInRoom #mRadioPill>span{display:none!important}
+ body.mInRoom header #radioBtn{min-width:58px!important;min-height:27px!important;padding:3px 6px!important;font-size:11px!important}
+ body.mInRoom #mGift{order:10!important}
+ body.mInRoom #mStats{order:11!important}
+ body.mInRoom #mDots{order:12!important}
+ body.mInRoom #mGift,body.mInRoom #mStats,body.mInRoom #mDots{width:23px;height:23px;border-radius:8px;font-size:13px}
+ body.mInRoom #hiddenBtn{position:absolute!important;top:2px;left:2px;z-index:6;width:24px;height:24px;align-items:center;justify-content:center}
+ body.mInRoom #msgs{padding-top:6px!important}
 }
 /* radio play/stop clear gold pill 2026-12-28 */
 #radioBtn{width:auto!important;height:auto!important;min-width:94px;min-height:36px;padding:6px 14px!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe873,#ffd83d)!important;color:#19143d!important;font-weight:900!important;font-size:14.5px!important;line-height:1;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:2px solid rgba(255,255,255,.35)!important;box-shadow:0 2px 10px rgba(255,216,61,.45);cursor:pointer;white-space:nowrap;flex:none}
@@ -2348,6 +2380,38 @@ header button{background:#2d2766!important;color:#fff!important;border-radius:99
  #mGift,#mStats,#mDots{width:32px;height:32px;border-radius:11px;font-size:16px}
  #hiddenBtn{width:26px;height:26px;top:-9px}
  #msgs{padding-top:8px!important}
+
+ /* room strip merged into header 2026-12-28b: display:contents, no separate row, public grows */
+ body.mInRoom header{gap:4px 2px!important;padding:5px 6px!important}
+ body.mInRoom #roomHead{display:contents!important}
+ body.mInRoom header>div:first-child{order:1!important;flex:none!important;gap:5px!important}
+ body.mInRoom #mLogo{width:26px;height:26px;font-size:14px}
+ body.mInRoom #siteName{font-size:14px!important}
+ body.mInRoom #mTent{display:none!important}
+ body.mInRoom #roomTitle{order:3!important;flex:1 1 0!important;min-width:0!important;font-size:13px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ body.mInRoom #mRoomOnline{display:block!important;font-size:10px!important;margin:0!important;white-space:nowrap!important}
+ body.mInRoom #clearPublicBtn{order:4!important;padding:4px 7px!important;font-size:10.5px!important}
+ body.mInRoom #myCard{order:5!important;flex:none!important;gap:4px!important;margin-inline-start:0!important}
+ body.mInRoom #myName{display:none!important}
+ body.mInRoom #myAvatar{width:32px!important;height:32px!important}
+ body.mInRoom #myCard>div>div{font-size:11px!important;padding:2px 7px!important;margin-top:0!important}
+ body.mInRoom #mBreak{order:6!important}
+ body.mInRoom #logoutBtn{order:7!important;padding:5px!important;font-size:10.5px!important}
+ body.mInRoom #usersArrow{order:8!important;padding:4px 5px!important;font-size:11px!important;gap:3px!important}
+ body.mInRoom #usersArrow svg{width:14px;height:14px}
+ body.mInRoom #usersArrow .mMembersLabel:not(.mCount){display:none!important}
+ body.mInRoom #usersArrow .mCount{font-size:10px;padding:0 4px}
+ body.mInRoom #radioBar{order:9!important;gap:3px!important;flex:none!important}
+ body.mInRoom #liveBtn{padding:5px 4px!important;font-size:9px!important}
+ body.mInRoom #mRadioPill{padding:2px!important;gap:0!important}
+ body.mInRoom #mRadioPill>span{display:none!important}
+ body.mInRoom header #radioBtn{min-width:58px!important;min-height:27px!important;padding:3px 6px!important;font-size:11px!important}
+ body.mInRoom #mGift{order:10!important}
+ body.mInRoom #mStats{order:11!important}
+ body.mInRoom #mDots{order:12!important}
+ body.mInRoom #mGift,body.mInRoom #mStats,body.mInRoom #mDots{width:23px;height:23px;border-radius:8px;font-size:13px}
+ body.mInRoom #hiddenBtn{position:absolute!important;top:2px;left:2px;z-index:6;width:24px;height:24px;align-items:center;justify-content:center}
+ body.mInRoom #msgs{padding-top:6px!important}
 }
 /* radio play/stop clear gold pill 2026-12-28 */
 #radioBtn{width:auto!important;height:auto!important;min-width:94px;min-height:36px;padding:6px 14px!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe873,#ffd83d)!important;color:#19143d!important;font-weight:900!important;font-size:14.5px!important;line-height:1;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:2px solid rgba(255,255,255,.35)!important;box-shadow:0 2px 10px rgba(255,216,61,.45);cursor:pointer;white-space:nowrap;flex:none}
