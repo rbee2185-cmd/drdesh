@@ -731,6 +731,11 @@ button{border-radius:12px}
  #userModal .box button{display:block;width:100%;margin-bottom:8px;padding:13px!important;font-size:16px!important}
  #pmModal{z-index:500!important}
 }
+/* radio play/stop clear gold pill 2026-12-28 */
+#radioBtn{width:auto!important;height:auto!important;min-width:94px;min-height:36px;padding:6px 14px!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe873,#ffd83d)!important;color:#19143d!important;font-weight:900!important;font-size:14.5px!important;line-height:1;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:2px solid rgba(255,255,255,.35)!important;box-shadow:0 2px 10px rgba(255,216,61,.45);cursor:pointer;white-space:nowrap;flex:none}
+#radioBtn .rIco{font-size:12.5px}
+#radioBtn.playing{background:linear-gradient(180deg,#ff9d5c,#ff7a45)!important;color:#fff!important;box-shadow:0 2px 10px rgba(255,122,69,.5)}
+@media(max-width:760px){#radioBtn{min-width:84px;min-height:34px;padding:5px 11px!important;font-size:13.5px!important}}
 </style><style id="desktopNavyCssEarly">
 /* ===== Desktop navy/gold 2026-12-27: same design as mobile, desktop only ===== */
 @media(min-width:761px){
@@ -1127,6 +1132,11 @@ button{border-radius:12px}
  #chatBox>#composer>.mTool{flex:0 0 32px!important;width:32px!important;height:32px!important}
  #chatBox>#composer>.mSend{padding:0 15px!important}
 }
+/* radio play/stop clear gold pill 2026-12-28 */
+#radioBtn{width:auto!important;height:auto!important;min-width:94px;min-height:36px;padding:6px 14px!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe873,#ffd83d)!important;color:#19143d!important;font-weight:900!important;font-size:14.5px!important;line-height:1;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:2px solid rgba(255,255,255,.35)!important;box-shadow:0 2px 10px rgba(255,216,61,.45);cursor:pointer;white-space:nowrap;flex:none}
+#radioBtn .rIco{font-size:12.5px}
+#radioBtn.playing{background:linear-gradient(180deg,#ff9d5c,#ff7a45)!important;color:#fff!important;box-shadow:0 2px 10px rgba(255,122,69,.5)}
+@media(max-width:760px){#radioBtn{min-width:84px;min-height:34px;padding:5px 11px!important;font-size:13.5px!important}}
 </style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
@@ -1136,14 +1146,17 @@ button{border-radius:12px}
   <div id="radioBar" style="display:flex;gap:8px;align-items:center;justify-content:center;background:#0d2137;color:#fff;border-radius:10px;padding:4px 8px;margin:0">
   <span>📻 راديو قعدتنا</span>
   <select id="radioStation" onchange="radioChange()" style="max-width:220px">
-    <option value="https://l3.itworkscdn.net/itwaudio/9012/stream">أغاني</option>
     <option value="https://l3.itworkscdn.net/itwaudio/9012/stream">أغاني عربية</option>
-    <option value="https://dc5.serverse.com/proxy/pbmhbvxs/stream">راديو صنعاء</option>
-    <option value="https://stream.zeno.fm/zsgrfxg71s8uv">أم كلثوم</option>
+    <option value="https://l3.itworkscdn.net/itwaudio/9030/stream">صوت الغد</option>
+    <option value="https://streamer.mada.ps:8208/ajyal">أجيال فلسطين</option>
+    <option value="https://rstream.hadara.ps/proxy/raya/stream">رايا FM</option>
+    <option value="https://radio.mosaiquefm.net/mosatarab">طرب</option>
+    <option value="https://stream.live.vc.bbcmedia.co.uk/bbc_arabic_radio">BBC عربي</option>
+    <option value="https://stream.radiojar.com/8s5u5tpdtwzuv">راديو القرآن</option>
     <option value="https://icecast.omroep.nl/radio2-bb-mp3">موسيقى عالمية</option>
     <option value="custom">محطة الإدارة</option>
   </select>
-  <button class="small" id="radioBtn" onclick="radioToggle()">▶️</button>
+  <button class="small" id="radioBtn" onclick="radioToggle()" title="تشغيل أو إيقاف الراديو" aria-label="تشغيل الراديو"><span class="rIco">▶</span> تشغيل</button>
   <audio id="radioAudio" preload="none"></audio></div>
 <button class="ghost" onclick="toggleDark()">🌙 ليلي</button>
   
@@ -1408,12 +1421,19 @@ if(localStorage.drdeshDark)document.body.classList.add('dark');
 socket.on('error-msg',toast); socket.on('notify',toast);
 socket.on('kicked',t=>{(()=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0006;z-index:999';const b=document.createElement('div');b.textContent=t;b.style.cssText='background:#f1f5f9;color:#111;padding:24px 32px;border-radius:18px;font-size:20px;font-weight:800';d.appendChild(b);document.body.appendChild(d);setTimeout(()=>d.remove(),6000)})();toast(t);$('chatWrap').style.display='none';$('lobby').style.display='block'});
 socket.on('settings',applySettings);
-let radioCustom='';
-function radioChange(){const v=$('radioStation').value;$('radioAudio').src=v==='custom'?radioCustom:v;$('radioBtn').textContent='▶️'}
-function radioToggle(){const a=$('radioAudio');const v=$('radioStation').value;if(!v)return toast('اختر محطة أولًا');
-  if(a.paused){a.src=(v==='custom'?radioCustom:v)+((v.includes('?')?'&':'?')+'t='+Date.now());a.load();a.volume=1;
-    a.play().then(()=>$('radioBtn').textContent='⏸️').catch(()=>toast('المحطة ما اشتغلت، جرّب غيرها'))}
-  else{a.pause();a.removeAttribute('src');a.load();$('radioBtn').textContent='▶️'}}
+let radioCustom='',radioOn=false,radioSeq=0;
+function radioBtnUi(){const b=$('radioBtn');if(!b)return;const h=radioOn?'<span class="rIco">❚❚</span> إيقاف':'<span class="rIco">▶</span> تشغيل';if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('playing',radioOn);b.setAttribute('aria-label',radioOn?'إيقاف الراديو':'تشغيل الراديو')}
+function radioStop(){radioOn=false;radioSeq++;const a=$('radioAudio');try{a.pause()}catch(e){}a.removeAttribute('src');try{a.load()}catch(e){}radioBtnUi()}
+function radioChange(){const was=radioOn;radioStop();if(was)radioToggle()}
+function radioToggle(){const a=$('radioAudio');if(radioOn){radioStop();return}
+  const v=$('radioStation').value;const url=v==='custom'?radioCustom:v;
+  if(!url)return toast(v==='custom'?'محطة الإدارة مش مضبوطة، اختر محطة ثانية':'اختر محطة أولًا');
+  radioOn=true;radioBtnUi();const seq=++radioSeq;
+  a.src=url+((url.includes('?')?'&':'?')+'t='+Date.now());a.volume=1;
+  const fail=()=>{if(seq!==radioSeq||!radioOn)return;radioStop();toast('المحطة ما اشتغلت، جرّب غيرها')};
+  a.onerror=fail;
+  const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='AbortError')return;fail()});
+  setTimeout(()=>{if(seq===radioSeq&&radioOn&&a.readyState<2)fail()},20000)}
 function applySettings(s){window._ticker=s.ticker||'';window._pinned=s.pinnedMsg||'';window._fake=+s.fakeCount||0;try{window._fakeRooms=JSON.parse(s.fakeRooms||'{}')}catch(e){window._fakeRooms={}}try{renderUsers();renderRooms()}catch(e){}radioCustom=s.radioUrl||'';if(s.styleColor)document.documentElement.style.setProperty('--primary2',s.styleColor);if(!s)return;$('siteName').textContent='💬 '+(s.siteName||'شات قعدتنا');document.title=s.siteName||'شات قعدتنا';
   $('announce').style.display=s.announcement?'block':'none';$('announce').textContent=s.announcement||''}
 socket.on('hello',d=>{rooms=d.rooms;applySettings(d.settings);
@@ -1857,9 +1877,7 @@ async function togglePubRec(){const btn=document.getElementById('pubRecBtn');
  pubRecorder.start();btn.style.background='#dc2626';toast('عم تسجل... اكبس مرة ثانية للإرسال')}catch(e){toast('ما قدرت أوصل للمايك')}}
 </script>
 <script>setInterval(()=>{const b=document.getElementById('usersArrow');const night=document.querySelector('button[onclick="toggleDark()"]');if(b&&night&&b.previousElementSibling!==night)night.after(b)},500)</script><script>
-const radioSvgPlay='<svg width="20" height="20" viewBox="0 0 24 24" fill="#0284c7"><path d="M8 5v14l11-7z"/></svg>';
-const radioSvgPause='<svg width="20" height="20" viewBox="0 0 24 24" fill="#0284c7"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
-setInterval(()=>{const rb=document.getElementById('radioBtn');if(rb){const a=document.getElementById('radioAudio');const want=(a&&!a.paused)?radioSvgPause:radioSvgPlay;if(rb.innerHTML!==want)rb.innerHTML=want}
+setInterval(()=>{if(typeof radioBtnUi==='function')radioBtnUi()
 const mic=document.getElementById('micBtn'),live=document.getElementById('liveBtn');if(mic&&live&&mic.previousElementSibling!==live)live.after(mic)},600);
 </script><script>setInterval(()=>{const mic=document.getElementById('micBtn');if(mic&&!mic.querySelector('svg'))mic.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'},600)</script><script>setInterval(()=>{document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()==='🎙️')b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'})},700)</script><script>
 setInterval(()=>{const fs=document.getElementById('fontSize'),fc=document.getElementById('fontColor');
@@ -2207,6 +2225,11 @@ header button{background:#2d2766!important;color:#fff!important;border-radius:99
  #userModal .box button{display:block;width:100%;margin-bottom:8px;padding:13px!important;font-size:16px!important}
  #pmModal{z-index:500!important}
 }
+/* radio play/stop clear gold pill 2026-12-28 */
+#radioBtn{width:auto!important;height:auto!important;min-width:94px;min-height:36px;padding:6px 14px!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe873,#ffd83d)!important;color:#19143d!important;font-weight:900!important;font-size:14.5px!important;line-height:1;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:2px solid rgba(255,255,255,.35)!important;box-shadow:0 2px 10px rgba(255,216,61,.45);cursor:pointer;white-space:nowrap;flex:none}
+#radioBtn .rIco{font-size:12.5px}
+#radioBtn.playing{background:linear-gradient(180deg,#ff9d5c,#ff7a45)!important;color:#fff!important;box-shadow:0 2px 10px rgba(255,122,69,.5)}
+@media(max-width:760px){#radioBtn{min-width:84px;min-height:34px;padding:5px 11px!important;font-size:13.5px!important}}
 </style>
 <script id="mobileRebuildJs">
 (function(){
@@ -2744,6 +2767,11 @@ setInterval(applyMode,700);
  #chatBox>#composer>.mTool{flex:0 0 32px!important;width:32px!important;height:32px!important}
  #chatBox>#composer>.mSend{padding:0 15px!important}
 }
+/* radio play/stop clear gold pill 2026-12-28 */
+#radioBtn{width:auto!important;height:auto!important;min-width:94px;min-height:36px;padding:6px 14px!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe873,#ffd83d)!important;color:#19143d!important;font-weight:900!important;font-size:14.5px!important;line-height:1;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:2px solid rgba(255,255,255,.35)!important;box-shadow:0 2px 10px rgba(255,216,61,.45);cursor:pointer;white-space:nowrap;flex:none}
+#radioBtn .rIco{font-size:12.5px}
+#radioBtn.playing{background:linear-gradient(180deg,#ff9d5c,#ff7a45)!important;color:#fff!important;box-shadow:0 2px 10px rgba(255,122,69,.5)}
+@media(max-width:760px){#radioBtn{min-width:84px;min-height:34px;padding:5px 11px!important;font-size:13.5px!important}}
 </style><script id="desktopNavyJs">/* keep users-panel drag-resize working with the navy width var */
 (function(){var u=document.getElementById('users');if(!u)return;
 try{var v=localStorage.getItem('qaadtnaSize_users');if(v)u.style.setProperty('--dUsersW',v)}catch(e){}
