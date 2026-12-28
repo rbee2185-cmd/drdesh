@@ -1888,5 +1888,83 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
  }
 })();
 </script>
+<style id="classicCompactCss">
+/* ضغط النسخة الكلاسيكية للكمبيوتر فقط — الجوال مثل ما كان */
+@media(min-width:761px){
+/* ضغط حجم النسخة الكلاسيكية: هيدر/مستخدمون/بروفايل/كتابة/شريط سفلي أصغر، والعام أكبر — نفس الهوية اللافندر */
+header{padding:4px 12px!important;min-height:46px!important;box-sizing:border-box!important}
+#siteName{font-size:20px!important}
+#siteName .logoBubble{width:30px!important;height:30px!important;font-size:15px!important;vertical-align:-5px!important}
+#siteName small{display:none!important}
+#classicNav{margin-inline-start:10px!important;gap:2px!important}
+#classicNav button{padding:5px 11px!important;font-size:13px!important}
+#classicSearch{width:165px!important;padding:6px 13px!important;font-size:13px!important}
+#classicBell{width:36px!important;height:36px!important;font-size:16px!important}
+#radioBar{padding:3px 8px!important;font-size:13px!important}
+#radioBar select{padding:3px!important;font-size:13px!important}
+#radioBtn{width:28px!important;height:28px!important}
+header button.ghost{padding:6px 12px!important;font-size:13px!important}
+#meInfo{font-size:13.5px!important}
+#announce{margin:5px auto!important;padding:4px 14px!important;font-size:13.5px!important}
+#users h3{font-size:16px!important;margin:2px 0 6px!important}
+#myCard{padding:8px!important}
+#myAvatar{width:40px!important;height:40px!important}
+#onlineCount{padding:3px 12px!important;margin:4px 0!important;font-size:13px!important}
+#users input,#userSearch{padding:7px 13px!important;font-size:13.5px!important}
+#users .user{padding:5px 6px!important;gap:8px!important;font-size:13.5px!important;line-height:1.35!important}
+#users .user .av{width:34px!important;height:34px!important}
+#users .user small{font-size:11.5px!important;line-height:1.3!important}
+#chatBox{padding:10px!important}
+#roomHead{padding-bottom:7px!important;gap:7px!important}
+#roomTitle{font-size:17px!important}
+#roomHead .small{width:36px!important;height:36px!important;font-size:15px!important}
+#liveBtn{padding:6px 14px!important;font-size:13.5px!important}
+#inviteBtn{padding:6px 14px!important;font-size:13px!important}
+#msgs{padding:8px 4px!important}
+#msgs .msg{margin-bottom:11px!important;padding-left:40px!important;line-height:1.5!important}
+#msgs .msg b{font-size:16px!important}
+#msgs .msg .msgAv{width:32px!important;height:32px!important;min-width:32px!important}
+#msgs .msg>span:not(.tm){padding:7px 13px!important;font-size:15px!important;line-height:1.55!important;margin-top:2px!important;border-radius:15px!important}
+#msgs .msg .tm{font-size:11px!important}
+#msgs .sys{padding:3px 14px!important;margin:5px auto!important;font-size:12px!important}
+.dayPill{margin:3px 0 9px!important}
+.dayPill span{padding:3px 16px!important;font-size:12px!important}
+#composer{padding:5px 7px!important;gap:7px!important;margin-top:7px!important}
+#msgInput{font-size:15px!important;padding:7px 10px!important}
+#composer button{width:36px!important;height:36px!important;font-size:16px!important}
+#composer button[onclick*="sendMsg"]{padding:0 21px!important;font-size:15px!important;height:36px!important}
+#fontSize{width:54px!important;padding:5px!important;font-size:13px!important}
+#bottomNav{padding:5px!important;margin-top:7px!important;gap:42px!important;font-size:13px!important}
+#bottomNav button{padding:3px 8px!important;font-size:13px!important}
+#emojiBar{padding:8px!important;margin-top:6px!important}
+.rooms{gap:10px!important}
+.room{padding:11px!important;gap:10px!important;border-radius:16px!important}
+.room .ic{width:44px!important;height:44px!important;font-size:21px!important;border-radius:13px!important}
+.room b{font-size:15.5px!important}
+#entry{padding:20px!important;margin:16px auto!important}
+
+ /* العام ياخد كل الارتفاع الباقي بعد هيدر أنحف */
+ #chatWrap{height:calc(100dvh - 48px)!important;gap:10px!important}
+ #chatWrap>#users{flex:0 0 228px!important;width:228px!important;max-width:228px!important;padding:10px 9px!important;border-radius:0 0 0 18px!important}
+ #chatWrap>#classicSide{flex:0 0 208px!important;width:208px!important;max-width:208px!important;gap:10px!important}
+ #classicSide .classicCard{padding:12px 10px!important;border-radius:18px!important}
+ #classicAvatar{width:60px!important;height:60px!important;border-width:3px!important}
+ #classicName{font-size:16px!important;margin-top:5px!important}
+ .vipPill{padding:1px 9px!important;font-size:11px!important}
+ .classicBio{font-size:11.5px!important;margin:3px 0 8px!important;line-height:1.45!important}
+ .classicStats{padding-top:8px!important;margin-bottom:8px!important}
+ .classicStats b{font-size:15px!important}
+ .classicStats span{font-size:11px!important}
+ .classicEdit{padding:8px!important;font-size:13px!important}
+ .classicCard h4{font-size:14px!important;margin-bottom:8px!important}
+ .bars{height:58px!important;gap:7px!important}
+ .bars i{width:15px!important}
+ .appCard h4{font-size:15px!important}
+ .appCard p{font-size:12.5px!important;margin:2px 0 9px!important}
+ .appCard button{padding:7px 19px!important;font-size:13px!important}
+ #switchNewBtn{padding:7px 13px!important;font-size:13px!important;bottom:10px!important;left:10px!important}
+
+}
+</style>
 </body>
 </html>
