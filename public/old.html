@@ -885,7 +885,7 @@ function pickColor(c){if(!menuUser)return;socket.emit('gift-color',{toId:menuUse
 function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emit('gift',{toId:pmTarget.id,gift:g,cost})}
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
-function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
+function addMsg(m){const d=document.createElement('div');d.className='msg'+((typeof me!=='undefined'&&me&&m.fromId===me.id)?' own':'');d.dataset.id=m.id;d.dataset.from=m.fromId;
   d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px;${m.bold?'font-weight:900;':''}${m.italic?'font-style:italic;':''}">${m.voice?'<br><audio controls src="'+m.voice+'" style="max-width:260px"></audio>':m.image?'<br><img src="'+m.image+'" style="max-width:260px;max-height:260px;border-radius:12px;cursor:pointer" onclick="openLightbox(this.src)">':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
@@ -1560,7 +1560,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
  setInterval(function(){
   try{
    if(typeof me!=='undefined'&&me){
-    document.querySelectorAll('.msg[data-from]').forEach(function(d){d.classList.toggle('own',d.dataset.from===me.id)});
+    document.querySelectorAll('.msg[data-from]').forEach(function(d){var o=d.dataset.from===me.id;if(d.classList.contains('own')!==o)d.classList.toggle('own',o)});
     var ca=document.getElementById('classicAvatar'),ma=document.getElementById('myAvatar');
     if(ca&&ma&&ma.src&&ca.src!==ma.src)ca.src=ma.src;
     var cn=document.getElementById('classicNameTxt');if(cn&&cn.textContent!==me.name)cn.textContent=me.name;
@@ -1636,5 +1636,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
 <style id="switchNewCss">#switchNewBtn{position:fixed;bottom:14px;left:14px;z-index:9998;background:#ffd83d;color:#19143d;border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35)}</style>
 <button id="switchNewBtn" dir="rtl" onclick="try{sessionStorage.setItem('qaadtnaVersion','new')}catch(e){};location.href='/?v=new'">✨ النسخة الجديدة</button>
 <script id="oldRtcPatch">fetch("/api/rtc-config",{cache:"no-store"}).then(r=>r.json()).then(c=>{if(c&&Array.isArray(c.iceServers)&&c.iceServers.length&&typeof RTC!=="undefined")RTC.iceServers=c.iceServers}).catch(()=>{})</script>
+<style id="classicLeftFix">
+/* كل كتابة المستخدمين بالعام على الجهة الشمال، الاسم والفقاعة */
+#msgs{display:flex!important;flex-direction:column!important;direction:rtl!important;align-items:flex-end!important}
+#msgs .msg,#msgs .msg.own{align-self:flex-end!important;margin-left:0!important;margin-right:auto!important;text-align:left!important;width:fit-content!important;max-width:min(88%,640px)!important;box-sizing:border-box!important}
+#msgs .msg b{display:block!important;text-align:left!important}
+#msgs .msg>span:not(.tm){text-align:left!important}
+#msgs .msg .tm{display:block!important;text-align:left!important;margin:2px 0 0!important}
+#msgs .sys{align-self:center!important}
+</style>
 </body>
 </html>
