@@ -1051,6 +1051,82 @@ button{border-radius:12px}
  #chatBox>#composer>.mTool{flex:0 0 36px!important;width:36px!important;height:36px!important}
  #chatBox>#composer>.mSend{padding:0 18px!important}
 }
+
+/* desktop compact MORE 2026-12-28: user asked shrink further at 100%; still readable/clickable (>=28px targets, >=11px text) */
+@media(min-width:761px){
+ /* header ~42px */
+ header{padding:4px 12px!important;gap:7px!important}
+ header>div:first-child{gap:7px!important}
+ #mLogo{width:30px;height:30px;font-size:16px}
+ header h1,#siteName{font-size:18px!important}
+ header .addr{font-size:10.5px!important}
+ #logoutBtn,#usersArrow{padding:5px 13px!important;font-size:13px!important}
+ #usersArrow svg{width:15px;height:15px}
+ #usersArrow .mCount{font-size:11.5px;padding:0 6px}
+ #liveBtn{padding:6px 15px!important;font-size:13.5px!important}
+ #radioBar{gap:6px}
+ #mRadioPill{padding:2px 3px 2px 9px}
+ #mRadioPill>span{font-size:12.5px}
+ #radioStation{max-width:92px!important;font-size:11.5px!important;padding:2px 6px!important}
+ #radioBtn{width:25px!important;height:25px!important}
+ #radioBtn svg{width:12px;height:12px}
+ #micBtn{width:30px;height:30px}
+ #myCard{gap:7px!important}
+ #myAvatar{width:32px!important;height:32px!important}
+ #myName{font-size:13px;max-width:170px}
+ #myCard>div>div{font-size:11.5px;padding:1px 8px;margin-top:1px}
+ #announce{margin:4px 10px 0!important;padding:5px 10px!important;font-size:13px}
+ /* layout + room card slimmer */
+ #chatWrap{padding:6px 8px!important;gap:8px!important}
+ #roomHead{padding:5px 10px!important;gap:7px!important;border-radius:15px!important}
+ #mTent{width:30px;height:30px;border-radius:9px;font-size:16px}
+ #roomTitle{font-size:15.5px!important}
+ #mRoomOnline{font-size:11.5px}
+ #roomHead>button[onclick="leaveRoom()"],#mGift,#mStats,#mDots,#hiddenBtn{width:30px;height:30px;font-size:15px}
+ #liveBar{margin-top:5px!important;border-radius:12px!important}
+ #msgs{padding:8px 5px!important}
+ /* composer one slim row, labels kept */
+ #chatBox>#composer{gap:6px!important;padding:5px 3px 14px!important}
+ #chatBox>#composer>#msgInput{height:38px!important;font-size:14.5px!important;padding:0 15px!important}
+ #chatBox>#composer>.mTool{flex:0 0 34px!important;width:34px!important;height:34px!important;font-size:16px!important}
+ #chatBox>#composer>.mTool svg{width:17px;height:17px}
+ #chatBox>#composer>.mTool::after{top:calc(100% + 1px);font-size:9.5px}
+ #chatBox>#composer>.mSend{height:38px!important;padding:0 20px!important;font-size:14.5px!important}
+ #emojiBar{padding:6px 10px!important;margin-top:4px}
+ /* bottom nav slimmer */
+ #bottomNav{padding:4px 8px!important;gap:7px!important;margin-top:5px;border-radius:15px!important}
+ #bottomNav button{flex:0 1 150px;padding:5px 12px!important;font-size:13px!important;gap:5px}
+ #bottomNav button svg{width:16px;height:16px}
+ #bottomNav button small{font-size:13px}
+ /* users panel narrower + cards slimmer */
+ #chatWrap>#users{flex:0 0 clamp(214px,var(--dUsersW,258px),300px)!important;max-width:min(300px,36vw)!important;padding:9px 8px!important;border-radius:17px!important}
+ #users h3{font-size:15.5px!important}
+ #onlineCount{font-size:11.5px;padding:0 2px 5px!important}
+ #panelTabs{gap:6px;margin:0 0 6px}
+ #panelTabs button{padding:6px!important;font-size:12.5px!important}
+ #userSearch{height:34px;font-size:13px!important;padding:0 13px!important;margin-bottom:6px}
+ .user{gap:8px!important;border-radius:14px!important;margin:0 0 5px!important;padding:5px 8px!important}
+ .user .av{width:32px!important;height:32px!important}
+ .user .av img{width:32px!important;height:32px!important}
+ .user .av::after{width:9px;height:9px;border-width:2px}
+ #userList .user b{font-size:14px!important;line-height:1.2}
+ #userList .user small{font-size:11px!important;line-height:1.2}
+ .mUserActs{gap:5px}
+ .mUserActs button{width:28px!important;height:28px!important;font-size:13px!important}
+ #panelRooms>div{border-radius:14px!important;padding:8px 10px!important;margin-bottom:5px;font-size:13.5px}
+}
+@media(min-width:761px) and (max-width:1150px){
+ header{padding:4px 9px!important;gap:5px!important}
+ #mLogo{width:28px;height:28px;font-size:15px}
+ header h1,#siteName{font-size:16.5px!important}
+ #logoutBtn,#usersArrow{padding:5px 10px!important;font-size:12.5px!important}
+ #liveBtn{padding:5px 11px!important;font-size:12.5px!important}
+ #myName{max-width:120px;font-size:12.5px}
+ #myAvatar{width:30px!important;height:30px!important}
+ #chatWrap>#users{flex:0 0 clamp(200px,var(--dUsersW,232px),268px)!important;max-width:min(268px,36vw)!important}
+ #chatBox>#composer>.mTool{flex:0 0 32px!important;width:32px!important;height:32px!important}
+ #chatBox>#composer>.mSend{padding:0 15px!important}
+}
 </style></head>
 <body><script>if(location.pathname==='/admin')document.documentElement.style.visibility='hidden';setInterval(()=>{if(location.pathname==='/admin'&&me)document.documentElement.style.visibility='visible'},200)</script>
 <header>
@@ -2591,6 +2667,82 @@ setInterval(applyMode,700);
  #chatWrap>#users{flex:0 0 clamp(218px,var(--dUsersW,252px),290px)!important;max-width:min(290px,38vw)!important}
  #chatBox>#composer>.mTool{flex:0 0 36px!important;width:36px!important;height:36px!important}
  #chatBox>#composer>.mSend{padding:0 18px!important}
+}
+
+/* desktop compact MORE 2026-12-28: user asked shrink further at 100%; still readable/clickable (>=28px targets, >=11px text) */
+@media(min-width:761px){
+ /* header ~42px */
+ header{padding:4px 12px!important;gap:7px!important}
+ header>div:first-child{gap:7px!important}
+ #mLogo{width:30px;height:30px;font-size:16px}
+ header h1,#siteName{font-size:18px!important}
+ header .addr{font-size:10.5px!important}
+ #logoutBtn,#usersArrow{padding:5px 13px!important;font-size:13px!important}
+ #usersArrow svg{width:15px;height:15px}
+ #usersArrow .mCount{font-size:11.5px;padding:0 6px}
+ #liveBtn{padding:6px 15px!important;font-size:13.5px!important}
+ #radioBar{gap:6px}
+ #mRadioPill{padding:2px 3px 2px 9px}
+ #mRadioPill>span{font-size:12.5px}
+ #radioStation{max-width:92px!important;font-size:11.5px!important;padding:2px 6px!important}
+ #radioBtn{width:25px!important;height:25px!important}
+ #radioBtn svg{width:12px;height:12px}
+ #micBtn{width:30px;height:30px}
+ #myCard{gap:7px!important}
+ #myAvatar{width:32px!important;height:32px!important}
+ #myName{font-size:13px;max-width:170px}
+ #myCard>div>div{font-size:11.5px;padding:1px 8px;margin-top:1px}
+ #announce{margin:4px 10px 0!important;padding:5px 10px!important;font-size:13px}
+ /* layout + room card slimmer */
+ #chatWrap{padding:6px 8px!important;gap:8px!important}
+ #roomHead{padding:5px 10px!important;gap:7px!important;border-radius:15px!important}
+ #mTent{width:30px;height:30px;border-radius:9px;font-size:16px}
+ #roomTitle{font-size:15.5px!important}
+ #mRoomOnline{font-size:11.5px}
+ #roomHead>button[onclick="leaveRoom()"],#mGift,#mStats,#mDots,#hiddenBtn{width:30px;height:30px;font-size:15px}
+ #liveBar{margin-top:5px!important;border-radius:12px!important}
+ #msgs{padding:8px 5px!important}
+ /* composer one slim row, labels kept */
+ #chatBox>#composer{gap:6px!important;padding:5px 3px 14px!important}
+ #chatBox>#composer>#msgInput{height:38px!important;font-size:14.5px!important;padding:0 15px!important}
+ #chatBox>#composer>.mTool{flex:0 0 34px!important;width:34px!important;height:34px!important;font-size:16px!important}
+ #chatBox>#composer>.mTool svg{width:17px;height:17px}
+ #chatBox>#composer>.mTool::after{top:calc(100% + 1px);font-size:9.5px}
+ #chatBox>#composer>.mSend{height:38px!important;padding:0 20px!important;font-size:14.5px!important}
+ #emojiBar{padding:6px 10px!important;margin-top:4px}
+ /* bottom nav slimmer */
+ #bottomNav{padding:4px 8px!important;gap:7px!important;margin-top:5px;border-radius:15px!important}
+ #bottomNav button{flex:0 1 150px;padding:5px 12px!important;font-size:13px!important;gap:5px}
+ #bottomNav button svg{width:16px;height:16px}
+ #bottomNav button small{font-size:13px}
+ /* users panel narrower + cards slimmer */
+ #chatWrap>#users{flex:0 0 clamp(214px,var(--dUsersW,258px),300px)!important;max-width:min(300px,36vw)!important;padding:9px 8px!important;border-radius:17px!important}
+ #users h3{font-size:15.5px!important}
+ #onlineCount{font-size:11.5px;padding:0 2px 5px!important}
+ #panelTabs{gap:6px;margin:0 0 6px}
+ #panelTabs button{padding:6px!important;font-size:12.5px!important}
+ #userSearch{height:34px;font-size:13px!important;padding:0 13px!important;margin-bottom:6px}
+ .user{gap:8px!important;border-radius:14px!important;margin:0 0 5px!important;padding:5px 8px!important}
+ .user .av{width:32px!important;height:32px!important}
+ .user .av img{width:32px!important;height:32px!important}
+ .user .av::after{width:9px;height:9px;border-width:2px}
+ #userList .user b{font-size:14px!important;line-height:1.2}
+ #userList .user small{font-size:11px!important;line-height:1.2}
+ .mUserActs{gap:5px}
+ .mUserActs button{width:28px!important;height:28px!important;font-size:13px!important}
+ #panelRooms>div{border-radius:14px!important;padding:8px 10px!important;margin-bottom:5px;font-size:13.5px}
+}
+@media(min-width:761px) and (max-width:1150px){
+ header{padding:4px 9px!important;gap:5px!important}
+ #mLogo{width:28px;height:28px;font-size:15px}
+ header h1,#siteName{font-size:16.5px!important}
+ #logoutBtn,#usersArrow{padding:5px 10px!important;font-size:12.5px!important}
+ #liveBtn{padding:5px 11px!important;font-size:12.5px!important}
+ #myName{max-width:120px;font-size:12.5px}
+ #myAvatar{width:30px!important;height:30px!important}
+ #chatWrap>#users{flex:0 0 clamp(200px,var(--dUsersW,232px),268px)!important;max-width:min(268px,36vw)!important}
+ #chatBox>#composer>.mTool{flex:0 0 32px!important;width:32px!important;height:32px!important}
+ #chatBox>#composer>.mSend{padding:0 15px!important}
 }
 </style><script id="desktopNavyJs">/* keep users-panel drag-resize working with the navy width var */
 (function(){var u=document.getElementById('users');if(!u)return;
