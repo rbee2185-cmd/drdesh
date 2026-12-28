@@ -1728,5 +1728,68 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lvSoft)!importan
  body.classicInRoom header{padding-right:60px!important}
 }
 </style>
+<style id="classicAvatarPmFrontCss">
+/* صورة المستخدم بالعام جنب الاسم والرسالة */
+#msgs .msg{position:relative!important;padding-left:48px!important;box-sizing:border-box!important}
+#msgs .msg .msgAv{position:absolute!important;left:0!important;top:0!important;width:38px!important;height:38px!important;min-width:38px!important;border-radius:50%!important;object-fit:cover!important;display:block!important;visibility:visible!important;opacity:1!important;border:2px solid #e6defc!important;background:#ede9fe!important;cursor:pointer!important;flex:none!important}
+#msgs .msg>span:not(.tm) img{width:auto!important;height:auto!important;max-width:260px!important;max-height:260px!important;border-radius:16px!important}
+/* مربع الخاص قدام قائمة المستخدمين وكل شي، كمبيوتر وجوال */
+#pmModal{z-index:100000!important}
+</style>
+<script id="classicAvatarPmFrontJs">
+(function(){
+ /* صورة مرسل كل رسالة عام من قائمة المستخدمين، والافتراضية إذا ما عنده صورة */
+ function avatarOf(id){
+  try{
+   if(typeof me!=='undefined'&&me&&id===me.id&&me.avatar)return me.avatar;
+   if(typeof users!=='undefined'&&Array.isArray(users)){var u=users.find(function(x){return x.id===id});if(u&&u.avatar)return u.avatar}
+  }catch(e){}
+  return (typeof DEFAULT_AVATAR!=='undefined')?DEFAULT_AVATAR:'';
+ }
+ var origAdd=window.addMsg;
+ if(typeof origAdd==='function'&&!origAdd._classicAv){
+  var wrapped=function(m){
+   var r=origAdd.apply(this,arguments);
+   try{
+    var msgs=document.getElementById('msgs');
+    var d=msgs&&msgs.lastElementChild;
+    if(d&&d.classList.contains('msg')&&m&&m.fromId&&!d.querySelector('.msgAv')){
+     var img=document.createElement('img');
+     img.className='msgAv';img.alt='';img.src=avatarOf(m.fromId);
+     img.title=m.from||'';
+     img.onclick=function(ev){if(typeof userMenu==='function')userMenu(m.fromId,ev)};
+     d.insertBefore(img,d.firstChild);
+    }
+   }catch(e){}
+   return r;
+  };
+  wrapped._classicAv=true;
+  window.addMsg=wrapped;
+ }
+ /* تحديث صور الرسائل إذا المستخدم غيّر صورته */
+ setInterval(function(){
+  try{
+   document.querySelectorAll('#msgs .msg .msgAv').forEach(function(img){
+    var d=img.parentElement;if(!d||!d.dataset.from)return;
+    var src=avatarOf(d.dataset.from);
+    if(src&&img.getAttribute('src')!==src)img.src=src;
+   });
+  }catch(e){}
+ },2500);
+ /* الخاص يظهر قدام مباشرة: نسكر قائمة المستخدمين الجانبية على الجوال ونافذة خيارات المستخدم */
+ var origPm=window.openPm;
+ if(typeof origPm==='function'&&!origPm._classicFront){
+  var wrappedPm=function(u){
+   try{
+    if(window.innerWidth<=760){var us=document.getElementById('users');if(us){us.classList.remove('open');us.style.display='none'}}
+    var um=document.getElementById('userModal');if(um)um.style.display='none';
+   }catch(e){}
+   return origPm.apply(this,arguments);
+  };
+  wrappedPm._classicFront=true;
+  window.openPm=wrappedPm;
+ }
+})();
+</script>
 </body>
 </html>
