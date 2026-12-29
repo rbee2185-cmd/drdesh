@@ -3347,5 +3347,20 @@ body.adminPage #adminModal .box{width:100%!important;max-width:1100px!important;
 /* رسائل التاريخ قد تصل قبل قائمة المستخدمين: إعادة تلوين اسم وردة القعدة عند توفرها */
 setInterval(function(){try{document.querySelectorAll('#msgs .msg').forEach(function(d){var u=(users||[]).find(function(x){return x.id===d.dataset.from});var b=d.querySelector('b');if(b&&u)b.classList.toggle('name-pink',u.color==='pink'||(u.status||'').includes('وردة القعدة'));});}catch(e){}},600);
 </script>
+<style id="rankColorsFix">
+/* ألوان الرتب والترقيات — آخر طبقة: مدير ذهبي/أسود، أدمن أحمر، مشرف زمردي، وردي فوشيا، أخضر، أزرق، عضو، زائر */
+#msgs .msg b.role-guest,#msgs .msg .mBubble b.role-guest,#userList .user b.role-guest,#users .user b.role-guest,b.role-guest{color:#a8a3c7!important;background:transparent!important}
+#msgs .msg b.role-member,#msgs .msg .mBubble b.role-member,#userList .user b.role-member,#users .user b.role-member,b.role-member{color:#ffffff!important;background:transparent!important}
+#msgs .msg b.name-vip,#msgs .msg .mBubble b.name-vip,#userList .user b.name-vip,#users .user b.name-vip,b.name-vip{color:#38bdf8!important;background:transparent!important}
+#msgs .msg b.name-green,#msgs .msg .mBubble b.name-green,#userList .user b.name-green,#users .user b.name-green,b.name-green{color:#4ade80!important;background:transparent!important}
+#msgs .msg b.name-pink,#msgs .msg .mBubble b.name-pink,#userList .user b.name-pink,#users .user b.name-pink,b.name-pink{color:#e879f9!important;background:transparent!important;border:none!important;box-shadow:none!important}
+#msgs .msg b.role-moderator,#msgs .msg .mBubble b.role-moderator,#userList .user b.role-moderator,#users .user b.role-moderator,b.role-moderator{color:#10b981!important;background:transparent!important}
+#msgs .msg b.role-admin,#msgs .msg .mBubble b.role-admin,#userList .user b.role-admin,#users .user b.role-admin,b.role-admin{color:#ff5252!important;background:transparent!important}
+#msgs .msg b.role-manager,#msgs .msg .mBubble b.role-manager,#userList .user b.role-manager,#users .user b.role-manager,b.role-manager{color:#000!important;background:linear-gradient(180deg,#ffe98a,#ffd83d)!important;border-radius:999px!important;padding:1px 10px!important;box-shadow:0 2px 8px #0003!important}
+</style>
+<script>
+/* تلوين اسم المرسل بالعام حسب رتبته وترقيته من قائمة المستخدمين */
+setInterval(function(){try{document.querySelectorAll('#msgs .msg').forEach(function(d){var u=(users||[]).find(function(x){return x.id===d.dataset.from});var b=d.querySelector('b');if(!b||!u)return;['manager','admin','moderator','member','guest'].forEach(function(r){b.classList.toggle('role-'+r,u.role===r)});b.classList.toggle('name-vip',u.color==='vip');b.classList.toggle('name-green',u.color==='green');b.classList.toggle('name-pink',u.color==='pink'||(u.status||'').includes('وردة القعدة'));});}catch(e){}},600);
+</script>
 </body>
 </html>
