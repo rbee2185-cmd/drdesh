@@ -1607,7 +1607,7 @@ const badge=r=>r==='manager'?' <svg width="26" height="22" viewBox="0 0 24 24" f
 function renderUsers(){const oc=document.getElementById('onlineCount');if(oc)oc.textContent='متصل الان '+(users.length+(window._fake||0));const q=($('userSearch')?.value||'').trim();
   $('userList').innerHTML=users.filter(u=>!q||u.name.includes(q)).map(u=>
   `<div class="user" onclick="${u.id===me.id?'openProfile()':`userMenu('${u.id}',event)`}"><span class="gender" style="font-size:12px">${u.gender==='ذكر'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>':u.gender==='أنثى'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M12 12v9M8 21h8M9 16h6"/></svg>':''}</span><div class="av">${`<img src="${u.avatar||DEFAULT_AVATAR}">`}</div>
-   <div><b class="role-${u.role} ${u.role==='member'&&u.color?'name-'+u.color:''}" >${esc(u.name)}${badge(u.role)}${u.muted?'<span title="مكتوم"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></span>':''}</b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
+   <div><b class="role-${u.role} ${u.color?'name-'+u.color:''}" >${esc(u.name)}${badge(u.role)}${u.muted?'<span title="مكتوم"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="9"/><path d="m5.5 5.5 13 13"/></svg></span>':''}</b><br><small style="color:var(--muted)">${u.gender?u.gender+' · ':''}${u.roleAr}${u.muted?' · مكتوم':''}${u.status?' · '+esc(u.status):''}</small></div></div>`).join('')}
 let menuUser=null;
 document.addEventListener('click',e=>{const m=$('userModal');if(m.style.display!=='none'&&!e.target.closest('#userModal .box')&&!e.target.closest('.user')&&!e.target.closest('.msg b'))closeModal('userModal')});
 function userMenu(id,ev){const u=users.find(x=>x.id===id);if(!u||u.id===me.id)return;
@@ -1629,7 +1629,7 @@ function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emi
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
 function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
-  d.innerHTML=`<b class="role-${m.role}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px;${m.bold?'font-weight:900;':''}${m.italic?'font-style:italic;':''}">${m.voice?'<br><audio controls src="'+m.voice+'" style="max-width:260px"></audio>':m.image?'<br><a class="pubImgWrap" onclick="revealPubImg(this,event)" title="انقر للفتح"><img class="pubImgBlur" src="'+m.image+'" alt="صورة"><i class="pubImgCover"><b>🖼️</b>انقر للفتح</i></a>':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
+  d.innerHTML=`<b class="role-${m.role} ${((users||[]).find(x=>x.id===m.fromId)||{}).color==='pink'?'name-pink':''}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px;${m.bold?'font-weight:900;':''}${m.italic?'font-style:italic;':''}">${m.voice?'<br><audio controls src="'+m.voice+'" style="max-width:260px"></audio>':m.image?'<br><a class="pubImgWrap" onclick="revealPubImg(this,event)" title="انقر للفتح"><img class="pubImgBlur" src="'+m.image+'" alt="صورة"><i class="pubImgCover"><b>🖼️</b>انقر للفتح</i></a>':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
 socket.on('admin-notice',t=>{const d=document.createElement('div');d.className='msg';d.style.cssText='background:#fde8e8;color:#b00020;font-weight:800;text-align:center;border:1px solid #f3b3b3';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
@@ -3338,5 +3338,14 @@ body.adminPage #adminModal .box{width:100%!important;max-width:1100px!important;
 #msgs .msg b.role-moderator .rank-mod,#userList .user b.role-moderator .rank-mod,#users .user b.role-moderator .rank-mod{color:#10b981!important;border-color:#10b981!important;background:transparent!important}
 #msgs .msg b.role-moderator svg,#userList .user b.role-moderator svg,#users .user b.role-moderator svg{stroke:#10b981!important}
 </style>
+
+<style id="pinkRoseFix">
+/* 🌸 وردة القعدة: زهري بالعام وقائمة المستخدمين — آخر طبقة وتغلب الأبيض/البنفسجي/الزمردي */
+#msgs .msg b.name-pink,#msgs .msg .mBubble b.name-pink,#msgs .msg[data-role="member"] .mBubble b.name-pink,#userList .user b.name-pink,#users .user b.name-pink,#msgs .msg b.role-pink,#userList .user b.role-pink,#users .user b.role-pink,.name-pink,.role-pink{color:#f472b6!important;background:transparent!important;border:none!important;box-shadow:none!important;text-shadow:none!important}
+</style>
+<script>
+/* رسائل التاريخ قد تصل قبل قائمة المستخدمين: إعادة تلوين اسم وردة القعدة عند توفرها */
+setInterval(function(){try{document.querySelectorAll('#msgs .msg').forEach(function(d){var u=(users||[]).find(function(x){return x.id===d.dataset.from});var b=d.querySelector('b');if(b&&u)b.classList.toggle('name-pink',u.color==='pink'||(u.status||'').includes('وردة القعدة'));});}catch(e){}},600);
+</script>
 </body>
 </html>
