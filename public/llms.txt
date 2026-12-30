@@ -3,3 +3,23 @@
 شات قعدتنا موقع دردشة عربي مجاني يعمل من الجوال والكمبيوتر دون تحميل، فيه غرف دردشة حسب الدول العربية ومحادثات خاصة ورسائل صوتية ومكالمات وهدايا وراديو وبث مباشر.
 
 - [شات قعدتنا](https://qaadtna.dpdns.org/): الصفحة الرئيسية للدخول إلى غرف الدردشة العربية.
+
+## غرف الدول العربية
+
+- [شات فلسطين](https://qaadtna.dpdns.org/chat/palestine.html): غرفة دردشة فلسطين في شات قعدتنا.
+- [شات الأردن](https://qaadtna.dpdns.org/chat/jordan.html): غرفة دردشة الأردن في شات قعدتنا.
+- [شات السعودية](https://qaadtna.dpdns.org/chat/saudi.html): غرفة دردشة السعودية في شات قعدتنا.
+- [شات مصر](https://qaadtna.dpdns.org/chat/egypt.html): غرفة دردشة مصر في شات قعدتنا.
+- [شات العراق](https://qaadtna.dpdns.org/chat/iraq.html): غرفة دردشة العراق في شات قعدتنا.
+- [شات سوريا](https://qaadtna.dpdns.org/chat/syria.html): غرفة دردشة سوريا في شات قعدتنا.
+- [شات لبنان](https://qaadtna.dpdns.org/chat/lebanon.html): غرفة دردشة لبنان في شات قعدتنا.
+- [شات المغرب](https://qaadtna.dpdns.org/chat/morocco.html): غرفة دردشة المغرب في شات قعدتنا.
+- [شات الجزائر](https://qaadtna.dpdns.org/chat/algeria.html): غرفة دردشة الجزائر في شات قعدتنا.
+- [شات اليمن](https://qaadtna.dpdns.org/chat/yemen.html): غرفة دردشة اليمن في شات قعدتنا.
+- [شات ليبيا](https://qaadtna.dpdns.org/chat/libya.html): غرفة دردشة ليبيا في شات قعدتنا.
+- [شات تونس](https://qaadtna.dpdns.org/chat/tunisia.html): غرفة دردشة تونس في شات قعدتنا.
+- [شات قطر](https://qaadtna.dpdns.org/chat/qatar.html): غرفة دردشة قطر في شات قعدتنا.
+- [شات الكويت](https://qaadtna.dpdns.org/chat/kuwait.html): غرفة دردشة الكويت في شات قعدتنا.
+- [شات الإمارات](https://qaadtna.dpdns.org/chat/uae.html): غرفة دردشة الإمارات في شات قعدتنا.
+- [شات عمان](https://qaadtna.dpdns.org/chat/oman.html): غرفة دردشة عمان في شات قعدتنا.
+- [شات البحرين](https://qaadtna.dpdns.org/chat/bahrain.html): غرفة دردشة البحرين في شات قعدتنا.

@@ -14,6 +14,15 @@ const io = new Server(server, { maxHttpBufferSize: 8 * 1024 * 1024, pingInterval
 app.disable('x-powered-by');
 app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(self), microphone=(self)','Strict-Transport-Security':'max-age=31536000; includeSubDomains'});next()});
 app.use(express.json({ limit: '8mb' }));
+// توحيد العنوان: تحويل عنوان Render القديم نهائيًا إلى الدومين الرسمي (301) حتى تتجمع قوة الموقع عند محركات البحث في عنوان واحد.
+// /health مستثنى حتى يضل فحص صحة Render شغال؛ UptimeRobot يراقب qaadtna.dpdns.org أصلًا فما بيتأثر.
+app.use((req,res,next)=>{
+  const host=(req.headers.host||'').split(':')[0].toLowerCase();
+  if(host==='drdesh.onrender.com' && req.path!=='/health'){
+    return res.redirect(301,'https://qaadtna.dpdns.org'+req.originalUrl);
+  }
+  next();
+});
 // إعدادات WebRTC ICE: بيانات TURN الخاصة بالموقع تأتي من متغيرات البيئة فقط
 // (TURN_USERNAME / TURN_CREDENTIAL / TURN_URLS اختيارية) ولا تُكتب في الكود أبدًا.
 // بدونها نرجع لبديل Open Relay العام (staticauth) بسرّه المشترك الموثّق رسميًا.
