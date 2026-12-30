@@ -12,7 +12,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 8 * 1024 * 1024, pingInterval: 25000, pingTimeout: 60000 });
 app.disable('x-powered-by');
-app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(self), microphone=(self)','Strict-Transport-Security':'max-age=31536000; includeSubDomains'});next()});
+app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(self), microphone=(self)','Strict-Transport-Security':'max-age=31536000; includeSubDomains','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' ws: wss: https:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"});next()});
 app.use(express.json({ limit: '8mb' }));
 // توحيد العنوان: تحويل عنوان Render القديم نهائيًا إلى الدومين الرسمي (301) حتى تتجمع قوة الموقع عند محركات البحث في عنوان واحد.
 // /health مستثنى حتى يضل فحص صحة Render شغال؛ UptimeRobot يراقب qaadtna.dpdns.org أصلًا فما بيتأثر.
@@ -182,7 +182,7 @@ io.on('connection', (socket) => {
 
   socket.on('register', ({ name, password, gender }) => { if(db.site_settings[0].lockRegister) return fail('التسجيل مقفل مؤقتًا'); if(db.site_settings[0].entryMode==='guests') return fail('الدخول للزوار فقط حاليًا'); if (!rateOk('reg:'+ip, 5, 10*60*1000)) return fail('محاولات كثيرة، استنى شوي');
     name = cleanName(name);
-    if (!name || !password || password.length < 6) return fail('الاسم وكلمة سر من 6 أحرف على الأقل');
+    if (!name || !password || String(password).length < 8) return fail('الاسم وكلمة سر من 8 أحرف على الأقل');
     if (db.members.some(m => m.name === name)) return fail('الاسم مسجل مسبقًا، سجّل دخولك');
     if (isBanned(name, ip)) return fail('محظور من الإدارة');
     const salt = crypto.randomBytes(16).toString('hex');
@@ -417,7 +417,7 @@ io.on('connection', (socket) => {
     if(p){p.points=(p.points||0)+a; io.to(p.socketId).emit('points',p.points); io.to(p.socketId).emit('notify',`عملاتك تغيرت ${a>0?'+':''}${a}`)}
     if(m){m.points=(m.points||0)+a; save('members',m)} logAdmin(me,'تعديل عملات '+a,name); socket.emit('admin-refresh'); });
   socket.on('admin-resetpw', ({ name, password }) => { if (!needRole('manager')) return fail('للمدير العام فقط');
-    const m=db.members.find(x=>x.name===name); if(!m||!password||String(password).length<4) return fail('عضو أو كلمة سر غير صالحة');
+    const m=db.members.find(x=>x.name===name); if(!m) return fail('عضو غير موجود'); if(!password||String(password).length<8) return fail('كلمة السر لازم تكون 8 أحرف على الأقل');
     m.salt=crypto.randomBytes(16).toString('hex'); m.passHash=hash(String(password),m.salt); save('members',m); logAdmin(me,'إعادة تعيين كلمة سر',name); socket.emit('notify','تم تغيير كلمة سر '+name); });
 
   socket.on('admin-move', ({ name, roomId }) => { if (!needRole('admin')) return fail('صلاحية إداري فأعلى');
@@ -428,13 +428,14 @@ io.on('connection', (socket) => {
     io.to(p.socketId).emit('notify','تم نقلك إلى غرفة '+room.name); broadcastUsers(roomId); logAdmin(me,'نقل مستخدم',name+' → '+room.name); socket.emit('admin-refresh'); });
   socket.on('admin-data', () => {
     if (!needRole('moderator')) return fail('ليس لديك صلاحية إدارة');
+    const full = needRole('admin'); // المشرف: بيانات محدودة بس (متواجدون وغرف وعدد بلاغات)، بدون قائمة أعضاء/بلاغات/حظر/سجل
     socket.emit('admin-data', {
-      stats: { online: participants().length, members: db.members.length, messages: db.messages.length, reports: db.reports.filter(r => r.status === 'open').length },
+      stats: { online: participants().length, members: full ? db.members.length : 0, messages: full ? db.messages.length : 0, reports: db.reports.filter(r => r.status === 'open').length },
       rooms: roomsPayload(),
       online: participants().map(p => ({ ...publicUser(p), ip: me.role === 'manager' ? (p.ip || '') : '' })),
-      members: db.members.map(m => ({ id: m.id, name: m.name, role: m.role, points: m.points, color: m.color || '' })),
-      reports: db.reports.slice(-50).reverse(),
-      bans: db.bans, log: db.admin_log.slice(-50).reverse(), settings: db.site_settings[0]
+      members: full ? db.members.map(m => ({ id: m.id, name: m.name, role: m.role, points: m.points, color: m.color || '' })) : [],
+      reports: full ? db.reports.slice(-50).reverse() : [],
+      bans: full ? db.bans : [], log: full ? db.admin_log.slice(-50).reverse() : [], settings: db.site_settings[0]
     });
   });
   socket.on('admin-room', ({ action, room }) => {
@@ -452,6 +453,7 @@ io.on('connection', (socket) => {
     const member = db.members.find(m => m.id === targetId);
     const targetName = to?.name || member?.name || '';
     if (to && ROLES[to.role] >= ROLES[me.role] && me.role !== 'manager') return fail('لا يمكنك إجراء ذلك على من هو بصلاحيتك أو أعلى');
+    if (member && ROLES[member.role] >= ROLES[me.role] && me.role !== 'manager' && action !== 'unban') return fail('لا يمكنك إجراء ذلك على من هو بصلاحيتك أو أعلى');
     if (action === 'mute' && to) { const mins=Math.max(0,Math.min(10080,parseInt(minutes)||0)); to.muted=true; to.mutedUntil=mins?Date.now()+mins*60000:0; io.to(to.socketId).emit('notify', mins?`تم كتمك من الإدارة لمدة ${mins} دقيقة`:'تم كتمك من الإدارة'); logAdmin(me,'كتم'+(mins?` ${mins} دقيقة`:''),targetName); if(to.roomId){broadcastUsers(to.roomId);io.to(to.roomId).emit('admin-notice',`🔇 تم كتم ${targetName} من الإدارة${mins?` لمدة ${mins} دقيقة`:''}`)} }
     if (action === 'unmute' && to) { to.muted=false; to.mutedUntil=0; io.to(to.socketId).emit('notify','تم فك الكتم عنك'); logAdmin(me,'فك كتم',targetName); if(to.roomId){broadcastUsers(to.roomId);io.to(to.roomId).emit('admin-notice',`🔊 تم فك الكتم عن ${targetName}`)} }
     if (action === 'kick' && to) { if(to.roomId) io.to(to.roomId).emit('admin-notice',`🚪 تم طرد ${targetName} من الغرفة من الإدارة`); io.to(to.socketId).emit('kicked', `تم طردك من شات قعدتنا بواسطة ${me.name}`); const s = io.sockets.sockets.get(to.socketId); if (to.roomId) { s?.leave(to.roomId); const old = to.roomId; to.roomId = null; broadcastUsers(old); } logAdmin(me, 'طرد', targetName); }
@@ -459,7 +461,8 @@ io.on('connection', (socket) => {
     if (action === 'unban') { if (!needRole('admin')) return fail('صلاحية إداري فأعلى'); remove('bans', targetId); logAdmin(me, 'فك حظر', targetName); }
     if (action === 'role') {
       if (!needRole('admin') || !member || !['member','moderator','admin','manager'].includes(role)) return fail('غير مسموح');
-      if (role === 'manager' && me.role !== 'manager') return fail('ترقية مدير عام للمدير العام فقط');
+      // بس المدير العام يقدر يغيّر رتبة مدير عام (ترقية أو تنزيل)، حتى لو المدير غير متصل
+      if ((member.role === 'manager' || role === 'manager') && me.role !== 'manager') return fail('تغيير رتبة المدير العام للمدير العام فقط');
       member.role = role; save('members', member);
       if (to) { to.role = role; io.to(to.socketId).emit('notify', `صارت صلاحيتك: ${ROLE_AR[role]}`); if (to.roomId) broadcastUsers(to.roomId); }
       logAdmin(me, 'تغيير صلاحية إلى ' + ROLE_AR[role], targetName);
@@ -472,11 +475,11 @@ io.on('connection', (socket) => {
       const old = member.name; member.name = newName; save('members', member);
       const on = participants().find(x => x.id === targetId);
       if (on) { on.name = newName; io.to(on.socketId).emit('notify', 'غيّرت الإدارة اسمك إلى ' + newName); if (on.roomId) broadcastUsers(on.roomId); }
-      logAdmin(me, 'تغيير اسم', old + ' -> ' + newName); refreshAdmin(); return; }
-    if (action === 'color') { const member = db.members.find(x => x.id === targetId); if (!member) return fail('عضو غير موجود');
+      logAdmin(me, 'تغيير اسم', old + ' -> ' + newName); socket.emit('admin-refresh'); return; }
+    if (action === 'color') { if (!needRole('admin')) return fail('تلوين أسماء الأعضاء لصلاحية إداري فأعلى'); const member = db.members.find(x => x.id === targetId); if (!member) return fail('عضو غير موجود');
       member.color = ['green','vip','pink',''].includes(role) ? role : ''; save('members', member);
       const on = participants().find(x => x.id === targetId); if (on) { on.color = member.color; if (on.roomId) broadcastUsers(on.roomId); }
-      logAdmin(me, 'تلوين اسم', member.name); refreshAdmin(); return; }
+      logAdmin(me, 'تلوين اسم', member.name); socket.emit('admin-refresh'); return; }
     if (action === 'coins') {
       if (!needRole('admin') || !member) return fail('شحن العملات لصلاحية إداري فأعلى وللأعضاء المسجلين');
       const amt = Math.max(-100000, Math.min(100000, parseInt(amount) || 0));
@@ -489,7 +492,7 @@ io.on('connection', (socket) => {
     broadcastRooms(); socket.emit('admin-refresh');
   });
   socket.on('admin-create-account',({name,password,role})=>{if(!me||me.role!=='manager')return fail('إنشاء حسابات الإدارة للمدير العام فقط');
-const n=String(name||'').trim().slice(0,24);if(!n||!password||password.length<4)return fail('اكتب الاسم وكلمة سر 4 أحرف على الأقل');
+const n=String(name||'').trim().slice(0,24);if(!n||!password||String(password).length<8)return fail('اكتب الاسم وكلمة سر 8 أحرف على الأقل');
 if(db.members.some(m=>m.name===n))return fail('الاسم مستخدم');
 const pink=role==='pink';const r=pink?'member':(['manager','admin','moderator'].includes(role)?role:'moderator');const salt=uid();
 add('members',{id:uid(),name:n,gender:'',role:r,points:1000,salt,passHash:hash(password,salt),status:pink?'🌸 وردة القعدة':ROLE_AR[r],color:pink?'pink':'',avatar:'',createdAt:now()});
