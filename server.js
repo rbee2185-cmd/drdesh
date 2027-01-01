@@ -118,6 +118,8 @@ function remove(table, id) { db[table] = db[table].filter(r => r.id !== id); unp
 // ---------- الحضور ----------
 const online = new Map(); // socketId -> participant
 const sessions = new Map(); // token -> participant snapshot
+const adminSockets = new Map(); // socketId -> memberId (لوحة الإدارة فقط، ليست حضورًا بالغرف)
+const replacedSockets = new Set(); // مقابس أُخرجت لأن الحساب فُتح من مكان آخر
 const BOT_NAMES = ['أبو فهد','سارة','محمد','نور الهدى','خالد','ريم','عمر','ليلى','يوسف','هبة','سامر','دانا','كريم','منى','طارق','رنا','حسن','آية','بلال','سلمى','أبو سامر','نادية','فارس','جنى','زياد','رشا','عماد','هيا','باسل','لمى','رامي','شهد','وسام','تالا','نبيل','فرح','مازن','ديما','جاد','رولا'];
 const BOT_MSGS = ['هلا بالجميع 👋','مساء الخير 🌙','كيفكم اليوم؟','منورين الغرفة ✨','هلا والله','شو الأخبار؟','أهلًا وسهلًا بالجميع','يسعد مساكم 🌹'];
 let botsOn = true;
@@ -172,17 +174,39 @@ io.on('connection', (socket) => {
   const fail = (msg) => socket.emit('error-msg', msg);
   const needRole = (min) => me && ROLES[me.role] >= ROLES[min];
 
+  // جلسة واحدة للحساب المسجل (عضو/مشرف/أدمن/مدير عام): أي دخول جديد أو تبويب
+  // ثانٍ يُخرج الجلسة القديمة تلقائيًا ويلغي توكنها. الزوار غير مشمولين.
+  function kickSocket(sid) {
+    replacedSockets.add(sid); online.delete(sid); adminSockets.delete(sid);
+    const s = io.sockets.sockets.get(sid);
+    if (s) { s.emit('force-logout', 'تم تسجيل خروجك لأن حسابك فُتح من متصفح أو تبويب آخر'); setTimeout(() => s.disconnect(true), 300); }
+  }
   function enter(participant) {
+    const others = participant.memberId
+      ? [...online.entries()].filter(([sid, p]) => sid !== socket.id && p.memberId === participant.memberId)
+      : [];
+    const otherAdmins = participant.memberId
+      ? [...adminSockets.entries()].filter(([sid, mid]) => sid !== socket.id && mid === participant.memberId).map(([sid]) => sid)
+      : [];
     me = participant; me.socketId = socket.id; me.ip = ip;
     if (!me.token) me.token = crypto.randomBytes(24).toString('hex');
     sessions.set(me.token, me);
     online.set(socket.id, me);
     socket.emit('entered', { me: publicUser(me), token: me.token, rooms: roomsPayload(), settings: db.site_settings[0], managerExists: db.members.some(m => m.role === 'manager') });
+    for (const [sid, p] of others) {
+      if (p !== participant && p.token) sessions.delete(p.token);
+      kickSocket(sid);
+      if (p !== participant && p.roomId) broadcastUsers(p.roomId);
+    }
+    for (const sid of otherAdmins) kickSocket(sid);
     broadcastRooms(); logAdmin(participant,'دخول الموقع',participant.role);
   }
   socket.on('resume', (token) => { const adminOnly=String(token||'').endsWith('|admin'); const saved = sessions.get(String(token || '').replace('|admin',''));
     if (!saved) return socket.emit('resume-failed');
-    if (adminOnly) { me={...saved,socketId:socket.id,roomId:null}; socket.emit('entered',{me:publicUser(me),rooms:roomsPayload(),settings:db.site_settings[0]}); return; }
+    if (adminOnly) { // لوحة الإدارة لا تُخرج تبويب الشات، لكن لوحة قديمة لنفس الحساب تُغلق
+      if (saved.memberId) for (const [sid, mid] of [...adminSockets.entries()]) if (sid !== socket.id && mid === saved.memberId) kickSocket(sid);
+      me={...saved,socketId:socket.id,roomId:null}; if (saved.memberId) adminSockets.set(socket.id, saved.memberId);
+      socket.emit('entered',{me:publicUser(me),rooms:roomsPayload(),settings:db.site_settings[0]}); return; }
     const roomId = saved.roomId; enter(saved);
     if (roomId) { const room = db.rooms.find(r => r.id === roomId); if (room) { socket.join(roomId); me.roomId = roomId;
       socket.emit('room-joined', { room: { id: room.id, name: room.name, voice: !!room.voice }, messages: db.messages.filter(m => m.roomId === roomId).slice(-100), live: liveInRoom(roomId) });
@@ -257,7 +281,7 @@ io.on('connection', (socket) => {
     me.points -= prices[c]; me.color = c === 'none' ? '' : c;
     const m = db.members.find(x => x.id === me.memberId); if (m) { m.points = me.points; m.color = me.color; m.colorUntil = me.color ? Date.now() + 30*24*60*60*1000 : 0; save('members', m); }
     socket.emit('points', me.points); socket.emit('notify', me.color ? 'تمت ترقيتك لمدة شهر ✅' : 'تم إلغاء الترقية'); if (me.roomId) broadcastUsers(me.roomId); });
-  socket.on('logout', () => { if (me) { for (const m of [...db.messages]) if (m.fromId === me.id) remove('messages', m.id);
+  socket.on('logout', () => { if (replacedSockets.has(socket.id)) return; if (me) { for (const m of [...db.messages]) if (m.fromId === me.id) remove('messages', m.id);
       for (const m of [...db.private_messages]) if (m.fromId === me.id || m.toId === me.id) remove('private_messages', m.id);
       io.emit('user-left-clean', me.id); }
     if (me?.token) sessions.delete(me.token); });
@@ -552,6 +576,9 @@ socket.on('admin-report', ({ id, status }) => {
   socket.on('live-ice', (d) => liveRelay('live-ice', d, { candidate: d.candidate }));
 
   socket.on('disconnect', () => {
+    adminSockets.delete(socket.id);
+    // جلسة أُخرجت لأن الحساب فُتح بمكان آخر: لا تمسح رسائل الجلسة الجديدة ولا تعلن خروجها
+    if (replacedSockets.delete(socket.id)) { online.delete(socket.id); broadcastRooms(); return; }
     if (me) { for (const m of [...db.messages]) if (m.fromId === me.id) remove('messages', m.id);
       for (const m of [...db.private_messages]) if (m.fromId === me.id || m.toId === me.id) remove('private_messages', m.id);
       io.emit('user-left-clean', me.id); }
