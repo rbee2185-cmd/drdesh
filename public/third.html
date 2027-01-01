@@ -5485,5 +5485,16 @@ html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!im
  setInterval(fix,300);window.addEventListener('resize',fix);
 })();
 </script>
+<style id="thirdDesktopAvatarFlush">
+@media(min-width:761px){
+ /* صورة المستخدم لاصقة بالطرف الشمال بالعام وقائمة المستخدمين، بدون فراغ */
+ html body #chatBox #msgs{padding-left:0!important}
+ html body #chatBox #msgs .msg{padding-left:0!important;margin-left:0!important}
+ html body #chatBox #msgs .msg .mAvatar{margin-left:0!important}
+ html body #userList{margin-left:-17px!important;width:calc(100% + 17px)!important}
+ html body #userList .user{padding-left:0!important}
+ html body #userList .user .av{margin-left:0!important}
+}
+</style>
 </body>
 </html>
