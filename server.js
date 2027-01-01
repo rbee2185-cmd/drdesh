@@ -215,9 +215,10 @@ io.on('connection', (socket) => {
     const room = db.rooms.find(r => r.id === roomId); if (!room) return fail('الغرفة غير موجودة');
     if (room.locked && !needRole('moderator')) return fail('هذه الغرفة مقفلة من الإدارة');
     if (room.password && !needRole('moderator') && roomPass !== room.password) return socket.emit('room-password', { roomId });
+    if (['manager','admin'].includes(me.role) && typeof payload === 'object' && payload && 'hidden' in payload) { me.hidden = !!payload.hidden; if (!me.hidden) me._announcedRoom = null; }
     if (me.roomId && !['admin','manager'].includes(me.role)) { socket.leave(me.roomId); const old = me.roomId; me.roomId = null; broadcastUsers(old); }
     me.roomId = roomId; socket.join(roomId);
-    socket.emit('room-joined', { room: roomsPayload().find(r=>r.id===roomId), messages: db.messages.filter(m => m.roomId === roomId).slice(-100), live: liveInRoom(roomId) });
+    socket.emit('room-joined', { room: roomsPayload().find(r=>r.id===roomId), messages: db.messages.filter(m => m.roomId === roomId).slice(-100), live: liveInRoom(roomId), hidden: !!me.hidden });
     if (!me.hidden && me._announcedRoom !== roomId) { io.to(roomId).emit('system', `${me.name} دخل الغرفة`); me._announcedRoom = roomId;
       if (me.role === 'manager') io.to(roomId).emit('manager-entry', { name: me.name }); }
     broadcastUsers(roomId); broadcastRooms();
@@ -261,7 +262,7 @@ io.on('connection', (socket) => {
     io.to(roomId).emit('clear-messages', { roomId, by: me.name });
     io.to(roomId).emit('admin-notice', `🧹 تم مسح العام بواسطة ${me.name}`);
     logAdmin(me, 'مسح العام', roomId + ' (' + cleared + ')'); });
-  socket.on('toggle-hidden', () => { if (!me || me.role !== 'manager') return fail('الدخول المخفي للمدير العام فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
+  socket.on('toggle-hidden', () => { if (!me || !['manager','admin'].includes(me.role)) return fail('الدخول المخفي للمدير العام والأدمن فقط'); me.hidden = !me.hidden; socket.emit('notify', me.hidden ? '🕵️ أنت الآن مخفي، ما حدا شايفك بقائمة المتواجدين' : '👁️ صرت ظاهر للجميع'); if (me.roomId) broadcastUsers(me.roomId); broadcastRooms(); });
   socket.on('leave-room', () => { if (!me?.roomId) return; const old = me.roomId; if (me.live) { me.live = false; io.to(old).emit('live-state', { fromId: me.id, from: me.name, fromSocket: socket.id, live: false }); } socket.leave(old); me.roomId = null; broadcastUsers(old); broadcastRooms(); });
 
   const BAD_WORDS = ['كس','طيز','زب','شرموط','قحبة','منيوك','خول','عرص','كلب','حمار','غبي','حقير','وسخ','قذر','لعنة','اخرس','انقلع','تفو'];
