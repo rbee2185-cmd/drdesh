@@ -5202,5 +5202,46 @@ html body #users .edSearchWrap{display:flex!important;align-items:stretch!import
 html body #msgs .msg b.name-pink,html body #msgs .msg .mBubble b.name-pink,html body #chatBox #msgs .msg .mBubble b.name-pink,html body #userList .user b.name-pink,html body #users .user b.name-pink,html body #msgs .msg b.role-pink,html body #userList .user b.role-pink,html body #users .user b.role-pink,html body b.name-pink,html body b.role-pink{color:#ff6ec7!important;font-weight:900!important;background:transparent!important;border:none!important;box-shadow:none!important;text-shadow:none!important}
 html body #msgs .msg b.role-admin,html body #msgs .msg .mBubble b.role-admin,html body #chatBox #msgs .msg .mBubble b.role-admin,html body #userList .user b.role-admin,html body #users .user b.role-admin,html body b.role-admin{color:#ff0000!important;font-weight:900!important;background:transparent!important;border:none!important;box-shadow:none!important;text-shadow:none!important}
 </style>
+<style id="thirdSystemPlainDesktopBubbles">
+/* رسالة النظام عادية بدون سماعة كبيرة — كمبيوتر وجوال */
+html body #chatBox #msgs .sys,html body #chatBox #msgs .msg.edSysMsg,html body.edInRoom #chatBox #msgs .sys,html body.edInRoom #chatBox #msgs .msg.edSysMsg{display:block!important;background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;color:#111!important;text-align:right!important;direction:rtl!important;max-width:100%!important;margin:4px 8px!important;padding:0!important;font-size:14px!important;line-height:1.5!important;font-weight:400!important;height:auto!important;max-height:none!important;overflow:visible!important;white-space:normal!important}
+html body #chatBox #msgs .edSysIco{display:none!important}
+html body #chatBox #msgs .edSysHead{display:inline!important;color:#007aff!important;font-weight:800!important;font-size:14px!important;margin:0!important}
+html body #chatBox #msgs .edSysHead span{color:#007aff!important}
+html body #chatBox #msgs .edSysHead::after{content:": "!important}
+html body #chatBox #msgs .edSysText{display:inline!important;color:#111!important;font-size:14px!important}
+@media(min-width:761px){
+ /* فقاعات العام بالكمبيوتر أصغر، مستطيلة، على قد الجملة */
+ html body #chatBox #msgs{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important;overflow-y:auto!important;padding-bottom:30px!important;scroll-padding-bottom:30px!important;box-sizing:border-box!important}
+ html body #chatBox #msgs>*:first-child{margin-top:auto!important}
+ html body #chatBox #msgs>*{flex:0 0 auto!important}
+ html body #chatBox #msgs .sys,html body #chatBox #msgs .msg.edSysMsg{box-sizing:border-box!important;padding-inline:6px!important;overflow-wrap:anywhere!important}
+ html body #chatBox #msgs .msg{margin:1px 0!important;gap:6px!important}
+ html body #chatBox #msgs .msg .mAvatar{width:34px!important;height:34px!important;flex:0 0 34px!important;font-size:14px!important}
+ html body #chatBox #msgs .msg[data-m-done] .mBubble,html body.edInRoom #chatBox #msgs .msg[data-m-done] .mBubble{width:fit-content!important;max-width:48%!important;min-width:0!important;min-height:0!important;height:auto!important;padding:5px 10px 6px!important;border-radius:12px!important;box-sizing:border-box!important}
+ html body #chatBox #msgs .msg[data-m-done] .mBubble{position:relative!important}
+ html body #chatBox #msgs .msg .mBubble b{display:block!important;font-size:13px!important;line-height:1.25!important;padding-left:48px!important;box-sizing:border-box!important}
+ html body #chatBox #msgs .msg .mText{font-size:14px!important;line-height:1.35!important;margin-top:1px!important}
+ html body #chatBox #msgs .msg .tm{position:absolute!important;top:6px!important;left:10px!important;right:auto!important;font-size:10px!important;color:#8e8e93!important}
+}
+</style>
+<script id="thirdSystemPlainJs">
+(function(){
+ function fix(){
+  document.querySelectorAll('#msgs .edSysIco').forEach(function(i){i.remove()});
+  document.querySelectorAll('#msgs .sys,#msgs .msg').forEach(function(d){
+   if(d.querySelector('.edSysHead'))return;
+   if(d.classList.contains('msg')&&!/^نظام الإشراف/.test(d.textContent.trim()))return;
+   var t=d.textContent.trim();if(!t)return;
+   d.classList.add('edSysMsg');
+   d.innerHTML='<span class="edSysHead"><span>رسالة النظام</span></span><span class="edSysText"></span>';
+   d.querySelector('.edSysText').textContent=t;
+  });
+ }
+ fix();[400,1200,2500].forEach(function(t){setTimeout(fix,t)});
+ var m=document.getElementById('msgs');
+ if(m)new MutationObserver(function(){fix()}).observe(m,{childList:true});
+})();
+</script>
 </body>
 </html>
