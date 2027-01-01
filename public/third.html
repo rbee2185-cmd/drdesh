@@ -3504,7 +3504,7 @@ html body #myAvatar{background:#eef4ff!important}
 html body #entry,html body #lobby .card,html body #rooms .room{background:#fff!important;color:#111!important}
 </style>
 <script id="edmanThirdKeepLast">
-(function(){function keep(){['edmanThirdFinal','edmanThirdFinal2','edmanThirdFinal3'].forEach(function(id){var el=document.getElementById(id);if(el&&el!==document.body.lastElementChild)document.body.appendChild(el);});document.body.style.setProperty('background','#cdd4de','important');}
+(function(){function keep(){['edmanThirdFinal','edmanThirdFinal2','edmanThirdFinal3','edmanButtonsFinal'].forEach(function(id){var el=document.getElementById(id);if(el&&el!==document.body.lastElementChild)document.body.appendChild(el);});document.body.style.setProperty('background','#cdd4de','important');}
 keep();setInterval(keep,800);})();
 </script>
 <style id="edmanThirdFinal3">
@@ -3516,5 +3516,159 @@ html body #loginRooms button,html body #loginRooms a,html body #entry button{bac
 html body #pmSend{background:#007aff!important;color:#fff!important}
 html body header button,html body #mGift,html body #mStats,html body #mDots{background:#007aff!important;background-image:none!important;color:#fff!important}
 </style>
+
+<style id="edmanButtonsFinal">
+/* Edman buttons: filled blue icons, no blue text pills */
+html body button,html body .small,html body .ghost{background:#e9ebef!important;background-image:none!important;color:#111!important;border:none!important;border-radius:10px!important;box-shadow:none!important}
+html body #enterBtn,html body #reconnectBtn,html body .modal .box button.warn{background:#007aff!important;color:#fff!important;border-radius:32px!important}
+/* header icon row */
+html body header{display:flex!important;align-items:center!important;gap:4px!important;padding:6px 12px!important;min-height:56px!important}
+html body header .addr{display:none!important}
+html body header h1,html body #siteName{font-size:19px!important;color:#111!important}
+html body header .ghost{display:none!important}
+html body .edIcon{width:44px!important;height:44px!important;flex:none!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;display:grid!important;place-items:center!important;padding:0!important}
+html body .edIcon:hover{background:rgba(0,122,255,.09)!important}
+html body .edIcon svg{width:25px;height:25px;fill:#007aff!important;stroke:none!important}
+html body #meInfo{color:#666!important;font-size:13px!important}
+/* users column order + tabs segmented */
+html body #users{flex-direction:column!important}
+html body #users>h3,html body #mFilters,html body #mUsersSub{display:none!important}
+html body #myCard{order:1!important;background:#e9ebef!important;border-radius:16px!important}
+html body #panelTabs{order:2!important;display:flex!important;gap:3px!important;background:#e9ebef!important;border-radius:10px!important;padding:3px!important;margin:0 0 10px!important}
+html body #panelTabs button{flex:1!important;min-height:42px!important;border-radius:8px!important;background:transparent!important;color:#111!important;font-weight:800!important;font-size:15px!important;padding:8px!important}
+html body #panelTabs button.on{background:#007aff!important;color:#fff!important}
+html body #userSearch{order:3!important;background:#e9ebef!important;border:none!important;border-radius:10px!important;min-height:44px!important}
+html body #onlineCount{order:4!important}
+html body #userList{order:5!important;flex:1 1 auto!important;overflow-y:auto!important;min-height:0!important}
+html body #panelRooms{order:5!important}
+html body #mUsersClose{order:0!important}
+/* radio card bottom of users column */
+html body #radioBar{order:6!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;margin-top:10px!important;padding:14px!important;border-radius:16px!important;color:#fff!important;background:linear-gradient(120deg,#b9a7e6,#e8b7d4 60%,#f6c6a5)!important;box-shadow:0 2px 10px #0002!important}
+html body #mRadioPill{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:transparent!important;padding:0!important;width:100%!important}
+html body #mRadioPill>span{color:#fff!important;font-weight:900!important;font-size:16px!important;text-shadow:0 1px 4px #0003!important;order:2!important}
+html body #radioStation{order:3!important;flex:1 1 100%!important;background:rgba(255,255,255,.92)!important;border:none!important;border-radius:10px!important;min-height:38px!important;color:#111!important;max-width:none!important}
+html body #radioBtn{order:1!important;width:46px!important;height:46px!important;flex:none!important;border-radius:50%!important;background:#fff!important;color:#8e5bb5!important;font-size:0!important;display:grid!important;place-items:center!important;padding:0!important;box-shadow:0 2px 10px #0002!important}
+html body #radioBtn .rIco{font-size:19px!important;line-height:1!important;color:#8e5bb5!important}
+/* room head icons */
+html body #roomHead{background:#fff!important;min-height:56px!important;align-items:center!important;gap:2px!important;padding:4px 10px!important}
+html body #roomTitle{background:#e9ebef!important;border-radius:99px!important;padding:8px 16px!important;font-weight:800!important;color:#111!important}
+html body #roomHead>button,html body #mGift,html body #mStats,html body #mDots,html body #micBtn,html body #hiddenBtn,html body #liveBtn{width:42px!important;height:42px!important;flex:none!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;display:grid!important;place-items:center!important;padding:0!important;font-size:0!important}
+html body #roomHead>button:hover{background:rgba(0,122,255,.09)!important}
+html body #roomHead>button svg{width:24px!important;height:24px!important;fill:#007aff!important;stroke:none!important}
+html body #roomHead>button[onclick="leaveRoom()"]{font-size:30px!important;font-weight:400!important}
+html body #liveBtn small{display:none!important}
+html body #usersArrow{background:#007aff!important;color:#fff!important;border-radius:99px!important;padding:8px 16px!important;font-weight:800!important}
+html body #usersArrow svg{stroke:#fff!important;fill:none!important}
+/* composer: tools row above, input + circular send */
+html body #composer{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 6px!important;background:rgba(255,255,255,.96)!important;border-top:1px solid #e5e5ea!important;border-radius:0!important;padding:8px 12px!important;height:auto!important;overflow:visible!important}
+html body #composer .mTool{order:1!important;width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;display:grid!important;place-items:center!important;padding:0!important;margin:0!important;font-size:20px!important;font-weight:900!important}
+html body #composer .mTool:hover{background:rgba(0,122,255,.09)!important}
+html body #composer .mTool::after{display:none!important;content:none!important}
+html body #composer .mTool svg{width:24px!important;height:24px!important;fill:#007aff!important;stroke:none!important}
+html body #composer::after{content:""!important;order:2!important;flex:0 0 100%!important;height:0!important}
+html body #composer #msgInput{order:3!important;flex:1 1 0!important;min-width:0!important;min-height:48px!important;background:#fff!important;border:1px solid rgba(0,0,0,.12)!important;border-radius:32px!important;padding:0 18px!important}
+html body #composer .mSend,html body #mSendBtn{order:4!important;width:48px!important;height:48px!important;flex:0 0 48px!important;max-width:48px!important;border-radius:50%!important;background:#007aff!important;color:#fff!important;display:grid!important;place-items:center!important;padding:0!important;font-size:0!important;box-shadow:0 4px 14px rgba(0,122,255,.35)!important}
+html body #composer .mSend svg{width:23px;height:23px;fill:#fff!important}
+html body #composer>select,html body #composer>span{display:none!important}
+html body #pmSend{width:44px!important;height:44px!important;border-radius:50%!important;background:#007aff!important;color:#fff!important;font-size:0!important;display:grid!important;place-items:center!important}
+html body #pmSend svg{width:21px;height:21px;fill:#fff!important}
+/* user/room action icons */
+html body .mUserActs{display:flex!important;gap:2px!important}
+html body .mUserActs button{width:38px!important;height:38px!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;display:grid!important;place-items:center!important;padding:0!important;font-size:0!important}
+html body .mUserActs button svg{width:22px;height:22px;fill:#007aff!important}
+html body .mUserActs .mChat,html body .mUserActs .mProfile{background:transparent!important;border:none!important}
+/* bottom nav */
+html body #bottomNav{background:#fff!important;border-top:1px solid #e5e5ea!important}
+html body #bottomNav button{background:transparent!important;color:#8e8e93!important;border-radius:0!important;padding:6px 14px!important;font-size:0!important}
+html body #bottomNav button svg{width:25px!important;height:25px!important;fill:#8e8e93!important;stroke:none!important}
+html body #bottomNav button small{color:#8e8e93!important;font-size:11.5px!important;font-weight:700!important}
+html body #bottomNav button.mActive{color:#007aff!important;background:transparent!important}
+html body #bottomNav button.mActive svg{fill:#007aff!important;stroke:none!important}
+html body #bottomNav button.mActive small{color:#007aff!important}
+@media(max-width:760px){
+ html body header h1,html body #siteName{font-size:16px!important}
+ html body .edIcon{width:40px!important;height:40px!important}
+ html body #roomHead>button{width:38px!important;height:38px!important}
+ html body #composer .mTool{width:38px!important;height:38px!important;flex-basis:38px!important}
+}
+
+html body #chatBox>#composer>.mTool,html body #chatBox>#composer>button.mTool{background:transparent!important;background-image:none!important;color:#007aff!important;border:none!important;box-shadow:none!important}
+html body #chatBox>#composer>.mTool svg{fill:#007aff!important;stroke:none!important}
+html body #chatBox>#composer>.mSend,html body #chatBox>#composer>button.mSend{width:48px!important;height:48px!important;flex:0 0 48px!important;max-width:48px!important;padding:0!important;border-radius:50%!important;background:#007aff!important;color:#fff!important;font-size:0!important}
+html body #radioBar,html body #users>#radioBar{min-height:86px!important}
+html body #mRadioPill,html body #users #mRadioPill{display:flex!important;visibility:visible!important;opacity:1!important}
+html body #radioBtn,html body #users #radioBtn{display:grid!important;visibility:visible!important}
+html body #mRadioPill>span{display:block!important;visibility:visible!important}
+html body #radioStation{display:block!important;visibility:visible!important}
+html body #bottomNav button{border:none!important;box-shadow:none!important}
+
+html body #radioBar{height:auto!important;min-height:0!important}
+html body #radioBtn{width:46px!important;max-width:46px!important;overflow:hidden!important;color:transparent!important}
+html body #composer #msgInput{flex:1 1 calc(100% - 70px)!important;height:48px!important}
+html body #composer{height:auto!important}
+
+html body #radioBtn{flex:0 0 46px!important}
+@media(max-width:760px){html body #users{flex-direction:column!important}}
+@media(min-width:761px){html body #users{display:flex!important}}
+html body #users #radioBar #mRadioPill #radioBtn{width:46px!important;min-width:46px!important;max-width:46px!important;height:46px!important;flex:0 0 46px!important;border-radius:50%!important}
+</style>
+<script id="edmanButtonsJs">
+(function(){
+var ICON={
+ bubble:'<svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.7 6.7-.2 1.2-.8 2.7-1.7 3.6 2.1-.1 4.2-1 5.5-2 .8.2 1.6.3 2.5.3 5.5 0 10-3.9 10-8.6S17.5 3 12 3z"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M12 22c1.4 0 2.5-1.1 2.5-2.5h-5C9.5 20.9 10.6 22 12 22zm7-6v-5c0-3.9-2.1-7.1-5.5-8.3V2h-3v.7C7.1 3.9 5 7.1 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>',
+ dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+ gift:'<svg viewBox="0 0 24 24"><path d="M20 7h-2.2A3.5 3.5 0 0 0 12 3.6 3.5 3.5 0 0 0 6.2 7H4v4h7V9h2v2h7V7zM6 5.5A1.5 1.5 0 0 1 9.5 7H6V5.5zM18 7h-3.5A1.5 1.5 0 0 1 18 5.5V7zM4 13v8h7v-8H4zm9 8h7v-8h-7v8z"/></svg>',
+ grid:'<svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>',
+ users:'<svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-1.5-7.7A6 6 0 0 1 8 7c0 1.5-.5 2.9-1.4 4H8zm8 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4zm-9.6.3C4.9 13.8 2 15 2 17v3h4v-3c0-1.4.6-2.6 1.4-3.7z"/></svg>',
+ mic:'<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>',
+ cam:'<svg viewBox="0 0 24 24"><path d="M9 4L7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9zm3 14a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>',
+ emoji:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 6A1.8 1.8 0 1 1 8.5 11 1.8 1.8 0 0 1 8.5 8zm7 0a1.8 1.8 0 1 1 0 3 1.8 1.8 0 0 1 0-3zM12 18c-2.3 0-4.3-1.4-5.2-3.5h10.4C16.3 16.6 14.3 18 12 18z"/></svg>',
+ live:'<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-7.5-9.5a10 10 0 0 0 0 13l1.8-1.8a7.5 7.5 0 0 1 0-9.4zm15 0-1.8 1.8a7.5 7.5 0 0 1 0 9.4l1.8 1.8a10 10 0 0 0 0-13zM7 8a6 6 0 0 0 0 8l1.8-1.8a3.6 3.6 0 0 1 0-4.4zm10 0-1.8 1.8a3.6 3.6 0 0 1 0 4.4L17 16a6 6 0 0 0 0-8z"/></svg>',
+ send:'<svg viewBox="0 0 24 24"><path d="M12 4l7 7-1.6 1.6L13 8.2V20h-2V8.2l-4.4 4.4L5 11z"/></svg>',
+ person:'<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>',
+ home:'<svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>',
+ menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>'
+};
+function $(id){return document.getElementById(id)}
+function setIcon(el,svg){if(el&&(el.dataset.edIcon!==svg||!el.querySelector('svg'))){el.dataset.edIcon=svg;el.innerHTML=ICON[svg]}}
+function fix(){
+ var header=document.querySelector('header');
+ if(header&&!$('edPm')){
+   var mk=function(id,icon,title,fn){var b=document.createElement('button');b.type='button';b.id=id;b.className='edIcon';b.title=title;b.setAttribute('aria-label',title);b.innerHTML=ICON[icon];b.onclick=fn;return b};
+   var pm=mk('edPm','bubble','الخاص',function(){if(typeof openPmList==='function')openPmList()});
+   var bell=mk('edBell','bell','الإشعارات',function(){if(typeof toast==='function')toast('لا إشعارات جديدة')});
+   var dots=mk('edDots','dots','القائمة',function(){if(typeof openModal==='function')openModal('menuModal')});
+   header.appendChild(pm);header.appendChild(bell);
+   var sp=document.createElement('span');sp.style.flex='1';header.appendChild(sp);header.appendChild(dots);
+ }
+ var rb=$('radioBar'),users=$('users');
+ if(rb&&users&&rb.parentElement!==users)users.appendChild(rb);
+ setIcon($('mGift'),'gift');setIcon($('mStats'),'users');setIcon($('mDots'),'dots');
+ var rh=$('roomHead'),lb=$('liveBtn');if(rh&&lb&&lb.parentElement!==rh)rh.appendChild(lb);setIcon($('micBtn'),'mic');setIcon($('liveBtn'),'live');
+ document.querySelectorAll('#composer .mToolEmoji').forEach(function(b){setIcon(b,'emoji')});
+ document.querySelectorAll('#composer .mToolImage').forEach(function(b){setIcon(b,'cam')});
+ document.querySelectorAll('#composer .mToolVoice').forEach(function(b){setIcon(b,'mic')});
+ var comp=$('composer');
+ if(comp&&!$('edGridTool')){
+   var g=document.createElement('button');g.type='button';g.id='edGridTool';g.className='mTool';g.title='هدايا';g.setAttribute('aria-label','هدايا');g.innerHTML=ICON.grid;
+   g.onclick=function(){if(typeof toast==='function')toast('اختر مستخدمًا لإهدائه 🎁')};
+   comp.appendChild(g);
+ }
+ document.querySelectorAll('#composer .mSend').forEach(function(b){setIcon(b,'send');b.setAttribute('aria-label','إرسال')});
+ setIcon($('pmSend'),'send');
+ document.querySelectorAll('.mUserActs .mChat').forEach(function(b){setIcon(b,'bubble')});
+ document.querySelectorAll('.mUserActs .mProfile').forEach(function(b){setIcon(b,'person')});
+ var nav=$('bottomNav');
+ if(nav){var bs=nav.querySelectorAll('button');
+   if(bs[0]&&!bs[0].dataset.edIcon){var s0=bs[0].querySelector('small');bs[0].dataset.edIcon='home';bs[0].innerHTML=ICON.home+'<br>';if(s0)bs[0].appendChild(s0)}
+   if(bs[1]&&!bs[1].dataset.edIcon){var s1=bs[1].querySelector('small'),bd=$('pmBadge');bs[1].dataset.edIcon='bubble';bs[1].innerHTML=ICON.bubble+'<br>';if(s1)bs[1].appendChild(s1);if(bd)bs[1].appendChild(bd)}
+   if(bs[2]&&!bs[2].dataset.edIcon){var s2=bs[2].querySelector('small');bs[2].dataset.edIcon='person';bs[2].innerHTML=ICON.person+'<br>';if(s2)bs[2].appendChild(s2)}
+ }
+ ['edmanButtonsFinal'].forEach(function(id){var el=$(id);if(el&&el!==document.body.lastElementChild)document.body.appendChild(el)});
+}
+fix();setInterval(fix,150);
+})();
+</script>
 </body>
 </html>
