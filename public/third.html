@@ -5515,5 +5515,37 @@ html body #chatBox #msgs .msg .mText,html body.edInRoom #chatBox #msgs .msg .mTe
  setInterval(bind,1500);
 })();
 </script>
+
+<style id="thirdRadioHeaderVisibleFix">
+@media(min-width:761px){
+ html body header{overflow:visible!important}
+ html body header #radioBar{visibility:visible!important;opacity:1!important;z-index:999!important;pointer-events:auto!important}
+ html body header #radioBar #mRadioPill,html body header #radioBar>span{visibility:visible!important;opacity:1!important}
+}
+</style>
+<script id="thirdRadioHeaderVisibleFixJs">
+(function(){
+ function fix(){
+  var rb=document.getElementById('radioBar'),h=document.querySelector('header'),u=document.getElementById('users'),e=document.getElementById('entry');
+  if(!rb||!h)return;
+  if(window.innerWidth>760){
+   if(rb.parentElement!==h)h.appendChild(rb);
+   var entered=!e||getComputedStyle(e).display==='none';
+   rb.style.setProperty('display',entered?'flex':'none','important');
+   rb.style.setProperty('visibility','visible','important');
+   rb.style.setProperty('opacity','1','important');
+   rb.style.setProperty('position','absolute','important');
+   rb.style.setProperty('left','50%','important');
+   rb.style.setProperty('top','50%','important');
+   rb.style.setProperty('transform','translate(-50%,-50%)','important');
+   rb.style.setProperty('z-index','999','important');
+   var label=rb.querySelector('#mRadioPill>span')||rb.querySelector(':scope>span');
+   if(label){label.textContent='راديو قعدتنا';label.style.setProperty('display','block','important');label.style.setProperty('visibility','visible','important');label.style.setProperty('opacity','1','important');label.style.setProperty('color','#fff','important')}
+  }else if(u&&rb.parentElement!==u){u.appendChild(rb);rb.style.removeProperty('display')}
+ }
+ fix();[100,300,900,2000,5000].forEach(function(t){setTimeout(fix,t)});
+ setInterval(fix,250);window.addEventListener('resize',fix);
+})();
+</script>
 </body>
 </html>
