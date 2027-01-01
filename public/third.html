@@ -5072,5 +5072,43 @@ var msgs=$('msgs');if(msgs)new MutationObserver(function(){decorateMsgs()}).obse
  html body.edInRoom #chatBox #msgs>*{flex:0 0 auto!important}
 }
 </style>
+<style id="edmanMobileLoginClean">
+@media(max-width:760px){
+ html body:has(#entry:not([style*="none"])){padding-bottom:0!important}
+ html body:has(#entry:not([style*="none"])) #chatWrap,
+ html body:has(#entry:not([style*="none"])) #lobby,
+ html body:has(#entry:not([style*="none"])) #composer,
+ html body:has(#entry:not([style*="none"])) #bottomNav,
+ html body:has(#entry:not([style*="none"])) #loginRooms,
+ html body:has(#entry:not([style*="none"])) #seoHome,
+ html body:has(#entry:not([style*="none"])) #edLiveStrip,
+ html body:has(#entry:not([style*="none"])) #liveBar,
+ html body:has(#entry:not([style*="none"])) #usersArrow,
+ html body:has(#entry:not([style*="none"])) #emojiBar,
+ html body:has(#entry:not([style*="none"])) #bubbles{display:none!important}
+ html body:has(#entry:not([style*="none"])) header .edIcon,
+ html body:has(#entry:not([style*="none"])) header #meInfo,
+ html body:has(#entry:not([style*="none"])) header #radioBar,
+ html body:has(#entry:not([style*="none"])) header #logoutBtn,
+ html body:has(#entry:not([style*="none"])) header button.ghost,
+ html body:has(#entry:not([style*="none"])) header #edLoginBtn{display:none!important}
+ html body:has(#entry:not([style*="none"])) main{padding:10px 12px calc(12px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+ html body:has(#entry:not([style*="none"])) #entry{width:100%!important;max-width:100%!important;margin:0 auto!important;box-sizing:border-box!important;min-height:calc(100dvh - 92px)!important}
+}
+</style>
+<script id="edmanMobileLoginCleanJs">
+(function(){
+ function fix(){
+  var e=document.getElementById('entry');
+  var on=window.innerWidth<=760&&e&&getComputedStyle(e).display!=='none';
+  document.body.classList.toggle('edLoginScreen',!!on);
+  if(on){document.body.classList.remove('edInRoom')}
+ }
+ fix();[300,900,2000].forEach(function(t){setTimeout(fix,t)});
+ setInterval(fix,500);window.addEventListener('resize',fix);
+ var e=document.getElementById('entry');
+ if(e)new MutationObserver(fix).observe(e,{attributes:true,attributeFilter:['style','class']});
+})();
+</script>
 </body>
 </html>
