@@ -60,6 +60,7 @@ app.get('/api/rtc-config', (req, res) => {
 });
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/old',(req,res)=>res.sendFile(path.join(__dirname,'public','old.html')));
+app.get('/third',(req,res)=>res.sendFile(path.join(__dirname,'public','third.html')));
 app.get('/admin',(req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
 app.get('/health', (req, res) => res.json({ ok: true, up: process.uptime(), }));
 
