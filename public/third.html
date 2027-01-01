@@ -4580,5 +4580,125 @@ var body=$('pmListBody');if(body)new MutationObserver(function(){setupRows()}).o
 var msgs=$('pmMsgs');if(msgs)new MutationObserver(function(){setupPm()}).observe(msgs,{childList:true});
 })();
 </script>
+
+<style id="edmanUsersPanelFinal">
+/* Edman users panel: narrower desktop, profile card, tabs, search, rows */
+@media(min-width:761px){
+ html body #chatWrap>#users{flex:0 0 28%!important;width:28%!important;max-width:28%!important;min-width:0!important}
+ html body #chatWrap>#chatBox{flex:1 1 72%!important;width:72%!important;max-width:72%!important}
+}
+html body #users{display:flex!important;flex-direction:column!important;background:#fff!important;padding:10px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body #users>h3{display:none!important}
+/* profile card */
+html body #users #myCard{order:1!important;direction:ltr!important;display:flex!important;align-items:stretch!important;gap:0!important;background:#dde3ec!important;background-image:none!important;border:none!important;border-radius:18px!important;padding:0!important;margin:0 0 10px!important;min-height:120px!important;height:120px!important;overflow:hidden!important;box-shadow:none!important;flex:0 0 auto!important}
+html body #myCard .edMyMain{display:flex!important;align-items:center!important;gap:12px!important;flex:1 1 auto!important;min-width:0!important;padding:14px 6px 14px 16px!important;box-sizing:border-box!important}
+html body #myCard .edMyAvWrap{position:relative!important;flex:0 0 80px!important;width:80px!important;height:80px!important}
+html body #myCard #myAvatar{width:80px!important;height:80px!important;border-radius:18px!important;border:3px solid #fff!important;object-fit:cover!important;box-sizing:border-box!important;display:block!important;background:linear-gradient(135deg,#ff8a00,#ffc400)!important;cursor:pointer!important}
+html body #myCard .edMyAvWrap::after{content:""!important;position:absolute!important;right:-3px!important;bottom:-3px!important;width:18px!important;height:18px!important;border-radius:50%!important;background:#2ecc40!important;border:3px solid #fff!important;box-sizing:border-box!important;z-index:2!important}
+html body #users #myCard .edMyMeta{background:transparent!important;background-image:none!important;padding:0!important;margin:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:8px!important;flex:1 1 auto!important;min-width:0!important}
+html body #myCard #myName{display:block!important;background:transparent!important;background-image:none!important;padding:0!important;font-size:19px!important;font-weight:900!important;color:#111!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;cursor:pointer!important;line-height:1.2!important}
+html body #users #myCard .edCoins{background:transparent!important;background-image:none!important;padding:0!important;margin:0!important;border-radius:0!important;display:flex!important;align-items:center!important;gap:7px!important;direction:ltr!important}
+html body #myCard .edCoinIco{width:26px!important;height:26px!important;flex:0 0 26px!important;border-radius:50%!important;background:radial-gradient(circle at 35% 30%,#ffe58a,#f5b301 65%,#d98e00)!important;color:#8a5a00!important;display:grid!important;place-items:center!important;font-size:14px!important;font-weight:900!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)!important}
+html body #myCard #myCoins{font-size:17px!important;font-weight:900!important;color:#111!important}
+html body #myCard .edWallet{width:38px!important;height:32px!important;flex:0 0 38px!important;border-radius:10px!important;background:#007aff!important;background-image:none!important;color:#fff!important;border:none!important;display:grid!important;place-items:center!important;padding:0!important;cursor:pointer!important;box-shadow:none!important}
+html body #myCard .edWallet svg{width:21px!important;height:21px!important;fill:#fff!important}
+html body #myCard .edMyStrip{flex:0 0 52px!important;width:52px!important;background:#c3cbdb!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body #myCard #edMenuBtn{width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:12px!important;background:transparent!important;background-image:none!important;color:#007aff!important;border:none!important;display:grid!important;place-items:center!important;padding:0!important;cursor:pointer!important;box-shadow:none!important;margin:0!important}
+html body #myCard #edMenuBtn svg{width:27px!important;height:27px!important;fill:#007aff!important}
+html body #myCard #edMenuBtn:hover{background:rgba(0,122,255,.14)!important}
+/* tabs: right مستخدمين wider blue, left غرف الشات grey */
+html body #users #panelTabs{order:2!important;direction:rtl!important;display:flex!important;gap:0!important;background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important;border-radius:12px!important;padding:0!important;margin:0 0 10px!important;overflow:hidden!important;flex:0 0 auto!important}
+html body #users #panelTabs #tabUsers,html body #users #panelTabs #tabRooms{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:48px!important;border:none!important;border-radius:0!important;font-size:16px!important;font-weight:900!important;cursor:pointer!important;box-shadow:none!important;padding:8px 6px!important;white-space:nowrap!important}
+html body #users #panelTabs #tabUsers{flex:1.45 1 0!important;background:#e9ebef!important;background-image:none!important;color:#111!important}
+html body #users #panelTabs #tabRooms{flex:1 1 0!important;background:#e9ebef!important;background-image:none!important;color:#111!important}
+html body #users #panelTabs #tabUsers.on,html body #users #panelTabs #tabRooms.on{background:linear-gradient(180deg,#2f9bff,#007aff)!important;color:#fff!important}
+html body #users #panelTabs button svg{width:21px!important;height:21px!important;fill:currentColor!important;flex:none!important}
+/* search pill with sort section right */
+html body #users .edSearchWrap{order:3!important;direction:rtl!important;display:flex!important;align-items:stretch!important;background:#eef0f4!important;border-radius:999px!important;overflow:hidden!important;margin:0 0 6px!important;flex:0 0 auto!important;height:48px!important}
+html body #users .edSearchWrap{flex-wrap:nowrap!important}html body #users .edSearchWrap .edSort{transform:none!important;margin:0!important;align-self:stretch!important;order:1!important;position:static!important;top:auto!important;left:auto!important;right:auto!important;flex:0 0 52px!important;width:52px!important;min-width:52px!important;max-width:52px!important;height:48px!important;display:grid!important;place-items:center!important;background:#e2e6ee!important;color:#007aff!important;border-inline-end:1px solid #d6dce7!important}
+html body #users .edSearchWrap .edSort svg{transform:none!important;margin:0!important;display:block!important;width:22px!important;height:22px!important;min-width:22px!important;fill:#007aff!important}
+html body #users #userSearch{order:2!important;position:static!important;flex:1 1 auto!important;min-width:0!important;height:48px!important;background:transparent!important;background-image:none!important;border:none!important;border-radius:0!important;padding:0 16px!important;color:#111!important;font-size:15px!important;text-align:right!important;box-shadow:none!important;outline:none!important;margin:0!important}
+html body #users #userSearch::placeholder{color:#8a8f98!important}
+html body #users .edSearchWrap.hide{display:none!important}
+/* online count left */
+html body #users #onlineCount{border:none!important;border-radius:0!important;box-shadow:none!important;position:static!important;top:auto!important;left:auto!important;right:auto!important;display:block!important;background:transparent!important;background-image:none!important;width:auto!important;height:auto!important;order:4!important;direction:ltr!important;text-align:left!important;padding:4px 6px 8px!important;font-weight:900!important;font-size:15px!important;color:#111!important;flex:0 0 auto!important}
+html body #users #onlineCount.hide{display:none!important}
+/* rows */
+html body #users #userList,html body #users #panelRooms{order:5!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;background:#fff!important}
+html body #userList .user{direction:ltr!important;display:flex!important;align-items:center!important;gap:11px!important;height:68px!important;min-height:68px!important;max-height:68px!important;padding:8px 10px!important;margin:0!important;background:#fff!important;background-image:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;box-sizing:border-box!important;cursor:pointer!important}
+html body #userList .user:hover{background:#f6f9ff!important}
+html body #userList .user .av{order:1!important;position:relative!important;width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:15px!important;overflow:visible!important;background:linear-gradient(135deg,#ff8a00,#ffc400)!important}
+html body #userList .user .av img{width:52px!important;height:52px!important;border-radius:15px!important;object-fit:cover!important;display:block!important}
+html body #userList .user .av::after{content:""!important;position:absolute!important;right:-2px!important;bottom:-2px!important;width:14px!important;height:14px!important;border-radius:50%!important;background:#2ecc40!important;border:2.5px solid #fff!important;box-sizing:border-box!important;z-index:2!important}
+html body #userList .user>div:not(.av){order:2!important;flex:1 1 0%!important;width:auto!important;max-width:none!important;min-width:0!important;display:flex!important;align-items:center!important}
+html body #userList .user>div:not(.av) br,html body #userList .user>div:not(.av) small{display:none!important}
+html body #userList .user b{max-width:none!important;width:auto!important;flex:1 1 auto!important;min-width:0!important;font-size:16.5px!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.25!important;display:block!important}
+html body #userList .user b .rank{display:none!important}
+html body #userList .user .gender{order:3!important;margin-left:auto!important;flex:0 0 auto!important;display:grid!important;place-items:center!important;width:26px!important}
+html body #userList .user .gender svg{width:19px!important;height:19px!important}
+html body #userList .user .mUserActs{display:none!important}
+html body #users #edSideMenu{order:6!important}
+html body #users #radioBar{order:7!important}
+@media(max-width:760px){
+ html body #chatWrap>#users.open{width:100vw!important;max-width:100vw!important;flex:none!important;right:0!important;left:0!important;top:56px!important;padding:10px!important}
+ html body.mEntered.edUsersFabOn.edUsersOpen #usersArrow{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 108px)!important}
+ html body #users #myCard{min-height:112px!important;height:112px!important}
+ html body #myCard .edMyAvWrap{flex-basis:74px!important;width:74px!important;height:74px!important}
+ html body #myCard #myAvatar{width:74px!important;height:74px!important}
+}
+</style>
+<script id="edmanUsersPanelJs">
+(function(){
+function $(id){return document.getElementById(id)}
+var PEOPLE='<svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a4 4 0 1 0-1.6-7.7A6 6 0 0 1 8 11zm8 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4zM6.3 13.2C3.9 13.7 0 15 0 17.5V20h6v-3c0-1.5.1-2.8.3-3.8z"/></svg>';
+var HOME='<svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6h-2v6H7a1 1 0 0 1-1-1v-9H3z"/></svg>';
+var SORT='<svg viewBox="0 0 24 24"><path d="M4 6h10v2H4zm12 0h4v2h-4zM4 11h4v2H4zm6 0h10v2H10zM4 16h13v2H4zm15 0h1v2h-1z"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="12" r="2.4"/><circle cx="19" cy="17" r="2.4"/></svg>';
+var WALLET='<svg viewBox="0 0 24 24"><path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2H5V5h13v2zm-4 6.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z"/></svg>';
+function build(){
+ var mc=$('myCard');
+ if(mc&&!mc.querySelector('.edMyMain')){
+  var av=$('myAvatar'),nm=$('myName'),coins=$('myCoins');
+  var main=document.createElement('div');main.className='edMyMain';
+  var wrap=document.createElement('span');wrap.className='edMyAvWrap';
+  if(av)wrap.appendChild(av);
+  var meta=document.createElement('div');meta.className='edMyMeta';
+  if(nm)meta.appendChild(nm);
+  var line=document.createElement('div');line.className='edCoins';
+  var ico=document.createElement('span');ico.className='edCoinIco';ico.textContent='¢';ico.title='الرصيد';
+  line.appendChild(ico);
+  if(coins)line.appendChild(coins);
+  var wal=document.createElement('button');wal.type='button';wal.className='edWallet';wal.title='شراء رصيد';wal.setAttribute('aria-label','شراء رصيد');wal.innerHTML=WALLET;
+  wal.onclick=function(){if(typeof openModal==='function')openModal('upgradeModal');else if(typeof toast==='function')toast('شراء الرصيد من الإدارة')};
+  line.appendChild(wal);
+  meta.appendChild(line);
+  main.appendChild(wrap);main.appendChild(meta);
+  var strip=document.createElement('div');strip.className='edMyStrip';
+  mc.innerHTML='';mc.appendChild(main);mc.appendChild(strip);
+ }
+ var mc2=$('myCard'),strip2=mc2?mc2.querySelector('.edMyStrip'):null,mb=$('edMenuBtn');
+ if(strip2&&mb&&mb.parentElement!==strip2)strip2.appendChild(mb);
+ var tu=$('tabUsers'),tr=$('tabRooms');
+ if(tu&&!tu.dataset.edLabel){tu.dataset.edLabel='1';tu.innerHTML=PEOPLE+'<span>مستخدمين</span>'}
+ if(tr&&!tr.dataset.edLabel){tr.dataset.edLabel='1';tr.innerHTML=HOME+'<span>غرف الشات</span>'}
+ var search=$('userSearch');
+ if(search){
+  search.placeholder='بحث عن مستخدمين';
+  if(!search.parentElement.classList.contains('edSearchWrap')){
+   var w=document.createElement('div');w.className='edSearchWrap';
+   var so=document.createElement('span');so.className='edSort';so.title='فرز';so.innerHTML=SORT;
+   search.parentElement.insertBefore(w,search);
+   w.appendChild(so);w.appendChild(search);
+  }
+  var wrapEl=search.parentElement;
+  wrapEl.classList.toggle('hide',search.classList.contains('hide'));
+ }
+}
+function placeOnline(){document.querySelectorAll('#userList .mUserActs').forEach(function(e){e.remove()});var oc=$('onlineCount'),u=$('users'),w=document.querySelector('#users .edSearchWrap');if(oc&&u&&w&&oc.parentElement!==u)u.insertBefore(oc,w.nextSibling);document.querySelectorAll('.edSearchWrap').forEach(function(x){if(!x.querySelector('#userSearch'))x.remove()});document.body.classList.toggle('edUsersOpen',!!(u&&u.classList.contains('open')))}
+build();placeOnline();[400,1200,2500,5000].forEach(function(t){setTimeout(function(){build();placeOnline()},t)});
+setInterval(function(){build();placeOnline()},700);
+var searchEl=$('userSearch');
+if(searchEl)new MutationObserver(build).observe(searchEl,{attributes:true,attributeFilter:['class']});
+})();
+</script>
 </body>
 </html>
