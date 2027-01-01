@@ -143,6 +143,22 @@ const rateBuckets = new Map();
 function rateOk(key, max, windowMs) { const t = Date.now(); const arr = (rateBuckets.get(key) || []).filter(x => t - x < windowMs); arr.push(t); rateBuckets.set(key, arr); return arr.length <= max; }
 const RESERVED = /^(admin|administrator|manager|super|mod|moderator|owner|system|root|support|المدير|الادارة|الإدارة|المشرف|المالك)$/i;
 function cleanName(n) { const v = String(n || '').trim().replace(/^[!#@👑⭐🛡️]+/u, '').replace(/[\u200B-\u200F\uFEFF]/g, '').slice(0, 24); return RESERVED.test(v) ? '' : v; }
+// الزائر لا يُرفض إذا كان الاسم مستخدمًا الآن: نضيف 4 أرقام عشوائية (مثل احمد1234)
+// ونعيد المحاولة حتى نجد اسمًا غير مستخدم وغير محظور. هذا للزوار فقط، لا للأعضاء.
+function uniqueGuestName(name, ip) {
+  const taken = new Set(participants().map(p => p.name));
+  if (!taken.has(name)) return name;
+  const base = Array.from(name).slice(0, 20).join('').trimEnd() || 'زائر';
+  for (let i = 0; i < 100; i++) {
+    const candidate = base + crypto.randomInt(1000, 10000);
+    if (!taken.has(candidate) && !isBanned(candidate, ip)) return candidate;
+  }
+  for (let n = 1000; n < 10000; n++) {
+    const candidate = base + n;
+    if (!taken.has(candidate) && !isBanned(candidate, ip)) return candidate;
+  }
+  return base + crypto.randomInt(10000, 100000);
+}
 
 // ---------- الاتصال اللحظي ----------
 
@@ -177,8 +193,10 @@ io.on('connection', (socket) => {
   socket.on('join-guest', ({ name, gender }) => { if(db.site_settings[0].entryMode==='members') return fail('الدخول للأعضاء فقط حاليًا'); if(db.site_settings[0].maintenance) return fail('الموقع تحت الصيانة حاليًا، ارجع بعد شوي');
     name = cleanName(name); if (!name) return fail('اكتب اسمًا مستعارًا');
     if (isBanned(name, ip)) return fail('هذا الاسم أو العنوان محظور من الإدارة');
-    if (participants().some(p => p.name === name)) return fail('الاسم مستخدم الآن، اختر اسمًا آخر');
+    const requestedName = name;
+    name = uniqueGuestName(name, ip);
     enter({ id: uid(), name, gender: gender || '', role: 'guest', points: 100, roomId: null, status: '', avatar: '' });
+    if (name !== requestedName) socket.emit('notify', 'الاسم مستخدم، دخلت باسم ' + name);
   });
 
   socket.on('register', ({ name, password, gender }) => { if(db.site_settings[0].lockRegister) return fail('التسجيل مقفل مؤقتًا'); if(db.site_settings[0].entryMode==='guests') return fail('الدخول للزوار فقط حاليًا'); if (!rateOk('reg:'+ip, 5, 10*60*1000)) return fail('محاولات كثيرة، استنى شوي');
