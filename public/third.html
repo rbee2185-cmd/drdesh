@@ -4700,5 +4700,87 @@ var searchEl=$('userSearch');
 if(searchEl)new MutationObserver(build).observe(searchEl,{attributes:true,attributeFilter:['class']});
 })();
 </script>
+<style id="edmanCompressMore">
+/* Compress a bit more: desktop + mobile */
+html body header{height:56px!important;min-height:56px!important;max-height:56px!important;padding:4px 12px!important}
+html body #chatWrap{height:calc(100dvh - 56px)!important;max-height:calc(100dvh - 56px)!important}
+@media(min-width:761px){
+ html body #chatWrap>#users{flex:0 0 25%!important;width:25%!important;max-width:25%!important}
+ html body #chatWrap>#chatBox{flex:1 1 75%!important;width:75%!important;max-width:75%!important}
+}
+html body #users{padding:8px!important}
+html body #users #myCard{min-height:104px!important;height:104px!important;margin:0 0 8px!important;border-radius:16px!important}
+html body #myCard .edMyMain{padding:10px 4px 10px 12px!important;gap:10px!important}
+html body #myCard .edMyAvWrap{flex:0 0 68px!important;width:68px!important;height:68px!important}
+html body #myCard #myAvatar{width:68px!important;height:68px!important;border-radius:15px!important}
+html body #myCard .edMyAvWrap::after{width:15px!important;height:15px!important}
+html body #myCard #myName{font-size:16.5px!important}
+html body #myCard .edCoins{gap:6px!important}
+html body #myCard .edCoinIco{width:22px!important;height:22px!important;flex-basis:22px!important;font-size:12px!important}
+html body #myCard #myCoins{font-size:15px!important}
+html body #myCard .edWallet{width:34px!important;height:29px!important;flex-basis:34px!important}
+html body #myCard .edMyStrip{flex-basis:46px!important;width:46px!important}
+html body #myCard #edMenuBtn{width:40px!important;height:40px!important;flex-basis:40px!important}
+html body #users #panelTabs{margin:0 0 8px!important}
+html body #users #panelTabs #tabUsers,html body #users #panelTabs #tabRooms{min-height:40px!important;height:40px!important;font-size:14.5px!important;gap:6px!important}
+html body #users #panelTabs button svg{width:18px!important;height:18px!important}
+html body #users .edSearchWrap{height:44px!important;margin:0 0 4px!important}
+html body #users #userSearch{height:44px!important;font-size:14px!important;padding:0 14px!important}
+html body #users .edSearchWrap .edSort{flex-basis:46px!important;width:46px!important}
+html body #users #onlineCount{font-size:14.5px!important;padding:2px 4px!important}
+html body #userList .user{height:58px!important;min-height:58px!important;max-height:58px!important;padding:6px 8px!important;gap:9px!important}
+html body #userList .user .av{width:46px!important;height:46px!important;flex:0 0 46px!important;border-radius:13px!important}
+html body #userList .user .av img{width:46px!important;height:46px!important;border-radius:13px!important}
+html body #userList .user .av::after{width:12px!important;height:12px!important}
+html body #userList .user b{font-size:15px!important}
+html body #userList .user .gender{width:22px!important}
+html body #userList .user .gender svg{width:16px!important;height:16px!important}
+html body #users #panelRooms>div.proom{min-height:58px!important;padding:6px!important;gap:9px!important}
+html body #users #panelRooms>div.proom img{width:46px!important;height:46px!important}
+html body #users #panelRooms>div.proom b{font-size:14.5px!important}
+html body #users #panelRooms>div.proom small.proomDesc{font-size:12px!important}
+html body #edLiveStrip{min-height:36px!important;height:36px!important;padding:3px 10px!important;gap:8px!important;font-size:13.5px!important}
+html body #edLiveIco{width:28px!important;height:28px!important;flex:0 0 28px!important}
+html body #edLiveBtn{height:30px!important;font-size:13px!important;padding:0 12px!important}
+html body #chatBox>#composer{padding:4px 10px 8px!important;gap:2px 4px!important}
+html body #chatBox>#composer>.edTool,html body #chatBox>#composer>#pubRecBtn{width:34px!important;height:34px!important;flex:0 0 34px!important}
+html body #chatBox>#composer .edTool svg{width:21px!important;height:21px!important}
+html body #chatBox>#composer #edCompAvatar{width:42px!important;height:42px!important;flex:0 0 42px!important}
+html body #chatBox>#composer #msgInput{height:48px!important;font-size:15px!important}
+html body #chatBox>#composer>.mSend{width:46px!important;height:46px!important;flex:0 0 46px!important;max-width:46px!important}
+html body #rooms{gap:12px!important}
+html body #rooms .room{height:130px!important;min-height:130px!important;padding:14px 16px 12px 112px!important;border-radius:16px!important}
+html body #rooms .room .ic{left:12px!important;top:12px!important;width:84px!important;height:84px!important;border-radius:14px!important}
+html body #rooms .room .roomImg,html body #rooms .room .roomImg svg{width:84px!important;height:84px!important;border-radius:14px!important}
+html body #rooms .room b{font-size:17px!important;margin:14px 0 4px!important}
+html body #rooms .room small{font-size:13px!important}
+html body #rooms .room .occ{top:12px!important;right:16px!important;font-size:14px!important}
+html body .msg{font-size:15px!important}
+@media(max-width:760px){
+ html body #chatWrap>#users.open{top:56px!important}
+ html body #users #myCard{min-height:104px!important;height:104px!important}
+ html body #myCard .edMyAvWrap{flex-basis:68px!important;width:68px!important;height:68px!important}
+ html body #myCard #myAvatar{width:68px!important;height:68px!important}
+ html body.mEntered.edUsersFabOn #usersArrow{top:calc(env(safe-area-inset-top,0px) + 100px)!important;width:48px!important;height:48px!important}
+ html body #rooms .room{height:130px!important;min-height:130px!important;padding:14px 14px 12px 108px!important}
+}
+</style>
+<style id="edmanComposerIconsExact">
+html body #chatBox>#composer>.edTool,html body #chatBox>#composer>#pubRecBtn{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;display:grid!important;place-items:center!important;padding:0!important}
+html body #chatBox>#composer .edTool svg{width:28px!important;height:28px!important;fill:#007aff!important;stroke:none!important;display:block!important}
+html body #chatBox>#composer #edToolEmoji{order:1!important}
+html body #chatBox>#composer #edToolColor{order:2!important}
+html body #chatBox>#composer #pubRecBtn{order:3!important}
+html body #chatBox>#composer #edToolCam{order:4!important}
+html body #chatBox>#composer .edDots7{width:28px!important;height:28px!important;display:block!important}
+@media(max-width:760px){html body #chatBox>#composer>.edTool,html body #chatBox>#composer>#pubRecBtn{width:40px!important;height:40px!important;flex-basis:40px!important}}
+</style>
+<script id="edmanComposerIconsExactJs">
+(function(){
+var DOTS='<svg class="edDots7" viewBox="0 0 28 28"><circle cx="14" cy="14" r="4" fill="#007aff"/><circle cx="14" cy="4.5" r="3.4" fill="#ff3b30"/><circle cx="22.2" cy="9.2" r="3.4" fill="#ff9500"/><circle cx="22.2" cy="18.8" r="3.4" fill="#ffcc00"/><circle cx="14" cy="23.5" r="3.4" fill="#34c759"/><circle cx="5.8" cy="18.8" r="3.4" fill="#5ac8fa"/><circle cx="5.8" cy="9.2" r="3.4" fill="#af52de"/></svg>';
+function fix(){var c=document.getElementById('edToolColor');if(c&&!c.querySelector('.edDots7'))c.innerHTML=DOTS;}
+fix();[400,1200,2500].forEach(function(t){setTimeout(fix,t)});setInterval(fix,900);
+})();
+</script>
 </body>
 </html>
