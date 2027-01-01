@@ -4348,5 +4348,48 @@ bind();[400,1200,2500].forEach(function(t){setTimeout(bind,t)});
 })();
 </script>
 <style id="edmanOrderFix5">@media(max-width:760px){html body #users.open{right:0!important;left:auto!important}html body #usersArrow{z-index:120!important}html body header{position:relative!important;z-index:130!important}}</style>
+<style id="edmanUsersFabFix">
+@media(max-width:760px){
+ html body #usersArrow{display:none!important}
+ html body.mEntered.edUsersFabOn #usersArrow,html body.edUsersFabOn:not(.mInRoom) #usersArrow{display:grid!important;place-items:center!important;position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 118px)!important;inset-inline-start:auto!important;inset-inline-end:auto!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important;left:auto!important;z-index:9999!important;width:52px!important;min-width:52px!important;max-width:52px!important;height:52px!important;min-height:52px!important;max-height:52px!important;flex:none!important;margin:0!important;padding:0!important;border-radius:50%!important;background:#007aff!important;background-image:none!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 6px 18px rgba(0,122,255,.45)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;clip-path:none!important;overflow:visible!important}
+ html body.mEntered.edUsersFabOn #usersArrow svg{display:block!important;width:27px!important;height:27px!important;fill:#fff!important;stroke:#fff!important;visibility:visible!important;opacity:1!important}
+ html body.mEntered.edUsersFabOn #usersArrow .mMembersLabel:not(.mCount){display:none!important}
+ html body.mEntered.edUsersFabOn #usersArrow .mCount{display:inline-flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;top:-5px!important;left:-5px!important;min-width:21px!important;height:21px!important;padding:0 5px!important;box-sizing:border-box!important;border-radius:999px!important;background:#12b76a!important;color:#fff!important;border:2px solid #fff!important;font-size:11px!important;font-weight:900!important;line-height:1!important;visibility:visible!important;opacity:1!important}
+ html body #users.open{z-index:9998!important}
+}
+html body #edLiveStrip{background:var(--ed-bg,#cdd4de)!important;background-image:none!important;color:#111!important}
+html body #edLiveTxt{color:#111!important}
+html body #edLiveIco{background:#007aff!important}
+html body #edLiveIco svg{fill:#fff!important}
+html body #edLiveBtn{background:transparent!important;background-image:none!important;color:#007aff!important;border:1px solid rgba(0,122,255,.45)!important;box-shadow:none!important}
+html body #edLiveBtn svg{fill:#007aff!important}
+html body #edLiveBtn:hover{background:rgba(0,122,255,.10)!important}
+</style>
+<script id="edmanUsersFabFixJs">
+(function(){
+function fix(){
+ var a=document.getElementById('usersArrow');if(!a)return;
+ var mobile=window.innerWidth<=760;
+ var night=document.querySelector('button[onclick="toggleDark()"]');
+ if(mobile&&night){
+  night.removeAttribute('onclick');night.dataset.edNight='1';
+  if(!night.dataset.edNightBound){night.dataset.edNightBound='1';night.addEventListener('click',function(){if(typeof toggleDark==='function')toggleDark()})}
+ }
+ if(mobile&&a.parentElement!==document.body)document.body.appendChild(a);
+ var cnt=a.querySelector('.mCount');
+ if(!cnt){cnt=document.createElement('span');cnt.className='mCount';cnt.textContent='0';a.appendChild(cnt)}
+ var oc=document.getElementById('onlineCount');
+ var n=oc&&oc.textContent?oc.textContent.match(/\d+/):null;
+ if(n&&cnt.textContent!==n[0])cnt.textContent=n[0];
+ var cw=document.getElementById('chatWrap'),entry=document.getElementById('entry');
+ var inRoom=!!(cw&&cw.style.display&&cw.style.display!=='none'&&(!entry||entry.style.display==='none'));
+ document.body.classList.toggle('edUsersFabOn',mobile&&inRoom);
+ a.setAttribute('aria-label','المتواجدون');a.title='المتواجدون';
+}
+fix();setInterval(fix,400);
+window.addEventListener('resize',fix);
+window.addEventListener('orientationchange',function(){setTimeout(fix,150)});
+})();
+</script>
 </body>
 </html>
