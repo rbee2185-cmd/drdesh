@@ -1951,7 +1951,7 @@ ib.onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else{alert('م
 document.body.appendChild(ib);setInterval(()=>{ib.style.display=$('chatWrap').style.display==='none'?'block':'none'},500);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 </script>
-<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script><script>setInterval(()=>{const e=document.getElementById('entry');const b=document.getElementById('bubbles');if(b)b.style.display=e&&e.style.display!=='none'?'block':'none';if(e&&e.style.display==='none')document.body.style.setProperty('background','#19143d','important')},500)</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const n=document.getElementById('myName');if(n)n.textContent=me.name;const c=document.getElementById('myCoins');if(c)c.textContent=me.points;const a=document.getElementById('myAvatar');if(a)a.src=me.avatar||DEFAULT_AVATAR}},600)</script><script>setInterval(()=>{const r=document.getElementById('radioBar');['liveBtn'].forEach(id=>{const b=document.getElementById(id);if(r&&b&&b.parentElement!==r)r.appendChild(b)})},800)</script><script>function roomsBtn(){if(typeof me!=='undefined'&&me&&['admin','manager'].includes(me.role)){const l=document.getElementById('lobby');if(l){l.style.display=l.style.display==='none'?'block':'none';l.style.position='fixed';l.style.inset='60px 10px auto 10px';l.style.zIndex='120';l.style.background='#fff';l.style.borderRadius='16px';l.style.padding='12px';l.style.boxShadow='0 18px 50px #0003';l.style.maxHeight='70vh';l.style.overflow='auto'}}else leaveRoom()}</script><script>setInterval(()=>{const h=document.querySelector('header'),r=document.getElementById('roomHead'),c=document.getElementById('chatWrap'),n=document.getElementById('siteName');if(!h||!r||!c)return;const inRoom=c.style.display&&c.style.display!=='none';if(r.parentElement!==h){const anchor=n?n.parentElement:null;if(anchor&&anchor.parentElement===h)anchor.after(r);else h.prepend(r)}var _rd=inRoom?'flex':'none';if(r.style.display!==_rd)r.style.display=_rd},400)</script><script>
+<script>if(location.pathname==='/admin'){document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('h2');if(h)h.textContent='دخول المدير العام';})}</script><script>setInterval(()=>{const e=document.getElementById('entry');const b=document.getElementById('bubbles');if(b)b.style.display=e&&e.style.display!=='none'?'block':'none';},500)</script><script>setInterval(()=>{if(typeof me!=='undefined'&&me){const n=document.getElementById('myName');if(n)n.textContent=me.name;const c=document.getElementById('myCoins');if(c)c.textContent=me.points;const a=document.getElementById('myAvatar');if(a)a.src=me.avatar||DEFAULT_AVATAR}},600)</script><script>setInterval(()=>{const r=document.getElementById('radioBar');['liveBtn'].forEach(id=>{const b=document.getElementById(id);if(r&&b&&b.parentElement!==r)r.appendChild(b)})},800)</script><script>function roomsBtn(){if(typeof me!=='undefined'&&me&&['admin','manager'].includes(me.role)){const l=document.getElementById('lobby');if(l){l.style.display=l.style.display==='none'?'block':'none';l.style.position='fixed';l.style.inset='60px 10px auto 10px';l.style.zIndex='120';l.style.background='#fff';l.style.borderRadius='16px';l.style.padding='12px';l.style.boxShadow='0 18px 50px #0003';l.style.maxHeight='70vh';l.style.overflow='auto'}}else leaveRoom()}</script><script>setInterval(()=>{const h=document.querySelector('header'),r=document.getElementById('roomHead'),c=document.getElementById('chatWrap'),n=document.getElementById('siteName');if(!h||!r||!c)return;const inRoom=c.style.display&&c.style.display!=='none';if(r.parentElement!==h){const anchor=n?n.parentElement:null;if(anchor&&anchor.parentElement===h)anchor.after(r);else h.prepend(r)}var _rd=inRoom?'flex':'none';if(r.style.display!==_rd)r.style.display=_rd},400)</script><script>
 setInterval(function(){
  var labels={radioBtn:'تشغيل أو إيقاف الراديو',tabGuest:'دخول كزائر',tabMember:'دخول كعضو',tabRegister:'إنشاء حساب',tabManager:'دخول المدير',micBtn:'المايك الصوتي',usersArrow:'إظهار أو إخفاء المتواجدين',recBtn:'تسجيل رسالة صوتية',radioStation:'اختيار محطة الراديو',guestToggle:'الدخول كزائر',name:'الاسم المستعار',gender:'الجنس',password:'كلمة السر',roomSearch:'ابحث عن غرفة',userSearch:'ابحث عن مستخدم',msgInput:'اكتب رسالتك هنا',fontColor:'لون الخط',pmImg:'إرسال صورة خاصة',pmInput:'رسالة خاصة',pName:'الاسم',pStatus:'نبذة عني',newRoom:'اسم غرفة جديدة',rocketText:'رسالة صاروخية',myAvatar:'صورتي الشخصية',pAvatar:'الصورة الشخصية'};
  Object.keys(labels).forEach(function(id){var e=document.getElementById(id);if(e&&!e.getAttribute('aria-label'))e.setAttribute('aria-label',labels[id]);if(e&&e.tagName==='IMG'&&!e.alt)e.alt=labels[id];});
@@ -2544,7 +2544,7 @@ function applyMode(){
   var mobile=mq.matches;
   var myCard=$('myCard'),users=$('users');
   if(myCard&&header&&users){
-    if(myCard.parentElement!==header)header.appendChild(myCard);
+    if(myCard.parentElement!==users)users.prepend(myCard);
   }
   var pt=$('panelTabs');if(pt&&users&&pt.parentElement!==users){var s=$('userSearch');if(s)s.before(pt);else users.appendChild(pt)}
   var sn=$('siteName'),addr=header?header.querySelector('.addr'):null;
@@ -3505,7 +3505,7 @@ html body #entry,html body #lobby .card,html body #rooms .room{background:#fff!i
 </style>
 <script id="edmanThirdKeepLast">
 (function(){function keep(){['edmanThirdFinal','edmanThirdFinal2','edmanThirdFinal3','edmanButtonsFinal'].forEach(function(id){var el=document.getElementById(id);if(el&&el!==document.body.lastElementChild)document.body.appendChild(el);});document.body.style.setProperty('background','#cdd4de','important');}
-keep();setInterval(keep,800);})();
+keep();})();
 </script>
 <style id="edmanThirdFinal3">
 html body #chatBox>#composer>.mSend,html body #composer .mSend{background:#007aff!important;background-image:none!important;color:#fff!important}
@@ -3659,15 +3659,19 @@ function fix(){
  setIcon($('pmSend'),'send');
  document.querySelectorAll('.mUserActs .mChat').forEach(function(b){setIcon(b,'bubble')});
  document.querySelectorAll('.mUserActs .mProfile').forEach(function(b){setIcon(b,'person')});
+ var comp2=$('composer');
+ if(comp2&&!$('edCompAvatar')){var av=document.createElement('img');av.id='edCompAvatar';av.alt='';comp2.appendChild(av)} var ea=$('edCompAvatar');if(ea&&$('myAvatar')&&$('myAvatar').src&&ea.src!==$('myAvatar').src)ea.src=$('myAvatar').src; var mc=$('myCard'),us=$('users');if(mc&&us&&mc.parentElement!==us)us.prepend(mc);
+ var pmBox=document.querySelector('#pmListModal .box');
+ if(pmBox&&!$('edPmSeg')){var seg=document.createElement('div');seg.id='edPmSeg';seg.innerHTML='<button class="on" type="button">المحادثات</button><button type="button">الأصدقاء</button><button type="button">المحظورون</button>';seg.querySelectorAll('button').forEach(function(b){b.onclick=function(){seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});var h=pmBox.querySelector('h3');if(h)h.after(seg);else pmBox.prepend(seg)}
  var nav=$('bottomNav');
  if(nav){var bs=nav.querySelectorAll('button');
    if(bs[0]&&!bs[0].dataset.edIcon){var s0=bs[0].querySelector('small');bs[0].dataset.edIcon='home';bs[0].innerHTML=ICON.home+'<br>';if(s0)bs[0].appendChild(s0)}
    if(bs[1]&&!bs[1].dataset.edIcon){var s1=bs[1].querySelector('small'),bd=$('pmBadge');bs[1].dataset.edIcon='bubble';bs[1].innerHTML=ICON.bubble+'<br>';if(s1)bs[1].appendChild(s1);if(bd)bs[1].appendChild(bd)}
    if(bs[2]&&!bs[2].dataset.edIcon){var s2=bs[2].querySelector('small');bs[2].dataset.edIcon='person';bs[2].innerHTML=ICON.person+'<br>';if(s2)bs[2].appendChild(s2)}
  }
- ['edmanButtonsFinal'].forEach(function(id){var el=$(id);if(el&&el!==document.body.lastElementChild)document.body.appendChild(el)});
+
 }
-fix();setInterval(fix,150);
+fix();[300,900,1800,3200].forEach(function(t){setTimeout(fix,t)});
 })();
 </script>
 <style id="edmanFix4">
@@ -3730,10 +3734,129 @@ function fix(){
   t.querySelectorAll('button').forEach(function(b){b.onclick=function(){t.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')}});
   var card=lobby.querySelector('.card');if(card)card.prepend(t);else lobby.prepend(t);
  }
- ['edmanFix4'].forEach(function(id){var el=document.getElementById(id);if(el&&el!==document.body.lastElementChild)document.body.appendChild(el)});
+
 }
-fix();setInterval(fix,1000);
+fix();[400,1200,2500].forEach(function(t){setTimeout(fix,t)});
 })();
 </script>
-</body>
+
+<style id="edmanMeasuredFinal">
+/* Edman measured — static final layer, no reinjection */
+html body{--ed-blue:#007aff;--ed-bg:#cdd4de;--ed-grey:#e9ebef;--ed-text:#111;--ed-muted:#8e8e93;background:#efeff4!important;color:var(--ed-text)!important}
+html body header{background:#fff!important;background-image:none!important;box-shadow:0 1px 6px #0001!important;color:#111!important}
+html body header .edIcon{color:var(--ed-blue)!important}
+html body header .edIcon svg{fill:var(--ed-blue)!important}
+/* rooms: 3-col white cards */
+html body #lobby{background:#efeff4!important;padding:14px!important}
+html body #lobby .card{background:transparent!important;border:none!important;box-shadow:none!important;padding:0 0 12px!important}
+html body #lobbyTabs{display:flex!important;gap:0!important;background:transparent!important;padding:0!important;margin:0 0 12px!important}
+html body #lobbyTabs button{flex:1!important;min-height:48px!important;border-radius:0!important;background:#e9ebef!important;color:#111!important;font-weight:800!important;font-size:16px!important}
+html body #lobbyTabs button:first-child{border-radius:0 12px 12px 0!important}
+html body #lobbyTabs button:last-child{border-radius:12px 0 0 12px!important}
+html body #lobbyTabs button.on{background:linear-gradient(180deg,#2f9bff,#007aff)!important;color:#fff!important}
+html body #roomSearch{background:#e9ebef!important;border:none!important;border-radius:12px!important;min-height:48px!important}
+html body #rooms{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:14px!important;background:transparent!important;border-radius:0!important;overflow:visible!important}
+html body #rooms .room{position:relative!important;background:#fff!important;border:none!important;border-radius:20px!important;min-height:134px!important;padding:18px 20px 18px 154px!important;overflow:hidden!important;box-shadow:0 2px 12px #0001!important;cursor:pointer!important;text-align:right!important}
+html body #rooms .room .ic{position:absolute!important;left:0!important;top:0!important;width:134px!important;height:100%!important;display:block!important;background:#e9ebef!important}
+html body #rooms .room .ic img{width:134px!important;height:100%!important;object-fit:cover!important;border-radius:0!important;box-shadow:none!important}
+html body #rooms .room b{color:#111!important;font-size:19px!important;font-weight:900!important;display:block!important;margin-top:14px!important}
+html body #rooms .room small{color:#8e8e93!important;font-size:14px!important;display:block!important;margin-top:6px!important}
+html body #rooms .room .occ{position:absolute!important;top:14px!important;right:18px!important;background:transparent!important;color:#111!important;font-weight:800!important;padding:0!important}
+html body #rooms .room .occ svg{stroke:#007aff!important}
+/* inside 67/33 */
+html body #chatWrap{display:flex!important;gap:0!important;background:var(--ed-bg)!important;align-items:stretch!important}
+html body #users{flex:0 0 33%!important;width:33%!important;max-width:33%!important;background:#fff!important;border:none!important;border-radius:0!important;display:flex!important;flex-direction:column!important;height:100%!important;overflow:hidden!important;padding:12px!important;contain:layout style!important}
+html body #chatBox{flex:1 1 67%!important;width:67%!important;background:var(--ed-bg)!important;border:none!important;border-radius:0!important;display:flex!important;flex-direction:column!important}
+html body #myCard{order:1!important;flex:0 0 auto!important;background:#DDE3EC!important;border-radius:16px!important;padding:12px!important}
+html body #myCard #myAvatar{width:54px!important;height:54px!important;border-radius:14px!important;border:2px solid #fff!important}
+html body #panelTabs{order:2!important;flex:0 0 auto!important;display:flex!important;gap:3px!important;background:#e9ebef!important;border-radius:10px!important;padding:3px!important;margin:10px 0!important}
+html body #panelTabs button{flex:1!important;min-height:44px!important;border-radius:8px!important;background:transparent!important;color:#111!important;font-weight:800!important}
+html body #panelTabs button.on{background:linear-gradient(180deg,#2f9bff,#007aff)!important;color:#fff!important}
+html body #userSearch{order:3!important;flex:0 0 auto!important;background:#e9ebef!important;border:none!important;border-radius:10px!important;min-height:44px!important}
+html body #onlineCount{order:4!important;flex:0 0 auto!important;color:#111!important;font-weight:800!important}
+html body #userList,html body #panelRooms{order:5!important;flex:1 1 auto!important;min-height:180px!important;overflow-y:auto!important;overflow-x:hidden!important;contain:layout style!important;background:#fff!important}
+html body #userList .user{background:#fff!important;border-bottom:1px solid #f0f0f2!important;border-radius:0!important;margin:0!important;padding:10px 6px!important;box-shadow:none!important;min-height:64px!important}
+html body #users #radioBar{order:6!important;flex:0 0 118px!important;height:118px!important;max-height:118px!important;overflow:hidden!important;background:linear-gradient(120deg,#b9a7e6,#e8b7d4 60%,#f6c6a5)!important;border-radius:16px!important;margin-top:10px!important}
+html body #roomHead{background:#fff!important;min-height:56px!important;display:flex!important;align-items:center!important;gap:2px!important;padding:4px 10px!important;border-radius:0!important}
+html body #roomTitle{background:#e9ebef!important;color:#111!important;border-radius:99px!important;padding:8px 16px!important;font-weight:800!important}
+html body #roomHead>button,html body #mGift,html body #mStats,html body #mDots,html body #micBtn,html body #liveBtn{width:42px!important;height:42px!important;flex:none!important;border-radius:50%!important;background:transparent!important;color:#007aff!important}
+html body #roomHead>button svg{fill:#007aff!important;stroke:none!important}
+html body #msgs{background:var(--ed-bg)!important;flex:1 1 auto!important;overflow-y:auto!important}
+html body #msgs .msg{background:#fff!important;border-radius:18px!important;color:#111!important}
+/* composer icons above, avatar left blue frame, pill, send circle */
+html body #composer{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 6px!important;background:#fff!important;padding:8px 12px!important;border-top:1px solid #e5e5ea!important}
+html body #composer .mTool{order:1!important;width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;background:transparent!important;color:#007aff!important}
+html body #composer .mTool svg{fill:#007aff!important;stroke:none!important}
+html body #composer::after{content:""!important;order:2!important;flex:0 0 100%!important;height:0!important}
+html body #edCompAvatar{order:3!important;width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:12px!important;object-fit:cover!important;border:2px solid #007aff!important;background:#eef4ff!important}
+html body #composer #msgInput{order:4!important;flex:1 1 0!important;min-width:0!important;min-height:48px!important;background:#fff!important;border:1px solid rgba(0,0,0,.12)!important;border-radius:32px!important;padding:0 18px!important}
+html body #composer .mSend,html body #mSendBtn{order:5!important;width:48px!important;height:48px!important;flex:0 0 48px!important;border-radius:50%!important;background:#007aff!important;color:#fff!important}
+html body #bottomNav{background:#fff!important}
+html body #bottomNav button.mActive{color:#007aff!important}
+/* private floating panel + segmented */
+html body #pmListModal{background:transparent!important}
+html body #pmListModal .box{position:fixed!important;top:64px!important;right:12px!important;width:min(430px,94vw)!important;max-height:calc(100dvh - 90px)!important;overflow:auto!important;background:#fff!important;border-radius:20px!important;box-shadow:0 18px 50px #0003!important;color:#111!important}
+html body #edPmSeg{display:flex!important;gap:3px!important;background:#e9ebef!important;border-radius:10px!important;padding:3px!important;margin:10px 0!important}
+html body #edPmSeg button{flex:1!important;min-height:40px!important;border-radius:8px!important;background:transparent!important;color:#111!important;font-weight:800!important;border:none!important}
+html body #edPmSeg button.on{background:#fff!important;color:#111!important;box-shadow:0 1px 5px #0002!important}
+html body #pmModal .box{background:#fff!important;border-radius:20px!important;color:#111!important}
+html body #pmMsgs{background:#cdd4de!important;border-radius:16px!important;padding:10px!important}
+html body #pmInput{background:#fff!important;border-radius:32px!important;border:1px solid rgba(0,0,0,.12)!important}
+html body #pmSend{width:44px!important;height:44px!important;border-radius:50%!important;background:#007aff!important;color:#fff!important}
+/* profile cover blurred, square avatar, info cards */
+html body #profileModal .box{position:relative!important;background:#fff!important;border-radius:20px!important;color:#111!important;overflow:hidden!important;padding-top:150px!important}
+html body #profileModal .box::before{content:""!important;position:absolute!important;top:0!important;left:0!important;right:0!important;height:170px!important;background:linear-gradient(120deg,#b9a7e6,#e8b7d4,#cdd4de)!important;filter:blur(2px)!important}
+html body #profileModal .box>*{position:relative!important}
+html body #pAvatar{width:128px!important;height:128px!important;border-radius:20px!important;object-fit:cover!important;border:4px solid #fff!important;box-shadow:0 8px 24px #0002!important}
+html body #pInfo,html body #profileModal label{background:#f2f2f7!important;border-radius:14px!important;padding:12px!important;color:#111!important}
+html body #profileModal input,html body #profileModal textarea{background:#fff!important;border-radius:12px!important;border:1px solid #e5e5ea!important}
+@media(max-width:900px){html body #rooms{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:760px){
+ html body #rooms{grid-template-columns:1fr!important}
+ html body #rooms .room{min-height:104px!important;padding:14px 16px 14px 118px!important}
+ html body #rooms .room .ic,html body #rooms .room .ic img{width:104px!important}
+ html body #chatBox{flex:1 1 100%!important;width:100%!important}
+ html body #users{width:min(88vw,350px)!important;max-width:88vw!important}
+ html body #pmListModal .box{right:3vw!important;width:94vw!important}
+}
+</style>
+
+<style id="edmanMeasuredFix2">
+html body:has(#lobby[style*="block"]) #chatWrap,html body:has(#lobby[style*="block"]) #bottomNav{display:none!important}
+html body:has(#chatWrap[style*="flex"]) #lobby{display:none!important}
+html body #rooms .room{grid-column:auto!important;width:auto!important;max-width:none!important}
+html body #rooms .room .ic{border-radius:0!important}
+html body #chatWrap{grid-template-columns:67% 33%!important;width:100%!important;max-width:none!important}
+html body main{max-width:none!important;width:100%!important}
+html body #users{width:auto!important;max-width:none!important;min-width:0!important}
+html body #chatBox{width:auto!important;min-width:0!important}
+html body #composer{display:grid!important;grid-template-columns:repeat(6,42px) 1fr!important;grid-auto-rows:auto!important;align-items:center!important;gap:4px 6px!important}
+html body #composer .mTool{grid-row:1!important;order:0!important}
+html body #edCompAvatar{grid-row:2!important;grid-column:1!important;order:0!important}
+html body #composer #msgInput{grid-row:2!important;grid-column:2/7!important;order:0!important;width:auto!important}
+html body #composer .mSend,html body #mSendBtn{grid-row:2!important;grid-column:7!important;justify-self:end!important;order:0!important}
+html body #composer::after{display:none!important;content:none!important}
+@media(max-width:760px){html body #composer{grid-template-columns:repeat(6,38px) 1fr!important}html body #chatWrap{grid-template-columns:100%!important}}
+</style>
+
+<style id="edmanMeasuredFix3">
+html body #lobby #rooms{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:14px!important}
+html body #chatWrap>#users{flex:0 0 33%!important;width:33%!important;max-width:33%!important}
+html body #chatWrap>#chatBox{flex:1 1 67%!important;width:67%!important}
+html body #composer .mTool{grid-area:auto!important;grid-row:1!important}
+@media(max-width:900px){html body #lobby #rooms{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:760px){html body #lobby #rooms{grid-template-columns:1fr!important}html body #chatWrap>#users{width:min(88vw,350px)!important;max-width:88vw!important;flex:none!important}html body #chatWrap>#chatBox{width:100%!important}}
+</style>
+
+<style id="edmanMeasuredFix4">
+html body #chatBox>#composer{display:grid!important}
+html body #users>#myCard{display:flex!important;order:1!important;background:#DDE3EC!important;border-radius:16px!important;padding:12px!important;margin:0 0 10px!important}
+@media(max-width:760px){html body #users:not(.open){display:none!important}}
+</style>
+
+<style id="edmanMeasuredFix5">
+html body #chatBox>#composer{grid-template-columns:44px 1fr repeat(4,42px) 48px!important}
+@media(max-width:760px){html body #chatBox>#composer{grid-template-columns:44px 1fr repeat(4,38px) 48px!important}}
+</style>
+<style id="edmanMeasuredFix6">html body #chatBox>#composer #msgInput{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important}</style></body>
 </html>
