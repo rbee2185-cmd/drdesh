@@ -4110,5 +4110,243 @@ if(!bindTabs()){
 }
 })();
 </script>
+<style id="edmanOrderFinal">
+/* Edman order: room header / live strip / composer / sidebar menu */
+html body #roomHead{direction:ltr!important;display:flex!important;align-items:center!important;gap:4px!important;background:#fff!important;min-height:56px!important;padding:4px 10px!important;flex-wrap:nowrap!important;overflow:hidden!important}
+html body #roomHead>button[onclick="leaveRoom()"]{order:1!important;width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;font-size:32px!important;line-height:1!important;display:grid!important;place-items:center!important;padding:0!important;border:none!important;box-shadow:none!important}
+html body #roomTitle{order:2!important;background:#e9ebef!important;color:#111!important;border-radius:99px!important;padding:8px 16px!important;font-weight:800!important;font-size:15px!important;max-width:34%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #roomHead .sp{order:3!important;flex:1 1 0!important;min-width:0!important}
+html body #edRoomPm{order:4!important}html body #edRoomBell{order:5!important}html body #edRoomDots{order:6!important}
+html body .edRoomIcon{width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;display:grid!important;place-items:center!important;padding:0!important;border:none!important;box-shadow:none!important;cursor:pointer!important}
+html body .edRoomIcon:hover{background:rgba(0,122,255,.09)!important}
+html body .edRoomIcon svg{width:25px!important;height:25px!important;fill:#007aff!important;stroke:none!important}
+@media(min-width:761px){
+ html body #roomHead>#hiddenBtn,html body #roomHead>#micBtn,html body #roomHead>#liveBtn,html body #roomHead>#mGift,html body #roomHead>#mStats,html body #roomHead>#mDots,html body #roomHead>#clearPublicBtn,html body #roomHead>button:not([onclick="leaveRoom()"]):not(.edRoomIcon){display:none!important}
+ html body #bottomNav{display:none!important}
+}
+/* live strip */
+html body #edLiveStrip{direction:ltr!important;display:flex!important;align-items:center!important;gap:10px!important;background:linear-gradient(90deg,#8fa3b8,#6f87a0)!important;color:#fff!important;padding:7px 12px!important;min-height:46px!important;box-sizing:border-box!important;flex:0 0 auto!important}
+html body #edLiveLeft{display:flex!important;align-items:center!important;gap:9px!important;flex:1 1 auto!important;min-width:0!important}
+html body #edLiveIco{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:50%!important;background:#007aff!important;display:grid!important;place-items:center!important}
+html body #edLiveIco svg{width:20px!important;height:20px!important;fill:#fff!important}
+html body #edLiveTxt{color:#fff!important;font-weight:700!important;font-size:14.5px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #edLiveTxt .edLiveDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-inline-end:6px;vertical-align:1px}
+html body #edLiveBtn{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:7px!important;background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:99px!important;padding:7px 14px!important;font-weight:900!important;font-size:14.5px!important;cursor:pointer!important;box-shadow:none!important}
+html body #edLiveBtn svg{width:20px!important;height:20px!important;fill:#fff!important}
+html body #edLiveBtn:hover{background:rgba(255,255,255,.28)!important}
+/* composer order L->R */
+html body #composer{direction:ltr!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 6px!important;background:#fff!important;border-top:1px solid #e5e5ea!important;padding:6px 12px 10px!important;height:auto!important}
+html body #composer .edTool{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;display:grid!important;place-items:center!important;padding:0!important;border:none!important;box-shadow:none!important;cursor:pointer!important}
+html body #composer .edTool:hover{background:rgba(0,122,255,.09)!important}
+html body #composer .edTool svg{width:24px!important;height:24px!important;fill:#007aff!important;stroke:none!important}
+html body #composer #edToolEmoji{order:1!important}
+html body #composer #edToolColor{order:2!important}
+html body #composer #pubRecBtn{order:3!important}
+html body #composer #edToolCam{order:4!important}
+html body #composer::after{content:""!important;order:5!important;flex:0 0 100%!important;height:0!important}
+html body #composer #edCompAvatar{order:6!important;width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:13px!important;border:2.5px solid #007aff!important;object-fit:cover!important;box-sizing:border-box!important}
+html body #composer #msgInput{order:7!important;flex:1 1 0!important;min-width:0!important;height:48px!important;background:#f2f2f7!important;border:1px solid #d1d1d6!important;border-radius:32px!important;padding:0 18px!important;color:#111!important;direction:rtl!important;text-align:right!important}
+html body #composer .mSend{order:8!important;width:48px!important;height:48px!important;flex:0 0 48px!important;max-width:48px!important;border-radius:50%!important;background:#007aff!important;color:#fff!important;display:grid!important;place-items:center!important;padding:0!important;border:none!important;box-shadow:0 4px 14px rgba(0,122,255,.35)!important}
+html body #composer .mSend svg{width:23px!important;height:23px!important;fill:#fff!important}
+html body #composer>select#fontSize,html body #composer>#edGridTool{display:none!important}
+html body #composer>span.edColorWrap{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+html body .edDots{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important;width:20px!important;height:20px!important}
+html body .edDots i{display:block!important;border-radius:50%!important}
+html body .edDots i:nth-child(1){background:#ff3b30!important}html body .edDots i:nth-child(2){background:#ffcc00!important}
+html body .edDots i:nth-child(3){background:#34c759!important}html body .edDots i:nth-child(4){background:#007aff!important}
+/* sidebar menu */
+html body #myCard{position:relative!important}
+html body #edMenuBtn{margin-inline-start:auto!important;width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%!important;background:transparent!important;color:#007aff!important;display:grid!important;place-items:center!important;padding:0!important;border:none!important;box-shadow:none!important;cursor:pointer!important}
+html body #edMenuBtn:hover{background:rgba(0,122,255,.09)!important}
+html body #edMenuBtn svg{width:24px!important;height:24px!important;fill:#007aff!important}
+html body #users #edSideMenu{order:6!important;display:none!important;flex:0 1 auto!important;max-height:46%!important;overflow-y:auto!important;background:#fff!important;border:1px solid #eef0f3!important;border-radius:16px!important;padding:6px!important;margin-top:8px!important;box-shadow:0 6px 20px rgba(0,0,0,.07)!important}
+html body #users #edSideMenu.open{display:block!important}
+html body #users #radioBar{order:7!important}
+html body #edSideMenu .edMenuItem{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;background:#fff!important;color:#111!important;border:none!important;border-bottom:1px solid #f0f0f2!important;border-radius:10px!important;padding:11px 10px!important;font-size:15px!important;font-weight:700!important;text-align:right!important;cursor:pointer!important;box-shadow:none!important;box-sizing:border-box!important}
+html body #edSideMenu .edMenuItem:last-child{border-bottom:none!important}
+html body #edSideMenu .edMenuItem:hover{background:#eef4ff!important}
+html body #edSideMenu .edMenuItem .edMi{width:24px!important;flex:0 0 24px!important;text-align:center!important;font-size:18px!important}
+html body #edSideMenu .edMenuItem .edChev{margin-inline-start:auto!important;color:#c7c7cc!important;font-weight:900!important}
+html body #edSideMenu .edMenuItem.edLogout{color:#ff3b30!important}
+@media(max-width:760px){
+ html body #roomTitle{max-width:30%!important}
+ html body .edRoomIcon,html body #roomHead>button[onclick="leaveRoom()"]{width:38px!important;height:38px!important;flex-basis:38px!important}
+ html body #edLiveTxt{font-size:13px!important}
+ html body #composer .edTool{width:38px!important;height:38px!important;flex-basis:38px!important}
+}
+</style>
+<script id="edmanOrderJs">
+(function(){
+var ICON={
+ bubble:'<svg viewBox="0 0 24 24"><path d="M12 3C6.5 3 2 6.9 2 11.7c0 2.7 1.4 5.1 3.7 6.7-.2 1.2-.8 2.7-1.7 3.6 2.1-.1 4.2-1 5.5-2 .8.2 1.6.3 2.5.3 5.5 0 10-3.9 10-8.6S17.5 3 12 3z"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M12 22c1.4 0 2.5-1.1 2.5-2.5h-5C9.5 20.9 10.6 22 12 22zm7-6v-5c0-3.9-2.1-7.1-5.5-8.3V2h-3v.7C7.1 3.9 5 7.1 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>',
+ dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>',
+ menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16v2.2H4zm0 4.9h16v2.2H4zm0 4.9h16V18H4z"/></svg>',
+ video:'<svg viewBox="0 0 24 24"><path d="M17 10.5V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5l4 4v-11z"/></svg>',
+ cast:'<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-7.5-9.5a10 10 0 0 0 0 13l1.8-1.8a7.5 7.5 0 0 1 0-9.4zm15 0-1.8 1.8a7.5 7.5 0 0 1 0 9.4l1.8 1.8a10 10 0 0 0 0-13zM7 8a6 6 0 0 0 0 8l1.8-1.8a3.6 3.6 0 0 1 0-4.4zm10 0-1.8 1.8a3.6 3.6 0 0 1 0 4.4L17 16a6 6 0 0 0 0-8z"/></svg>',
+ emoji:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 6A1.8 1.8 0 1 1 8.5 11 1.8 1.8 0 0 1 8.5 8zm7 0a1.8 1.8 0 1 1 0 3 1.8 1.8 0 0 1 0-3zM12 18c-2.3 0-4.3-1.4-5.2-3.5h10.4C16.3 16.6 14.3 18 12 18z"/></svg>',
+ mic:'<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>',
+ cam:'<svg viewBox="0 0 24 24"><path d="M9 4L7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9zm3 14a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>'
+};
+function $(id){return document.getElementById(id)}
+function mkBtn(id,cls,icon,title,fn){var b=document.createElement('button');b.type='button';b.id=id;b.className=cls;b.title=title;b.setAttribute('aria-label',title);b.innerHTML=icon;b.onclick=fn;return b}
+function liveState(){
+ var host=null,stream=null;
+ try{host=liveHost}catch(e){}
+ try{stream=liveStream}catch(e){}
+ return {host:host,stream:stream};
+}
+function updateLive(){
+ var t=$('edLiveTxt'),b=$('edLiveBtn');if(!t||!b)return;
+ var s=liveState();
+ if(s.stream){t.innerHTML='<span class="edLiveDot"></span>أنت في البث المباشر الآن';b.innerHTML=ICON.cast+'<span>إيقاف البث</span>'}
+ else if(s.host){t.innerHTML='<span class="edLiveDot"></span>بث مباشر من '+(s.host.from||'');b.innerHTML=ICON.cast+'<span>مشاهدة البث</span>'}
+ else{t.textContent='لا أحد في البث المباشر حتى الآن';b.innerHTML=ICON.cast+'<span>بث مباشر</span>'}
+}
+function toggleSideMenu(force){
+ var m=$('edSideMenu');if(!m)return;
+ if(typeof force==='boolean')m.classList.toggle('open',force);else m.classList.toggle('open');
+}
+window.edToggleSideMenu=toggleSideMenu;
+function build(){
+ var rh=$('roomHead');
+ if(rh&&!$('edRoomPm')){
+  rh.appendChild(mkBtn('edRoomPm','edRoomIcon',ICON.bubble,'الخاص',function(){if(typeof openPmList==='function')openPmList()}));
+  rh.appendChild(mkBtn('edRoomBell','edRoomIcon',ICON.bell,'الإشعارات',function(){if(typeof toast==='function')toast('لا إشعارات جديدة')}));
+  rh.appendChild(mkBtn('edRoomDots','edRoomIcon',ICON.dots,'القائمة',function(){toggleSideMenu()}));
+ }
+ var chat=$('chatBox');
+ if(chat&&rh&&!$('edLiveStrip')){
+  var strip=document.createElement('div');strip.id='edLiveStrip';
+  strip.innerHTML='<div id="edLiveLeft"><span id="edLiveIco">'+ICON.video+'</span><span id="edLiveTxt">لا أحد في البث المباشر حتى الآن</span></div>';
+  var lb=mkBtn('edLiveBtn','',ICON.cast+'<span>بث مباشر</span>','بث مباشر',function(){
+   var s=liveState();
+   if(s.stream){if(typeof stopLive==='function')stopLive()}
+   else if(s.host){if(typeof watchLive==='function')watchLive()}
+   else if(typeof startLive==='function')startLive();
+   setTimeout(updateLive,600);
+  });
+  strip.appendChild(lb);
+  rh.after(strip);
+ }
+ /* composer tools */
+ var comp=$('composer');
+ if(comp){
+  comp.querySelectorAll('button').forEach(function(b){
+   var oc=b.getAttribute('onclick')||'';
+   if(oc.indexOf('toggleEmoji')>-1){b.id='edToolEmoji';b.classList.add('edTool','mTool');b.innerHTML=ICON.emoji;b.title='إيموجي';b.setAttribute('aria-label','إيموجي')}
+   if(oc.indexOf('pubImg')>-1){b.id='edToolCam';b.classList.add('edTool','mTool');b.innerHTML=ICON.cam;b.title='كاميرا / صورة';b.setAttribute('aria-label','كاميرا')}
+  });
+  var rec=$('pubRecBtn');
+  if(rec){rec.classList.add('edTool','mTool');rec.innerHTML=ICON.mic;rec.title='مايك';rec.setAttribute('aria-label','مايك')}
+  var fc=$('fontColor');
+  if(fc&&fc.parentElement&&fc.parentElement.tagName==='SPAN')fc.parentElement.classList.add('edColorWrap');
+  if(!$('edToolColor')){
+   var cb=mkBtn('edToolColor','edTool','<span class="edDots"><i></i><i></i><i></i><i></i></span>','لون الخط',function(){var i=$('fontColor');if(i)i.click()});
+   comp.appendChild(cb);
+  }
+  if(!$('edCompAvatar')){var av=document.createElement('img');av.id='edCompAvatar';av.alt='';comp.appendChild(av)}
+  var ea=$('edCompAvatar'),ma=$('myAvatar');
+  if(ea&&ma&&ma.src&&ea.src!==ma.src)ea.src=ma.src;
+  if(ea&&!ea.src&&window.DRD_AVATAR)ea.src=window.DRD_AVATAR;
+ }
+ /* sidebar menu */
+ var mc=$('myCard'),users=$('users');
+ if(mc&&!$('edMenuBtn')){
+  mc.appendChild(mkBtn('edMenuBtn','',ICON.menu,'القائمة',function(){toggleSideMenu()}));
+ }
+ if(users&&!$('edSideMenu')){
+  var items=[
+   ['👤','حسابي',function(){if(typeof openProfile==='function')openProfile()}],
+   ['🪙','شراء رصيد/العملات',function(){if(typeof openModal==='function')openModal('upgradeModal')}],
+   ['📊','ترقية حسابي',function(){if(typeof openModal==='function')openModal('upgradeModal')}],
+   ['🖼️','تغيير الصورة',function(){if(typeof openProfile==='function')openProfile()}],
+   ['🚫','قوائم الحظر',function(){if(typeof toast==='function')toast('ما عندك محظورين حاليًا')}],
+   ['⚙️','الاعدادات',function(){if(typeof openModal==='function')openModal('settingsModal')}],
+   ['📱','تطبيق شات قعدتنا',function(){if(typeof installApp==='function')installApp()}],
+   ['📋','الشكاوي',function(){if(typeof toast==='function')toast('للشكوى: اكبس على اسم المستخدم واختر بلاغ وبيوصل للإدارة')}],
+   ['📞','الاتصال بالادارة',function(){if(typeof toast==='function')toast('تواصل مع الإدارة بالخاص')}],
+   ['🔒','الخصوصية',function(){window.open('/privacy.html','_blank')}],
+   ['📜','الشروط',function(){if(typeof toast==='function')toast('احترم الجميع وممنوع الإساءة')}],
+   ['⏻','الخروج',function(){if(typeof doLogout==='function')doLogout()},'edLogout']
+  ];
+  var menu=document.createElement('div');menu.id='edSideMenu';
+  items.forEach(function(it){
+   var b=document.createElement('button');b.type='button';b.className='edMenuItem'+(it[3]?' '+it[3]:'');
+   b.innerHTML='<span class="edMi">'+it[0]+'</span><span>'+it[1]+'</span><span class="edChev">›</span>';
+   b.onclick=function(){toggleSideMenu(false);it[2]()};
+   menu.appendChild(b);
+  });
+  var rb=$('radioBar');
+  if(rb&&rb.parentElement===users)users.insertBefore(menu,rb);else users.appendChild(menu);
+ }
+ updateLive();
+}
+build();[400,1200,2500,5000].forEach(function(t){setTimeout(build,t)});
+setInterval(updateLive,1500);
+})();
+</script>
+<style id="edmanOrderFix2">
+html body #chatBox>#composer{direction:ltr!important;justify-content:flex-start!important;gap:4px 6px!important;padding:6px 12px 10px!important}
+html body #chatBox>#composer>.edTool,html body #chatBox>#composer>#pubRecBtn{width:40px!important;height:40px!important;flex:0 0 40px!important;margin:0!important;position:static!important;transform:none!important}
+html body #chatBox>#composer>#edToolEmoji{order:1!important}
+html body #chatBox>#composer>#edToolColor{order:2!important}
+html body #chatBox>#composer>#pubRecBtn{order:3!important}
+html body #chatBox>#composer>#edToolCam{order:4!important}
+html body #chatBox>#composer>#edCompAvatar{order:6!important;margin:0!important;position:static!important;transform:none!important}
+html body #chatBox>#composer>#msgInput{order:7!important;margin:0!important;height:48px!important;flex:1 1 0!important}
+html body #chatBox>#composer>.mSend{order:8!important;margin:0!important;position:static!important;transform:none!important}
+html body #chatBox>#roomHead{direction:ltr!important}
+html body #roomHead>#mTent,html body #roomHead>#hiddenBtn,html body #roomHead>#micBtn,html body #roomHead>#liveBtn,html body #roomHead>#mGift,html body #roomHead>#mStats,html body #roomHead>#mDots,html body #roomHead>#clearPublicBtn{display:none!important}
+@media(max-width:760px){html body #chatBox>#composer>.edTool,html body #chatBox>#composer>#pubRecBtn{width:38px!important;height:38px!important;flex-basis:38px!important}}
+</style>
+<style id="edmanOrderFix3">
+html body #chatBox>#composer{flex-wrap:wrap!important}
+html body #chatBox>#composer::after{content:""!important;order:5!important;flex:0 0 100%!important;height:0!important;display:block!important}
+html body #chatBox>#composer>.mToolFont{display:none!important}
+@media(max-width:760px){
+ html body #usersArrow{display:grid!important;place-items:center!important;position:fixed!important;top:118px!important;inset-inline-end:10px!important;z-index:90!important;width:46px!important;height:46px!important;border-radius:50%!important;background:#007aff!important;color:#fff!important;border:none!important;box-shadow:0 4px 14px rgba(0,122,255,.4)!important;padding:0!important;visibility:visible!important;opacity:1!important}
+ html body #usersArrow svg{width:26px!important;height:26px!important;fill:#fff!important;stroke:#fff!important}
+ html body #emojiBar{position:fixed!important;bottom:150px!important;left:8px!important;right:8px!important;z-index:130!important;background:#fff!important;border-radius:16px!important;box-shadow:0 8px 30px rgba(0,0,0,.25)!important;padding:12px!important;max-height:40vh!important;overflow:auto!important}
+}
+</style>
+<script id="edmanMobileToggleJs">
+(function(){
+document.addEventListener('click',function(e){
+ var bar=document.getElementById('emojiBar');
+ if(!bar||bar.style.display==='none'||!bar.offsetParent&&getComputedStyle(bar).display==='none')return;
+ if(getComputedStyle(bar).display==='none')return;
+ if(bar.contains(e.target))return;
+ var btn=document.getElementById('edToolEmoji');
+ if(btn&&(e.target===btn||btn.contains(e.target)))return;
+ bar.style.display='none';
+},true);
+})();
+</script>
+<style id="edmanOrderFix4">
+html body #chatBox>#composer{display:flex!important;grid-template-columns:none!important;grid-template-rows:none!important}
+@media(max-width:760px){
+ html body #users.open{display:flex!important;flex-direction:column!important;position:fixed!important;top:56px!important;bottom:0!important;inset-inline-end:0!important;inset-inline-start:auto!important;width:min(86vw,340px)!important;max-width:86vw!important;height:auto!important;max-height:none!important;z-index:95!important;background:#fff!important;color:#111!important;padding:12px!important;overflow:hidden!important;box-shadow:-8px 0 30px rgba(0,0,0,.18)!important;border-radius:0!important}
+ html body #emojiBar{bottom:162px!important;max-height:34vh!important}
+}
+</style>
+<script id="edmanUsersToggleJs">
+(function(){
+function bind(){
+ var a=document.getElementById('usersArrow'),u=document.getElementById('users');
+ if(!a||!u)return;if(a.dataset.edToggle){if(window.innerWidth<=760&&a.parentElement!==document.body)document.body.appendChild(a);return}
+ a.dataset.edToggle='1';a.removeAttribute('onclick');if(a.parentElement!==document.body)document.body.appendChild(a);
+ a.addEventListener('click',function(e){
+  e.preventDefault();e.stopPropagation();
+  if(window.innerWidth<=760){u.classList.toggle('open');u.style.removeProperty('display')}
+  else if(typeof toggleUsers==='function')toggleUsers();
+ });
+ var close=document.getElementById('mUsersClose');
+ if(close&&!close.dataset.edToggle){close.dataset.edToggle='1';close.addEventListener('click',function(){u.classList.remove('open')})}
+}
+bind();[400,1200,2500].forEach(function(t){setTimeout(bind,t)});
+})();
+</script>
+<style id="edmanOrderFix5">@media(max-width:760px){html body #users.open{right:0!important;left:auto!important}html body #usersArrow{z-index:120!important}html body header{position:relative!important;z-index:130!important}}</style>
 </body>
 </html>
