@@ -1608,11 +1608,12 @@ const FLAGS={'فلسطين':'🇵🇸','العراق':'🇮🇶','الأردن':
 const CODES={'فلسطين':'ps','العراق':'iq','الأردن':'jo','السعودية':'sa','مصر':'eg','الجزائر':'dz','سوريا':'sy','ليبيا':'ly','عمان':'om','المغرب':'ma','اليمن':'ye','الإمارات':'ae','لبنان':'lb','قطر':'qa','الكويت':'kw','تونس':'tn','البحرين':'bh'};
 function flagOf(name){const k=Object.keys(FLAGS).find(c=>name.includes(c));return k?FLAGS[k]:'💬'}
 function flagImg(name){const k=Object.keys(CODES).find(c=>name.includes(c));return k?`<img src="https://flagcdn.com/w80/${CODES[k]}.png" alt="" style="width:38px;height:27px;object-fit:cover;border-radius:4px;box-shadow:0 1px 3px #0003">`:'💬'}
+function roomImg(name){const ini=(name||'ق').trim().replace(/^خيمة\s*/,'').charAt(0)||'ق';return `<span class="roomImg" aria-hidden="true"><svg viewBox="0 0 134 134" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="rg${ini.charCodeAt(0)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a00"/><stop offset="1" stop-color="#ffc400"/></linearGradient></defs><rect width="134" height="134" fill="url(#rg${ini.charCodeAt(0)})"/><circle cx="102" cy="30" r="13" fill="#fff" opacity=".9"/><path d="M67 34 L112 104 H22 Z" fill="#fff"/><path d="M67 58 L88 104 H46 Z" fill="#ff8a00"/><path d="M67 34 V20 M67 20 h18 l-5 6 5 6 H67" stroke="#fff" stroke-width="5" fill="#e53935" stroke-linejoin="round"/><text x="67" y="126" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">${ini}</text></svg></span>`}
 function renderRooms(){const q=($('roomSearch')?.value||'').trim();
   $('rooms').innerHTML=rooms.filter(r=>!q||r.name.includes(q)).map(r=>
-  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':flagImg(r.name)}</div>
+  `<div class="room" onclick="joinRoom('${r.id}')"><div class="ic">${r.locked?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>':roomImg(r.name)}</div>
    <div><b>${esc(r.name)}</b><small>${esc(r.desc||'')}</small></div>
-   <div class="occ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5 6.5-5s6.5 1.5 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7"/></svg> ${r.online+((window._fakeRooms||{})[r.id]||0)}/${r.capacity}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
+   <div class="occ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5 6.5-5s6.5 1.5 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 7"/></svg> ${r.online+((window._fakeRooms||{})[r.id]||0)}</div></div>`).join('')||'<p>لا غرف مطابقة</p>'}
 function joinRoom(id){lastRoom=id;socket.emit('join-room',id)}
 socket.on('room-password',d=>{const pw=prompt('🔑 هذه الغرفة محمية بكلمة سر:');if(pw)socket.emit('join-room',{roomId:d.roomId,password:pw})});
 socket.on('room-joined',d=>{if(d.room&&d.room.id)lastRoom=d.room.id;$('lobby').style.display='none';$('chatWrap').style.display='flex';
@@ -2101,7 +2102,7 @@ roomsBox.style.display='block';roomsBox.innerHTML=(window.rooms||[]).map(r=>'<di
 document.getElementById('tabUsers').onclick=()=>{document.getElementById('tabUsers').classList.add('on');document.getElementById('tabRooms').classList.remove('on');roomsBox.style.display='none'}},1000)</script><script>function togglePmEmoji(){let b=document.getElementById('pmEmojiBar');if(!b){b=document.createElement('div');b.id='pmEmojiBar';b.style.cssText='background:#fff;border-radius:16px;box-shadow:0 8px 30px #0003;padding:12px;max-height:35vh;overflow:auto;font-size:34px;line-height:1.5';b.innerHTML=[...EMOJIS].map(e=>'<span style="cursor:pointer;display:inline-block" onclick="document.getElementById(\'pmInput\').value+=\''+e+'\';document.getElementById(\'pmEmojiBar\').style.display=\'none\';document.getElementById(\'pmInput\').focus()">'+e+'</span>').join(' ');document.getElementById('pmMsgs').after(b)}b.style.display=b.style.display==='none'?'block':'none'}</script><script>setInterval(()=>{const tr=document.getElementById('tabRooms'),tu=document.getElementById('tabUsers');if(!tr||tr._fixed)return;tr._fixed=1;
 tr.onclick=()=>{tr.classList.add('on');tu.classList.remove('on');let b=document.getElementById('panelRooms');if(!b){b=document.createElement('div');b.id='panelRooms';document.getElementById('users').appendChild(b)}
 document.querySelectorAll('#users .userRow,#userList').forEach(e=>e.style.display='none');b.style.display='block';
-b.innerHTML=rooms.map(r=>'<div class="room" style="display:flex;align-items:center;gap:8px;padding:8px;margin:6px;border-radius:14px;cursor:pointer" onclick="joinRoom(\''+r.id+'\')"><span style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:#f2f2f7;border-radius:10px;overflow:hidden">'+flagImg(r.name)+'</span><b style="flex:1">'+r.name+'</b><small>'+(r.online+((window._fakeRooms||{})[r.id]||0))+'/'+r.capacity+'</small></div>').join('')};
+b.innerHTML=rooms.map(r=>'<div class="room" style="display:flex;align-items:center;gap:8px;padding:8px;margin:6px;border-radius:14px;cursor:pointer" onclick="joinRoom(\''+r.id+'\')"><span style="width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:#f2f2f7;border-radius:10px;overflow:hidden">'+flagImg(r.name)+'</span><b style="flex:1">'+r.name+'</b><small>'+(r.online+((window._fakeRooms||{})[r.id]||0))+''</small></div>').join('')};
 tu.onclick=()=>{tu.classList.add('on');tr.classList.remove('on');const b=document.getElementById('panelRooms');if(b)b.style.display='none';document.querySelectorAll('#users .userRow,#userList').forEach(e=>e.style.display='')}},800)</script><script>setInterval(()=>{const b=document.getElementById('hiddenBtn');if(b&&typeof me!=='undefined'&&me&&me.role==='manager'){if(b.style.display!=='inline-flex')b.style.display='inline-flex';b.title='الدخول المخفي'}},700)</script><script>setInterval(()=>{const m=document.getElementById('adminModal');if(!m||document.getElementById('createAccBox'))return;const box=m.querySelector('.box');if(!box)return;
 const d=document.createElement('div');d.id='createAccBox';d.style.cssText='padding:12px;border-top:2px solid #eee';
 d.innerHTML='<h3>إضافة سوبر إداري / أدمن / مشرف</h3><input id="caName" placeholder="الاسم" style="width:100%;padding:10px;margin:4px 0"><input id="caPass" type="password" placeholder="كلمة السر" style="width:100%;padding:10px;margin:4px 0"><select id="caRole" style="width:100%;padding:10px;margin:4px 0"><option value="manager">سوبر إداري (مدير عام)</option><option value="admin">أدمن (إداري)</option><option value="moderator">مشرف</option><option value="pink">🌸 وردة القعدة (زهري للبنات، بدون صلاحيات)</option></select><button style="width:100%;padding:12px;background:#0a84ff;color:#fff;border:0;border-radius:12px;font-weight:800" onclick="socket.emit(\'admin-create-account\',{name:document.getElementById(\'caName\').value,password:document.getElementById(\'caPass\').value,role:document.getElementById(\'caRole\').value})">إنشاء الحساب</button>';
@@ -3858,5 +3859,83 @@ html body #users>#myCard{display:flex!important;order:1!important;background:#DD
 html body #chatBox>#composer{grid-template-columns:44px 1fr repeat(4,42px) 48px!important}
 @media(max-width:760px){html body #chatBox>#composer{grid-template-columns:44px 1fr repeat(4,38px) 48px!important}}
 </style>
-<style id="edmanMeasuredFix6">html body #chatBox>#composer #msgInput{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important}</style></body>
+<style id="edmanMeasuredFix6">html body #chatBox>#composer #msgInput{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important}</style>
+<style id="edmanRoomsExact">
+/* Edman rooms exact — designlang values #0B84FF/#007aff, orange #FF8A00→#FFC400, radius 18-20 */
+html body header{direction:ltr!important;background:#fff!important;background-image:none!important;min-height:84px!important;padding:12px 22px!important;gap:14px!important;border-bottom:1px solid #e5e7eb!important;box-shadow:none!important}
+html body header>div:first-child{display:flex!important;align-items:center!important;gap:14px!important;order:1!important}
+html body .edLogo{width:58px;height:58px;flex:none;border-radius:16px;background:linear-gradient(135deg,#ff8a00,#ffc400);display:grid;place-items:center;box-shadow:0 4px 14px rgba(255,138,0,.35)}
+html body .edLogo svg{width:38px;height:38px}
+html body header h1,html body #siteName{font-size:30px!important;font-weight:900!important;color:#111!important;direction:rtl!important;margin:0!important}
+html body header .sp{order:2!important;flex:1!important}
+html body header .edIcon{order:3!important}
+html body #meInfo{order:4!important;background:#eef0f3!important;color:#111!important;font-weight:800!important;font-size:15px!important;border-radius:999px!important;padding:10px 18px 10px 12px!important;display:flex!important;align-items:center!important;gap:10px!important;max-width:300px!important;direction:rtl!important}
+html body #meInfo::before{content:"";width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(135deg,#ff8a00,#ffc400);box-shadow:inset 0 0 0 3px #fff}
+html body #logoutBtn{order:5!important}
+html body #lobby{background:#f2f3f5!important;padding:18px 22px!important}
+html body #lobby .card{display:flex!important;flex-direction:column!important;background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important}
+html body #lobby .card>div:not(#lobbyTabs){order:1!important;direction:ltr!important;display:flex!important;align-items:center!important;gap:0!important;width:min(540px,100%)!important;position:relative!important;margin:0 0 14px!important}
+html body #lobby .card>div:not(#lobbyTabs)>button.ghost{display:none!important}
+html body #roomSearch{flex:1!important;width:100%!important;min-width:0!important;height:56px!important;background:#e6e9ef!important;border:none!important;outline:none!important;border-radius:999px!important;padding:0 58px 0 22px!important;font-size:17px!important;color:#111!important;text-align:left!important;direction:rtl!important}
+html body .edSort{position:absolute!important;right:6px!important;top:50%!important;transform:translateY(-50%)!important;width:44px!important;height:44px!important;border:none!important;border-radius:50%!important;background:#fff!important;color:#0b84ff!important;display:grid!important;place-items:center!important;cursor:pointer!important;padding:0!important}
+html body .edSort svg{width:24px;height:24px;fill:#0b84ff}
+html body #lobbyTabs{order:2!important;display:flex!important;direction:rtl!important;gap:9px!important;margin:0 0 18px!important;background:transparent!important;padding:0!important}
+html body #lobbyTabs button{flex:1!important;min-height:56px!important;border:none!important;border-radius:10px!important;background:#eef0f3!important;color:#111!important;font-size:19px!important;font-weight:900!important;box-shadow:0 2px 8px rgba(0,0,0,.06)!important}
+html body #lobbyTabs button.on{background:linear-gradient(180deg,#1597ff,#006bff)!important;color:#fff!important}
+html body #rooms{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:18px!important;background:transparent!important;overflow:visible!important;border-radius:0!important}
+html body #rooms .room{position:relative!important;display:block!important;background:#fff!important;background-image:none!important;border:none!important;border-radius:20px!important;min-height:166px!important;padding:24px 22px 20px 170px!important;margin:0!important;overflow:hidden!important;box-shadow:0 3px 14px rgba(15,23,42,.07)!important;text-align:right!important;cursor:pointer!important}
+html body #rooms .room:hover{transform:translateY(-2px)!important;box-shadow:0 8px 22px rgba(15,23,42,.12)!important}
+html body #rooms .room .ic{position:absolute!important;left:16px!important;top:16px!important;width:134px!important;height:134px!important;display:block!important;background:transparent!important;border-radius:18px!important;overflow:hidden!important}
+html body #rooms .room .roomImg,html body #rooms .room .roomImg svg{display:block!important;width:134px!important;height:134px!important;border-radius:18px!important}
+html body #rooms .room b{display:block!important;color:#111!important;font-size:22px!important;font-weight:900!important;line-height:1.35!important;margin:22px 0 6px!important}
+html body #rooms .room small{display:block!important;color:#6b7280!important;font-size:16px!important;line-height:1.6!important}
+html body #rooms .room .occ{position:absolute!important;top:16px!important;right:20px!important;background:transparent!important;color:#333!important;font-size:16px!important;font-weight:800!important;padding:0!important;display:flex!important;align-items:center!important;gap:5px!important}
+html body #rooms .room .occ svg{stroke:#8e8e93!important}
+@media(max-width:1000px){html body #rooms{grid-template-columns:repeat(2,1fr)!important}}
+@media(max-width:760px){
+ html body header{min-height:64px!important;padding:8px 12px!important}
+ html body .edLogo{width:44px;height:44px;border-radius:13px}html body .edLogo svg{width:29px;height:29px}
+ html body header h1,html body #siteName{font-size:21px!important}
+ html body #meInfo{font-size:12px!important;padding:6px 10px 6px 6px!important;max-width:150px!important}html body #meInfo::before{width:28px;height:28px;border-radius:9px}
+ html body #lobby{padding:12px!important}
+ html body #rooms{grid-template-columns:1fr!important;gap:12px!important}
+ html body #rooms .room{min-height:128px!important;padding:18px 16px 16px 124px!important}
+ html body #rooms .room .ic,html body #rooms .room .roomImg,html body #rooms .room .roomImg svg{width:96px!important;height:96px!important}
+ html body #rooms .room b{font-size:19px!important;margin-top:16px!important}
+ html body #lobbyTabs button{min-height:50px!important;font-size:17px!important}
+}
+</style>
+<script id="edmanRoomsExactJs">
+(function(){
+ function fix(){
+  var h=document.getElementById('siteName');
+  if(h&&!document.querySelector('.edLogo')){h.textContent='شات قعدتنا';var s=document.createElement('span');s.className='edLogo';s.innerHTML='<svg viewBox="0 0 48 48"><path d="M24 10 L42 38 H6 Z" fill="#fff"/><path d="M24 22 L33 38 H15 Z" fill="#ff8a00"/><path d="M24 10 V4 M24 4 h11 l-3 4 3 4 H24" stroke="#fff" stroke-width="3" fill="#e53935" stroke-linejoin="round"/></svg>';h.parentElement.prepend(s)}
+  var inp=document.getElementById('roomSearch');
+  if(inp&&!document.querySelector('.edSort')){inp.placeholder='بحث عن غرف';var b=document.createElement('button');b.type='button';b.className='edSort';b.title='فرز الغرف';b.setAttribute('aria-label','فرز الغرف');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm3 5h10v2H7zm3 5h4v2h-4z"/></svg>';inp.parentElement.appendChild(b)}
+ }
+ fix();document.addEventListener('DOMContentLoaded',fix);[400,1200].forEach(function(t){setTimeout(fix,t)});
+})();
+</script>
+
+<style id="edmanRoomsExact2">
+html body header{overflow:visible!important;height:auto!important}
+html body header>div:first-child{flex:none!important;direction:ltr!important}
+html body header h1,html body #siteName{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;flex:none!important}
+html body #meInfo{width:auto!important;min-width:190px!important;max-width:320px!important;overflow:visible!important;text-overflow:clip!important}
+html body #lobby .card>div:not(#lobbyTabs){margin-right:auto!important;margin-left:0!important}
+@media(max-width:760px){html body #meInfo{min-width:0!important;width:52px!important;padding:6px!important}html body #meInfo{font-size:0!important}html body header .edIcon{width:38px!important;height:38px!important}}
+</style>
+
+<style id="edmanRoomsExact3">
+html body header .edBrand{display:flex!important;align-items:center!important;gap:14px!important;order:1!important;flex:none!important;width:auto!important;height:auto!important}
+html body header .edBrand .addr{display:none!important}
+</style>
+<script id="edmanRoomsExactJs2">
+(function(){var n=0;function fix(){n++;var h=document.getElementById('siteName');if(h){h.parentElement.classList.add('edBrand');if(h.textContent.trim()!=='شات قعدتنا')h.textContent='شات قعدتنا';if(!h.parentElement.querySelector('.edLogo')){var s=document.createElement('span');s.className='edLogo';s.innerHTML='<svg viewBox="0 0 48 48"><path d="M24 10 L42 38 H6 Z" fill="#fff"/><path d="M24 22 L33 38 H15 Z" fill="#ff8a00"/></svg>';h.parentElement.prepend(s)}}
+var mi=document.getElementById('meInfo'),mn=document.getElementById('myName');if(mi&&!mi.textContent.trim()&&mn&&mn.textContent.trim())mi.textContent=mn.textContent.trim();
+if(n<12)setTimeout(fix,700)}fix()})();
+</script>
+
+<style id="edmanRoomsExact4">@media(max-width:760px){html body header{gap:6px!important}html body header .edIcon{width:34px!important;height:34px!important;flex:none!important}html body #meInfo{width:44px!important;min-width:44px!important;max-width:44px!important;flex:none!important;padding:5px!important;justify-content:center!important}html body #meInfo::before{width:30px;height:30px}}</style>
+</body>
 </html>
