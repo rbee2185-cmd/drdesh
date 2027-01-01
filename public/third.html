@@ -4391,5 +4391,194 @@ window.addEventListener('resize',fix);
 window.addEventListener('orientationchange',function(){setTimeout(fix,150)});
 })();
 </script>
+<style id="edmanPrivateProfileFix">
+/* ===== Edman private panel/window + mobile profile fix (final layer) ===== */
+html body #pmListModal,html body #pmModal,html body #profileModal{z-index:10060!important}
+html body #pmModal{z-index:10070!important}
+html body #profileModal{z-index:10080!important}
+/* --- private list panel: 47% desktop, full height below header --- */
+html body #pmListModal{padding:0!important;background:rgba(0,0,0,.25)!important;align-items:stretch!important;justify-content:flex-end!important}
+html body #pmListModal .box{position:fixed!important;top:64px!important;right:0!important;left:auto!important;bottom:0!important;width:47vw!important;max-width:47vw!important;height:calc(100dvh - 64px)!important;max-height:calc(100dvh - 64px)!important;margin:0!important;border-radius:20px 0 0 0!important;background:#fff!important;color:#111!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;padding:14px 16px 24px!important;box-shadow:-18px 0 50px rgba(0,0,0,.18)!important;box-sizing:border-box!important}
+html body #pmListModal .box>h3{font-size:20px!important;margin:4px 0 10px!important;color:#111!important}
+html body #edPmSeg{display:flex!important;gap:3px!important;background:#e9ebef!important;border-radius:12px!important;padding:4px!important;margin:10px 0 14px!important}
+html body #edPmSeg button{flex:1!important;min-height:44px!important;border-radius:9px!important;background:transparent!important;background-image:none!important;color:#111!important;font-weight:800!important;font-size:15px!important;border:none!important;box-shadow:none!important}
+html body #edPmSeg button.on{background:#fff!important;color:#111!important;box-shadow:0 1px 5px rgba(0,0,0,.15)!important}
+html body #pmListBody{display:grid!important;gap:0!important}
+html body #pmListBody>button.edPmRow{display:flex!important;align-items:center!important;gap:14px!important;height:95px!important;min-height:95px!important;width:100%!important;background:#fff!important;background-image:none!important;color:#111!important;border:none!important;border-bottom:1px solid #eef0f3!important;border-radius:0!important;padding:8px 6px!important;text-align:right!important;box-sizing:border-box!important}
+html body #pmListBody .edPmAv{width:80px!important;height:80px!important;flex:0 0 80px!important;border-radius:18px!important;object-fit:cover!important}
+html body #pmListBody .edPmMeta{flex:1!important;min-width:0!important;text-align:right!important}
+html body #pmListBody .edPmMeta b{display:block!important;font-size:17px!important;color:#111!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #pmListBody .edPmMeta small{display:block!important;color:#8a8f98!important;font-size:13px!important;margin-top:4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #pmListBody .edPmTime{flex:none!important;color:#8a8f98!important;font-size:12px!important;align-self:flex-start!important;margin-top:10px!important}
+/* --- private window: 44% centered, full height --- */
+html body #pmModal{padding:0!important;background:rgba(0,0,0,.25)!important;align-items:stretch!important;justify-content:center!important}
+html body #pmModal .box{position:relative!important;width:44vw!important;max-width:44vw!important;height:100dvh!important;max-height:100dvh!important;margin:0 auto!important;border-radius:0!important;background:#fff!important;color:#111!important;display:flex!important;flex-direction:column!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important}
+html body #pmModal .edPmHead{direction:ltr!important;display:flex!important;align-items:center!important;gap:12px!important;height:112px!important;min-height:112px!important;padding:14px 18px!important;background:#fff!important;border-bottom:1px solid #eef0f3!important;box-sizing:border-box!important;flex:none!important}
+html body #pmModal .edPmHeadAv{width:62px!important;height:62px!important;flex:0 0 62px!important;border-radius:16px!important;object-fit:cover!important}
+html body #pmModal #pmTitle{flex:1!important;margin:0!important;font-size:19px!important;font-weight:800!important;color:#111!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #pmModal .edPmHead button{width:46px!important;height:46px!important;flex:0 0 46px!important;border-radius:50%!important;background:transparent!important;background-image:none!important;color:#007aff!important;border:none!important;box-shadow:none!important;display:grid!important;place-items:center!important;padding:0!important;font-size:22px!important}
+html body #pmModal .edPmHead button svg{width:26px!important;height:26px!important;stroke:#007aff!important;fill:none!important}
+html body #pmModal .edPmHead button.edPmVideoBtn{display:none!important}
+html body #pmMsgs{flex:1 1 auto!important;max-height:none!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;background:#fff!important;border-radius:0!important;padding:16px!important;position:relative!important}
+html body #pmMsgs .pm{background:#f2f2f7!important;color:#111!important;border-radius:16px!important}
+html body #edPmEmpty{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:14px!important;pointer-events:none!important;background:#fff!important}
+html body #edPmEmpty img{width:270px!important;height:270px!important;max-width:70vw!important;max-height:70vw!important;border-radius:36px!important;object-fit:cover!important;opacity:.92!important}
+html body #edPmEmpty .edPmEmptyName{font-size:22px!important;font-weight:800!important;color:rgba(0,0,0,.28)!important}
+html body #pmModal .edPmComposer{direction:ltr!important;display:flex!important;align-items:center!important;gap:6px!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;background:#fff!important;border-top:1px solid #eef0f3!important;flex:none!important;margin:0!important}
+html body #pmModal .edPmComposer>button{width:46px!important;height:46px!important;flex:0 0 46px!important;border-radius:50%!important;background:transparent!important;background-image:none!important;color:#007aff!important;border:none!important;box-shadow:none!important;display:grid!important;place-items:center!important;padding:0!important}
+html body #pmModal .edPmComposer>button svg{width:27px!important;height:27px!important;fill:#007aff!important;stroke:none!important}
+html body #pmModal .edPmComposer>button.edPmGiftBtn{display:none!important}
+html body #pmModal #pmInput{flex:1 1 auto!important;min-width:0!important;height:50px!important;background:#fff!important;border:1px solid rgba(0,0,0,.14)!important;border-radius:32px!important;padding:0 18px!important;color:#111!important;font-size:16px!important;text-align:right!important}
+html body #pmModal #edPmSend{width:50px!important;height:50px!important;flex:0 0 50px!important;border-radius:50%!important;background:#007aff!important;color:#fff!important}
+html body #pmModal #edPmSend svg{fill:#fff!important}
+html body #pmModal #edPmSend:disabled{background:#bcd9ff!important;color:#fff!important;opacity:1!important;cursor:default!important}
+/* --- profile: scrollable, close X always visible --- */
+html body #profileModal{padding:10px!important;align-items:flex-start!important;overflow:hidden!important}
+html body #profileModal .box{width:min(560px,100%)!important;max-height:calc(100dvh - 20px)!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;overscroll-behavior:contain!important;margin:auto!important;box-sizing:border-box!important}
+html body #edProfileX{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 14px)!important;left:14px!important;right:auto!important;z-index:10090!important;width:46px!important;height:46px!important;border-radius:50%!important;background:#fff!important;background-image:none!important;color:#007aff!important;border:1px solid rgba(0,0,0,.12)!important;box-shadow:0 6px 18px rgba(0,0,0,.22)!important;font-size:22px!important;font-weight:800!important;display:none!important;place-items:center!important;padding:0!important;line-height:1!important}
+html body #profileModal[style*="flex"] #edProfileX,html body #profileModal.edOpen #edProfileX{display:grid!important}
+@media(max-width:760px){
+ html body #pmListModal .box{top:0!important;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}
+ html body #pmModal .box{width:100vw!important;max-width:100vw!important}
+ html body #pmModal .edPmHead{height:96px!important;min-height:96px!important;padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important}
+ html body #edPmEmpty img{width:min(270px,68vw)!important;height:min(270px,68vw)!important}
+ html body #profileModal{padding:0!important}
+ html body #profileModal .box{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important}
+}
+</style>
+<script id="edmanPrivateProfileFixJs">
+(function(){
+function $(id){return document.getElementById(id)}
+var ICON={
+ emoji:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 6A1.8 1.8 0 1 1 8.5 11.6 1.8 1.8 0 0 1 8.5 8zm7 0A1.8 1.8 0 1 1 15.5 11.6 1.8 1.8 0 0 1 15.5 8zM12 18.2c-2.3 0-4.3-1.2-5.4-3l1.7-1c.8 1.3 2.1 2 3.7 2s2.9-.7 3.7-2l1.7 1c-1.1 1.8-3.1 3-5.4 3z"/></svg>',
+ camera:'<svg viewBox="0 0 24 24"><path d="M9 3h6l1.5 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5L9 3zm3 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>',
+ mic:'<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm6-3a6 6 0 0 1-11.3 2.7l-1.6 1A8 8 0 0 0 11 19.9V22h2v-2.1a8 8 0 0 0 5.9-4.2l-1.6-1A6 6 0 0 1 18 12z"/></svg>',
+ send:'<svg viewBox="0 0 24 24"><path d="M12 3l7 7-1.8 1.8L13 7.6V21h-2V7.6l-4.2 4.2L5 10l7-7z"/></svg>',
+ phone:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
+};
+function targetUser(){
+ try{
+  if(typeof pmTarget!=='undefined'&&pmTarget){
+   if(typeof users!=='undefined'&&Array.isArray(users)){var u=users.find(function(x){return x.id===pmTarget.id});if(u)return u}
+   return pmTarget;
+  }
+ }catch(e){}
+ return null;
+}
+function avatarOf(u){return (u&&u.avatar)||(typeof DEFAULT_AVATAR!=='undefined'?DEFAULT_AVATAR:'')}
+function setupTabs(){
+ var seg=$('edPmSeg');if(!seg)return;
+ var btns=seg.querySelectorAll('button');
+ var labels=['الأعضاء المسجلين','غير مرغوب فيه'];
+ if(btns.length!==2||btns[0].textContent.trim()!==labels[0]){
+  seg.innerHTML='';
+  labels.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t;if(i===0)b.className='on';b.onclick=function(){seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on')};seg.appendChild(b)});
+ }
+}
+function setupRows(){
+ var body=$('pmListBody');if(!body)return;
+ body.querySelectorAll('button').forEach(function(b){
+  if(b.classList.contains('edPmRow'))return;
+  var name=(b.querySelector('b')?b.querySelector('b').textContent:'').trim();
+  var last=(b.querySelector('small')?b.querySelector('small').textContent:'').trim();
+  var u=null;try{if(typeof users!=='undefined')u=users.find(function(x){return x.name===name})}catch(e){}
+  b.classList.add('edPmRow');b.innerHTML='';
+  var img=document.createElement('img');img.className='edPmAv';img.alt='';img.src=avatarOf(u);
+  var meta=document.createElement('span');meta.className='edPmMeta';
+  var bb=document.createElement('b');bb.textContent=name;
+  var sm=document.createElement('small');sm.textContent=last;
+  meta.appendChild(bb);meta.appendChild(sm);
+  var time=document.createElement('span');time.className='edPmTime';time.textContent='';
+  b.appendChild(img);b.appendChild(meta);b.appendChild(time);
+ });
+}
+function setupPm(){
+ var modal=$('pmModal');if(!modal)return;
+ var box=modal.querySelector('.box');if(!box)return;
+ var head=box.children[0];
+ if(head&&!head.classList.contains('edPmHead')){
+  head.classList.add('edPmHead');
+  var av=document.createElement('img');av.className='edPmHeadAv';av.id='edPmHeadAv';av.alt='';
+  head.insertBefore(av,head.firstChild);
+  var btns=head.querySelectorAll('button');
+  btns.forEach(function(b){
+   var oc=b.getAttribute('onclick')||'';
+   if(oc.indexOf('startCall(true)')>-1)b.classList.add('edPmVideoBtn');
+   else if(oc.indexOf('startCall')>-1){b.innerHTML=ICON.phone;b.title='اتصال';b.setAttribute('aria-label','اتصال')}
+   else if(oc.indexOf('closeModal')>-1){b.textContent='✕';b.title='إغلاق';b.setAttribute('aria-label','إغلاق')}
+  });
+ }
+ var u=targetUser();
+ var hav=$('edPmHeadAv');if(hav)hav.src=avatarOf(u);
+ var title=$('pmTitle');if(title&&u&&u.name)title.textContent=u.name;
+ /* composer order L->R: emoji, camera, input, mic, send */
+ var input=$('pmInput');
+ if(input){
+  input.placeholder='رسالة';
+  var comp=input.parentElement;
+  if(comp&&!comp.classList.contains('edPmComposer')){
+   comp.classList.add('edPmComposer');
+   var emojiBtn=null,camBtn=null,micBtn=null,sendBtn=null;
+   comp.querySelectorAll('button').forEach(function(b){
+    var oc=b.getAttribute('onclick')||'';
+    if(oc.indexOf('togglePmEmoji')>-1){emojiBtn=b;b.innerHTML=ICON.emoji;b.title='رموز تعبيرية'}
+    else if(oc.indexOf('pmImg')>-1){camBtn=b;b.innerHTML=ICON.camera;b.title='كاميرا'}
+    else if(b.id==='recBtn'||oc.indexOf('toggleRec')>-1){micBtn=b;b.innerHTML=ICON.mic;b.title='ميكروفون'}
+    else if(oc.indexOf('sendGift')>-1){b.classList.add('edPmGiftBtn')}
+    else if(oc.indexOf('sendPm')>-1){sendBtn=b}
+   });
+   if(sendBtn){sendBtn.id='edPmSend';sendBtn.innerHTML=ICON.send;sendBtn.title='إرسال';sendBtn.setAttribute('aria-label','إرسال')}
+   [emojiBtn,camBtn,input,micBtn,sendBtn].forEach(function(el){if(el)comp.appendChild(el)});
+   var upd=function(){if(sendBtn)sendBtn.disabled=!input.value.trim()};
+   input.addEventListener('input',upd);upd();
+   comp._edUpd=upd;
+  }else if(comp&&comp._edUpd)comp._edUpd();
+ }
+ /* empty state */
+ var msgs=$('pmMsgs');
+ if(msgs){
+  var hasMsg=!!msgs.querySelector('.pm');
+  var empty=$('edPmEmpty');
+  if(!hasMsg){
+   if(!empty){empty=document.createElement('div');empty.id='edPmEmpty';empty.innerHTML='<img alt=""><div class="edPmEmptyName"></div>';msgs.appendChild(empty)}
+   var img=empty.querySelector('img');if(img)img.src=avatarOf(u);
+   var nm=empty.querySelector('.edPmEmptyName');if(nm)nm.textContent=(u&&u.name)||'';
+   empty.style.display='flex';
+  }else if(empty)empty.style.display='none';
+ }
+}
+function setupProfile(){
+ var modal=$('profileModal');if(!modal)return;
+ if(!$('edProfileX')){
+  var x=document.createElement('button');x.id='edProfileX';x.type='button';x.textContent='✕';x.title='إغلاق';x.setAttribute('aria-label','إغلاق الملف الشخصي');
+  x.onclick=function(){if(typeof closeModal==='function')closeModal('profileModal');else modal.style.display='none';modal.classList.remove('edOpen')};
+  modal.appendChild(x);
+ }
+ var open=modal.style.display&&modal.style.display!=='none';
+ modal.classList.toggle('edOpen',!!open);
+ var box=modal.querySelector('.box');
+ if(box){box.style.overflowY='auto';box.style.webkitOverflowScrolling='touch'}
+}
+function keepUsersOpen(){
+ var u=$('users');if(u){u.style.removeProperty('display');if(window.innerWidth<=760)u.classList.add('open')}
+}
+function wrap(){
+ if(typeof openPmList==='function'&&!openPmList._edWrapped){
+  var origList=openPmList;
+  openPmList=function(){var r=origList.apply(this,arguments);keepUsersOpen();setupTabs();setupRows();return r};
+  openPmList._edWrapped=true;
+ }
+ if(typeof openPm==='function'&&!openPm._edWrapped){
+  var origPm=openPm;
+  openPm=function(){var r=origPm.apply(this,arguments);keepUsersOpen();setTimeout(setupPm,30);return r};
+  openPm._edWrapped=true;
+ }
+}
+function tick(){wrap();setupTabs();setupRows();setupPm();setupProfile()}
+tick();setInterval(tick,600);
+var body=$('pmListBody');if(body)new MutationObserver(function(){setupRows()}).observe(body,{childList:true});
+var msgs=$('pmMsgs');if(msgs)new MutationObserver(function(){setupPm()}).observe(msgs,{childList:true});
+})();
+</script>
 </body>
 </html>
