@@ -1648,7 +1648,7 @@ function pickGift(g,cost){if(!pmTarget)return;closeModal('userModal');socket.emi
 function reportUser(u){const m=[...document.querySelectorAll('.msg')].reverse().find(e=>e.dataset.from===u.id);
   socket.emit('report',{messageId:m?.dataset.id||'',reason:prompt('سبب البلاغ:')||''})}
 function addMsg(m){const d=document.createElement('div');d.className='msg';d.dataset.id=m.id;d.dataset.from=m.fromId;
-  d.innerHTML=`<b class="role-${m.role} ${((users||[]).find(x=>x.id===m.fromId)||{}).color==='pink'?'name-pink':''}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span style="color:${esc(m.color||'inherit')};font-size:${Math.min(29,Math.max(16,m.size||16))}px;${m.bold?'font-weight:900;':''}${m.italic?'font-style:italic;':''}">${m.voice?'<br><audio controls src="'+m.voice+'" style="max-width:260px"></audio>':m.image?'<br><a class="pubImgWrap" onclick="revealPubImg(this,event)" title="انقر للفتح"><img class="pubImgBlur" src="'+m.image+'" alt="صورة"><i class="pubImgCover"><b>🖼️</b>انقر للفتح</i></a>':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
+  d.innerHTML=`<b class="role-${m.role} ${((users||[]).find(x=>x.id===m.fromId)||{}).color==='pink'?'name-pink':''}" onclick="userMenu('${m.fromId}',event)">${esc(m.from)}${badge(m.role)}:</b> <span class="mText" style="--msgColor:${/^#[0-9a-f]{6}$/i.test(m.color||'')?m.color:'#111111'};color:${/^#[0-9a-f]{6}$/i.test(m.color||'')?m.color:'#111111'}!important;font-size:${Math.min(29,Math.max(16,m.size||16))}px;${m.bold?'font-weight:900;':''}${m.italic?'font-style:italic;':''}">${m.voice?'<br><audio controls src="'+m.voice+'" style="max-width:260px"></audio>':m.image?'<br><a class="pubImgWrap" onclick="revealPubImg(this,event)" title="انقر للفتح"><img class="pubImgBlur" src="'+m.image+'" alt="صورة"><i class="pubImgCover"><b>🖼️</b>انقر للفتح</i></a>':esc(m.text)}</span><span class="tm">${new Date(m.at).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}</span>`;
   $('msgs').appendChild(d)}
 socket.on('message',m=>{addMsg(m);scrollMsgs()});
 socket.on('admin-notice',t=>{const d=document.createElement('div');d.className='msg';d.style.cssText='background:#fde8e8;color:#b00020;font-weight:800;text-align:center;border:1px solid #f3b3b3';d.textContent=t;$('msgs').appendChild(d);scrollMsgs()});
@@ -5496,5 +5496,24 @@ html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!im
  html body #userList .user .av{margin-left:0!important}
 }
 </style>
+
+<style id="thirdFontColorFix">
+/* لون الخط اللي بيختاره المستخدم بالعام لازم يبين، ما يتغطى بالأسود الإجباري */
+html body #chatBox #msgs .msg .mText,html body.edInRoom #chatBox #msgs .msg .mText{color:var(--msgColor,#111111)!important}
+</style>
+<script id="thirdFontColorFixJs">
+(function(){
+ function bind(){
+  var fc=document.getElementById('fontColor'),inp=document.getElementById('msgInput');
+  if(!fc||!inp||fc.dataset.colorPreviewBound)return;
+  fc.dataset.colorPreviewBound='1';
+  function preview(){inp.style.setProperty('color',fc.value,'important')}
+  fc.addEventListener('input',preview);
+  fc.addEventListener('change',preview);
+ }
+ bind();[400,1200,2500,5000].forEach(function(t){setTimeout(bind,t)});
+ setInterval(bind,1500);
+})();
+</script>
 </body>
 </html>
