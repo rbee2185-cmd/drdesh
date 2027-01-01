@@ -5110,5 +5110,97 @@ var msgs=$('msgs');if(msgs)new MutationObserver(function(){decorateMsgs()}).obse
  if(e)new MutationObserver(fix).observe(e,{attributes:true,attributeFilter:['style','class']});
 })();
 </script>
+<style id="thirdLoginColorsBubblesFinal">
+/* زر الدخول ظاهر دائماً بأول شاشة كمبيوتر وجوال */
+html body:has(#entry:not([style*="none"])) #chatWrap,
+html body:has(#entry:not([style*="none"])) #lobby,
+html body:has(#entry:not([style*="none"])) #composer,
+html body:has(#entry:not([style*="none"])) #bottomNav,
+html body:has(#entry:not([style*="none"])) #loginRooms,
+html body:has(#entry:not([style*="none"])) #seoHome,
+html body:has(#entry:not([style*="none"])) #edLiveStrip,
+html body:has(#entry:not([style*="none"])) #liveBar,
+html body:has(#entry:not([style*="none"])) #usersArrow,
+html body:has(#entry:not([style*="none"])) #emojiBar,
+html body:has(#entry:not([style*="none"])) #bubbles{display:none!important}
+html body #entry #enterBtn{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-height:54px!important;background:#007aff!important;background-image:none!important;color:#fff!important;border:none!important;border-radius:999px!important;font-size:19px!important;font-weight:900!important;cursor:pointer!important;position:relative!important;z-index:5!important;pointer-events:auto!important}
+html body:has(#lobby[style*="block"]) header #edLoginBtn{display:block!important;visibility:visible!important;opacity:1!important;order:9!important;margin-inline-start:auto!important;background:#007aff!important;color:#fff!important;border:none!important;border-radius:9px!important;padding:8px 24px!important;font-size:16px!important;font-weight:900!important;cursor:pointer!important;pointer-events:auto!important}
+/* ألوان الرتب والترقيات بالعام والقائمة — آخر طبقة */
+html body #msgs .msg b.role-guest,html body #msgs .msg .mBubble b.role-guest,html body #chatBox #msgs .msg .mBubble b.role-guest,html body #userList .user b.role-guest,html body #users .user b.role-guest{color:#6b7280!important;background:transparent!important}
+html body #msgs .msg b.role-member,html body #msgs .msg .mBubble b.role-member,html body #chatBox #msgs .msg .mBubble b.role-member,html body #userList .user b.role-member,html body #users .user b.role-member{color:#111827!important;background:transparent!important}
+html body #msgs .msg b.name-vip,html body #msgs .msg .mBubble b.name-vip,html body #chatBox #msgs .msg .mBubble b.name-vip,html body #userList .user b.name-vip,html body #users .user b.name-vip{color:#007aff!important;background:transparent!important}
+html body #msgs .msg b.name-green,html body #msgs .msg .mBubble b.name-green,html body #chatBox #msgs .msg .mBubble b.name-green,html body #userList .user b.name-green,html body #users .user b.name-green{color:#16a34a!important;background:transparent!important}
+html body #msgs .msg b.name-pink,html body #msgs .msg .mBubble b.name-pink,html body #chatBox #msgs .msg .mBubble b.name-pink,html body #userList .user b.name-pink,html body #users .user b.name-pink{color:#c026d3!important;background:transparent!important;border:none!important;box-shadow:none!important}
+html body #msgs .msg b.role-moderator,html body #msgs .msg .mBubble b.role-moderator,html body #chatBox #msgs .msg .mBubble b.role-moderator,html body #userList .user b.role-moderator,html body #users .user b.role-moderator{color:#059669!important;background:transparent!important}
+html body #msgs .msg b.role-admin,html body #msgs .msg .mBubble b.role-admin,html body #chatBox #msgs .msg .mBubble b.role-admin,html body #userList .user b.role-admin,html body #users .user b.role-admin{color:#dc2626!important;background:transparent!important}
+html body #msgs .msg b.role-manager,html body #msgs .msg .mBubble b.role-manager,html body #chatBox #msgs .msg .mBubble b.role-manager,html body #userList .user b.role-manager,html body #users .user b.role-manager{color:#000!important;background:linear-gradient(180deg,#ffe98a,#f5c518)!important;border:1px solid #d4a017!important;border-radius:999px!important;padding:1px 12px!important;box-shadow:0 2px 8px rgba(212,160,23,.45)!important;font-weight:900!important}
+/* فقاعات العام مستطيلة على قد الجملة، فراغ صغير، من تحت */
+html body #chatBox #msgs{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:0!important;overflow-y:auto!important}
+html body #chatBox #msgs>*:first-child{margin-top:auto!important}
+html body #chatBox #msgs>*{flex:0 0 auto!important}
+html body #chatBox #msgs .msg{margin:2px 0!important;gap:6px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+html body #chatBox #msgs .msg[data-m-done] .mBubble,html body.edInRoom #chatBox #msgs .msg[data-m-done] .mBubble{display:block!important;width:fit-content!important;max-width:65%!important;min-width:0!important;flex:0 1 auto!important;height:auto!important;min-height:0!important;padding:7px 12px 8px!important;border-radius:14px!important;box-sizing:border-box!important;background:#fff!important}
+html body #chatBox #msgs .msg .mText{overflow-wrap:anywhere!important}
+html body #chatBox #msgs .msg{background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important;padding:0 8px!important;display:flex!important;align-items:flex-end!important}
+html body #chatBox #msgs .msg .mBubble b{display:block!important}
+html body #chatBox #msgs .msg .mText{display:block!important;margin-top:2px!important}
+@media(max-width:760px){
+ html body #chatBox #msgs .msg[data-m-done] .mBubble{max-width:65%!important}
+}
+</style>
+<script id="thirdLoginColorsBubblesFinalJs">
+(function(){
+ function bind(){
+  var b=document.getElementById('edLoginBtn');
+  if(b&&!b.dataset.finalBound){b.dataset.finalBound='1';b.onclick=function(){
+   var e=document.getElementById('entry'),l=document.getElementById('lobby'),c=document.getElementById('chatWrap');
+   if(e)e.style.display='block';if(l)l.style.display='none';if(c)c.style.display='none';
+   var n=document.getElementById('name');if(n)n.focus();window.scrollTo(0,0);
+  };}
+  var eb=document.getElementById('enterBtn');
+  if(eb){eb.style.setProperty('display','flex','important');eb.style.setProperty('visibility','visible','important');eb.style.setProperty('opacity','1','important');}
+ }
+ bind();[300,900,2000].forEach(function(t){setTimeout(bind,t)});setInterval(bind,1000);
+})();
+</script>
+<style id="thirdUsersAdminFinal">
+html body #msgs .msg b.role-admin,html body #msgs .msg .mBubble b.role-admin,html body #chatBox #msgs .msg .mBubble b.role-admin,html body #userList .user b.role-admin,html body #users .user b.role-admin{color:#ff0000!important;font-weight:900!important;background:transparent!important}
+.edVerified2{display:inline-grid!important;place-items:center!important;width:16px!important;height:16px!important;border-radius:50%!important;background:#007aff!important;color:#fff!important;font-size:10px!important;font-weight:900!important;margin-inline-start:4px!important;vertical-align:-2px!important}
+html body #chatBox #msgs .msg .edCrown{position:absolute!important;left:10px!important;right:auto!important;bottom:6px!important;color:#9a9aa0!important;font-size:18px!important}
+html body #userList .user{position:relative!important;background:#fff!important}
+html body #userList .user:nth-child(even){background:#f2f3f5!important}
+html body #userList .user .gender{position:absolute!important;right:10px!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;order:99!important;margin:0!important}
+.edListCrown{position:absolute!important;left:10px!important;bottom:6px!important;color:#9a9aa0!important;font-size:17px!important;line-height:1!important}
+html body #users #onlineCount{display:block!important;visibility:visible!important;opacity:1!important;color:#111!important;font-weight:900!important;font-size:15px!important;padding:4px 6px 8px!important;background:transparent!important}
+html body #users .edSearchWrap{display:flex!important;align-items:stretch!important;gap:0!important}
+#edUsersClose{flex:0 0 44px!important;width:44px!important;border:none!important;background:#e2e6ee!important;color:#111!important;font-size:20px!important;font-weight:900!important;cursor:pointer!important;display:grid!important;place-items:center!important}
+</style>
+<script id="thirdUsersAdminFinalJs">
+(function(){
+ function fix(){
+  document.querySelectorAll('#msgs .msg b.role-admin,#msgs .msg b.role-manager,#msgs .msg b.role-moderator,#userList .user b.role-admin,#userList .user b.role-manager,#userList .user b.role-moderator').forEach(function(b){
+   if(!b.querySelector('.edVerified2')){var v=document.createElement('span');v.className='edVerified2';v.textContent='✓';b.appendChild(v)}
+  });
+  document.querySelectorAll('#userList .user').forEach(function(u){
+   var staff=u.querySelector('b.role-admin,b.role-manager,b.role-moderator');
+   if(staff&&!u.querySelector('.edListCrown')){var c=document.createElement('span');c.className='edListCrown';c.textContent='♛';u.appendChild(c)}
+  });
+  var wrap=document.querySelector('#users .edSearchWrap');
+  if(wrap&&!document.getElementById('edUsersClose')){
+   var x=document.createElement('button');x.id='edUsersClose';x.type='button';x.textContent='✕';x.title='إغلاق';x.setAttribute('aria-label','إغلاق');
+   x.onclick=function(){var u=document.getElementById('users');if(u){u.classList.remove('open');if(window.innerWidth<=760)u.style.display='none'}};
+   wrap.appendChild(x);
+  }
+  var oc=document.getElementById('onlineCount');
+  if(oc&&!oc.textContent.trim()&&typeof users!=='undefined')oc.textContent='متصل الان '+users.length;
+ }
+ fix();[400,1200,2500].forEach(function(t){setTimeout(fix,t)});setInterval(fix,800);
+})();
+</script>
+<style id="thirdRoseColdPinkAdminRed">
+/* وردة القعدة وردي بارد، الأدمن أحمر فاقع — العام وقائمة المستخدمين، كمبيوتر وجوال */
+html body #msgs .msg b.name-pink,html body #msgs .msg .mBubble b.name-pink,html body #chatBox #msgs .msg .mBubble b.name-pink,html body #userList .user b.name-pink,html body #users .user b.name-pink,html body #msgs .msg b.role-pink,html body #userList .user b.role-pink,html body #users .user b.role-pink,html body b.name-pink,html body b.role-pink{color:#ff6ec7!important;font-weight:900!important;background:transparent!important;border:none!important;box-shadow:none!important;text-shadow:none!important}
+html body #msgs .msg b.role-admin,html body #msgs .msg .mBubble b.role-admin,html body #chatBox #msgs .msg .mBubble b.role-admin,html body #userList .user b.role-admin,html body #users .user b.role-admin,html body b.role-admin{color:#ff0000!important;font-weight:900!important;background:transparent!important;border:none!important;box-shadow:none!important;text-shadow:none!important}
+</style>
 </body>
 </html>
